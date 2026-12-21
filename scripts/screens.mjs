@@ -125,6 +125,8 @@ try {
     const slug = style.toLowerCase().replace(/ /g, '-')
     await nav.getByRole('button', { name: 'Settings' }).click()
     await page.getByRole('radio', { name: new RegExp(`^${style}`) }).click()
+    await page.waitForTimeout(200)
+    await page.getByRole('radiogroup', { name: 'Style' }).screenshot({ path: `${OUT}/13-picker-under-${slug}.png` })
     await nav.getByRole('button', { name: 'Today' }).click()
     await page.waitForTimeout(400)
     await shot(`12-style-${slug}-today`)
