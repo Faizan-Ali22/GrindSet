@@ -23,3 +23,7 @@ List of entries: `grep "^## \[" wiki/log.md`
 ## [2026-12-21] update | UI polish
 - Today leads with an Up next card; rows show sets done as numbers. Exercise screen: shorter 3D stage on phones so the sets are on the first screen, one-line plan strip, names wrap. Progress: one stats strip, chart scales and dates, unlogged lifts folded into one line.
 - Toggles are real checkboxes; selected chips keep a border. Tokens moved to `src/styles/tokens.css`, shared styles to `src/styles/kit.css` with a test for raw colours. `wiki/pages/ui-rules.md` now holds the jobs map and the look.
+
+## [2026-12-21] update | Second live review fixes
+- Up next points at the exercise in progress and skips an unticked warm-up once lifting has begun (`pickNext` in `src/views/Today.tsx`).
+- Body weight shows no change until there are two weigh-ins (`weightTrend`); unlogged lifts are a count, not a list; the unit inside number fields is hidden from screen readers.

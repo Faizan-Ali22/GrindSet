@@ -118,7 +118,7 @@ export function Stepper({
           onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
           onFocus={(e) => e.target.select()}
         />
-        {unit && <span className="pointer-events-none absolute right-1 bottom-0.5 font-mono text-[10px] text-faint">{unit}</span>}
+        {unit && <span aria-hidden className="pointer-events-none absolute right-1 bottom-0.5 font-mono text-[10px] text-faint">{unit}</span>}
       </label>
       <button type="button" aria-label={`More ${label}`} className="grid w-10 shrink-0 place-items-center text-muted active:bg-panel-2" onClick={() => bump(1)}>
         <Plus size={16} />
