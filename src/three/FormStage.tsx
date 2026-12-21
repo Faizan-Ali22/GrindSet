@@ -64,7 +64,7 @@ export default function FormStage({ anim, cam, playing, speed, quality, onFrame,
       onFail?.()
       return
     }
-    const dpr = quality === 'low' ? 1 : Math.min(window.devicePixelRatio || 1, 1.75)
+    const dpr = quality === 'low' ? 1 : Math.min(window.devicePixelRatio || 1, 1.5)
     renderer.setPixelRatio(dpr)
     renderer.setClearColor(0x000000, 0)
     el.appendChild(renderer.domElement)

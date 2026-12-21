@@ -22,8 +22,19 @@ function demo(style = 'hud', theme = 'volt') {
   return { v: 1, sessions, weights: [], settings: { weakerSide: 'left', sound: false, haptics: false, keepAwake: false, stage: 'off', theme, style, startDay: 1 } }
 }
 
-/** frames drawn and the slowest gap while `act` runs, from inside the page */
+/** main-thread time (ms) the page spent on tasks, script, layout and style while `act` runs */
+async function busy(cdp, act) {
+  const get = async () => Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((m) => [m.name, m.value]))
+  const a = await get()
+  await act()
+  const b = await get()
+  const d = (k) => Math.round((b[k] - a[k]) * 1000)
+  return { taskMs: d('TaskDuration'), scriptMs: d('ScriptDuration'), layoutMs: d('LayoutDuration'), styleMs: d('RecalcStyleDuration') }
+}
+
+/** frames drawn and the slowest gap while `act` runs, from inside the page, plus main-thread time */
 async function frames(page, act) {
+  const cdp = page.__cdp
   await page.evaluate(() => {
     window.__f = []
     const loop = (t) => {
@@ -33,11 +44,11 @@ async function frames(page, act) {
     window.__raf = requestAnimationFrame(loop)
   })
   const t0 = Date.now()
-  await act()
+  const main = await busy(cdp, act)
   const ms = Date.now() - t0
   const f = await page.evaluate(() => (cancelAnimationFrame(window.__raf), window.__f))
   const gaps = f.slice(1).map((t, i) => t - f[i])
-  return { fps: Math.round((f.length / ms) * 1000), worstFrameMs: Math.round(Math.max(0, ...gaps)), jankyFrames: gaps.filter((g) => g > 50).length }
+  return { fps: Math.round((f.length / ms) * 1000), worstFrameMs: Math.round(Math.max(0, ...gaps)), jankyFrames: gaps.filter((g) => g > 50).length, ...main }
 }
 
 async function scroll(page) {
@@ -66,6 +77,8 @@ for (const url of urls) {
     const page = await ctx.newPage()
     const cdp = await ctx.newCDPSession(page)
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 })
+    await cdp.send('Performance.enable')
+    page.__cdp = cdp
     try {
       return await fn(page)
     } finally {
@@ -99,7 +112,9 @@ for (const url of urls) {
         await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2)
         await scroll(page)
       })
-      return { readyMs: ready, firstPaintMs: paint['first-contentful-paint'], jsKB: js, scrollToday, tabMs: tabs, openSheetMs: openSheet, tickMs: tick, scrollWhileResting }
+      // three quiet seconds with the rest timer counting: how much work the page does on its own
+      const idleWhileResting = await busy(page.__cdp, () => page.waitForTimeout(3000))
+      return { idleWhileResting, readyMs: ready, firstPaintMs: paint['first-contentful-paint'], jsKB: js, scrollToday, tabMs: tabs, openSheetMs: openSheet, tickMs: tick, scrollWhileResting }
     }),
   )
 

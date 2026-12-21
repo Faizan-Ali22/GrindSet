@@ -1,11 +1,12 @@
 import { AnimatePresence, m } from 'framer-motion'
 import { Plus, X } from 'lucide-react'
-import { useRest } from '../lib/timer'
+import { useRest, useRestLeft } from '../lib/timer'
 import { clock } from '../lib/format'
 
 /** the running rest timer, floating above the dock (and above an open exercise) */
 export function RestTimer({ raised }: { raised?: boolean }) {
-  const { rest, left, add, stop } = useRest()
+  const { rest, add, stop } = useRest()
+  const left = useRestLeft()
   const pct = rest ? 1 - left / rest.total : 0
   return (
     <AnimatePresence>

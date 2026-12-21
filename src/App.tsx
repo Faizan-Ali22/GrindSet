@@ -46,6 +46,7 @@ function Shell() {
   const [tab, setTab] = useState<Tab>(tabFromHash)
   const [sheet, setSheet] = useState<{ list: Exercise[]; i: number; key: number } | null>(null)
   const xp = useMemo(() => totalXp(data), [data])
+  const dayStreak = useMemo(() => streak(data, today), [data, today])
   const level = levelOf(xp).level
   const [shownLevel, setShownLevel] = useState<number | null>(null)
   const lastLevel = useRef(level)
@@ -97,7 +98,7 @@ function Shell() {
 
   return (
     <>
-      <Hud xp={xp} streak={streak(data, today)} />
+      <Hud xp={xp} streak={dayStreak} />
       <main className="mx-auto max-w-xl px-4 pt-5 pb-[calc(env(safe-area-inset-bottom)+170px)]">
         <UpdateBanner />
         <ErrorBoundary key={tab}>
