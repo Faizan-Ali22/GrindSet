@@ -77,7 +77,7 @@ function Stage({ ex }: { ex: Exercise }) {
           <span ref={phaseRef}>—</span>
         </div>
         <div className="pointer-events-none absolute top-2.5 right-2.5 max-w-[55%] truncate rounded-chip border border-line-2 bg-bg/80 px-2 py-1 text-[12px] text-ink">{ex.muscle}</div>
-        <div className="absolute inset-x-0 bottom-0 h-1 bg-line/70">
+        <div className="absolute inset-x-0 bottom-0 h-1 bg-line-2/70">
           <div ref={barRef} className="h-full origin-left bg-volt" style={{ transform: 'scaleX(0)' }} />
         </div>
       </div>

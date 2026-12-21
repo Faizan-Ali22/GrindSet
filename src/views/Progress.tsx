@@ -102,7 +102,7 @@ export function Progress() {
             {nextTier && <p className="tnum text-faint">{nextTier.name} at LV {nextTier.from} ({levelFloor(nextTier.from) - xp} XP)</p>}
           </div>
         </div>
-        <div className="mt-3 h-2.5 overflow-hidden rounded-bar bg-line">
+        <div className="mt-3 h-2.5 overflow-hidden rounded-bar bg-line-2">
           <div className="stripes h-full bg-volt" style={{ width: `${(into / span) * 100}%` }} />
         </div>
         <p className="mt-2 text-[12px] text-faint">10 XP a set · 20 warm-up · 30 finisher · 100 for clearing the day · 25 for a new record</p>

@@ -45,3 +45,4 @@ List of entries: `grep "^## \[" wiki/log.md`
 
 ## [2026-12-21] fix | Style previews inside another style
 - Each style's rules now sit in `@scope ([data-style="…"]) to ([data-style])`, so the mini previews in Settings show their own style, not the page's. HUD has its own block that puts back the default radii, and each theme also sets `--theme-line`/`--theme-line-2` so a preview can restore the theme's own line colours.
+- Progress bar tracks use `line-2`, and Brutal keeps the theme's `line-2`, so empty track no longer looks filled in black.

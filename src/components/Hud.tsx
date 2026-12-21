@@ -23,7 +23,7 @@ export function Hud({ xp, streak }: { xp: number; streak: number }) {
               {into}/{span} XP
             </span>
           </div>
-          <div className="mt-1.5 h-2 overflow-hidden rounded-bar bg-line" role="progressbar" aria-label="XP to next level" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}>
+          <div className="mt-1.5 h-2 overflow-hidden rounded-bar bg-line-2" role="progressbar" aria-label="XP to next level" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}>
             <m.div className="stripes h-full bg-volt" initial={false} animate={{ width: `${pct}%` }} transition={{ type: 'spring', stiffness: 120, damping: 20 }} />
           </div>
         </div>

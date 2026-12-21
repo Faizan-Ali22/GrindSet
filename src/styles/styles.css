@@ -27,7 +27,8 @@
   --radius-chip: 0px;
   --radius-bar: 0px;
   --color-line: var(--color-ink);
-  --color-line-2: var(--color-ink);
+  /* line-2 stays the theme's: it paints the empty part of progress bars */
+  --color-line-2: var(--theme-line-2);
 }
 @layer components {
   @scope ([data-style="brutal"]) to ([data-style]) {
