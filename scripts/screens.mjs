@@ -48,43 +48,48 @@ page.on('pageerror', (e) => errors.push(`page error: ${e.message}`))
 page.on('console', (m) => m.type() === 'error' && errors.push(`console: ${m.text()}`))
 
 const shot = (name) => page.screenshot({ path: `${OUT}/${name}.png` })
-await page.goto(URL)
-await page.waitForSelector('text=Daily quest')
-await page.waitForTimeout(600)
-await shot('01-today')
+try {
+  await page.goto(URL)
+  await page.waitForSelector('text=Daily quest')
+  await page.waitForTimeout(600)
+  await shot('01-today')
 
-// every exercise of every day, the 3D stage only
-const days = ['Push', 'Pull', 'Legs', 'Upper', 'Lower', 'Rest']
-for (const [di, label] of days.entries()) {
-  await page.getByRole('radio', { name: new RegExp(`^${label}`) }).first().click()
-  await page.locator('ol button').first().click()
-  await page.waitForSelector('[data-stage]')
-  for (let i = 0; ; i++) {
-    await page.waitForFunction(() => !document.body.innerText.includes('LOADING 3D'), null, { timeout: 15000 }).catch(() => errors.push(`${label} #${i}: 3D never loaded`))
-    await page.waitForTimeout(900)
-    const name = await page.locator('[role=dialog] h2').innerText()
-    await page.locator('[data-stage]').screenshot({ path: `${OUT}/stage-${di + 1}-${pad(i)}-${name.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.png` })
-    if (di === 0 && i === 1) {
-      await shot('02-exercise')
-      await page.locator('[role=dialog] .overflow-y-auto').evaluate((el) => el.scrollTo(0, 520))
-      await page.waitForTimeout(300)
-      await shot('03-exercise-sets')
-      await page.locator('[role=dialog] .overflow-y-auto').evaluate((el) => el.scrollTo(0, 0))
+  // every exercise of every day, the 3D stage only
+  const days = ['Push', 'Pull', 'Legs', 'Upper', 'Lower', 'Rest']
+  for (const [di, label] of days.entries()) {
+    await page.getByRole('radio', { name: new RegExp(`^${label}`) }).first().click()
+    await page.locator('ol button').first().click()
+    await page.waitForSelector('[data-stage]')
+    for (let i = 0; ; i++) {
+      await page.waitForFunction(() => !document.body.innerText.includes('LOADING 3D'), null, { timeout: 15000 }).catch(() => errors.push(`${label} #${i}: 3D never loaded`))
+      await page.waitForTimeout(900)
+      const name = await page.locator('[role=dialog] h2').innerText()
+      await page.locator('[data-stage]').screenshot({ path: `${OUT}/stage-${di + 1}-${pad(i)}-${name.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.png` })
+      if (di === 0 && i === 1) {
+        await shot('02-exercise')
+        await page.locator('[role=dialog] .overflow-y-auto').evaluate((el) => el.scrollTo(0, 520))
+        await page.waitForTimeout(300)
+        await shot('03-exercise-sets')
+        await page.locator('[role=dialog] .overflow-y-auto').evaluate((el) => el.scrollTo(0, 0))
+      }
+      const next = page.getByRole('button', { name: 'Next exercise' })
+      if (await next.isDisabled()) break
+      await next.click()
     }
-    const next = page.getByRole('button', { name: 'Next exercise' })
-    if (await next.isDisabled()) break
-    await next.click()
+    await page.getByRole('button', { name: 'Close' }).click()
+    await page.waitForTimeout(400)
   }
-  await page.getByRole('button', { name: 'Close' }).click()
-  await page.waitForTimeout(400)
-}
 
-for (const [i, tab] of ['Week', 'Progress', 'Settings'].entries()) {
-  await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: tab }).click()
-  await page.waitForTimeout(500)
-  await shot(`0${i + 4}-${tab.toLowerCase()}`)
-}
+  for (const [i, tab] of ['Week', 'Progress', 'Settings'].entries()) {
+    await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: tab }).click()
+    await page.waitForTimeout(500)
+    await shot(`0${i + 4}-${tab.toLowerCase()}`)
+  }
 
+} catch (e) {
+  errors.push(`script: ${e.message.split('\n')[0]}`)
+  await shot('failed').catch(() => {})
+}
 await browser.close()
 writeFileSync(`${OUT}/errors.txt`, errors.join('\n') || 'none')
 if (errors.length) {

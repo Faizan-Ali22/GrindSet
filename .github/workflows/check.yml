@@ -31,6 +31,8 @@ jobs:
   # page. The job fails if the page shows an error or a 3D demo doesn't load.
   screens:
     runs-on: ubuntu-latest
+    env:
+      BASE_PATH: /
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -40,8 +42,6 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run build
-        env:
-          BASE_PATH: /
       - name: Screenshots
         run: |
           npx vite preview --port 4173 --strictPort &
