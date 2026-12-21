@@ -51,3 +51,6 @@ List of entries: `grep "^## \[" wiki/log.md`
 - `scripts/perf.mjs` (`npm run perf`, Check workflow input `perf`): start-up, tab switches, opening an exercise, ticking a set, scrolling per style, and idle work while the rest timer runs, on a 4x slower CPU at 393x810, for this build and the live site.
 - Fixes: the dot-grid backdrop moved from `background-attachment: fixed` on body (repainted on every scroll frame) to a fixed `body::before` layer; the top bar and dock no longer blur what's behind them unless a glass style is on; the rest timer's seconds have their own context (`useRestLeft`), so the app no longer re-renders 4 times a second while resting; the WebGL check runs once instead of making a context for every exercise opened; the 3D coach draws at up to 1.5x pixel density instead of 1.75x; the streak is memoised.
 - Measured (4x slower CPU, main-thread ms): scrolling Today 42 to 30 (HUD), 50 to 34 (Glass), 44 to 25 (Liquid glass); 3 idle seconds with the rest timer on 174 to 102; scrolling an exercise while resting 220 to 154; ticking a set 133 to 104 ms to paint.
+
+## [2026-12-21] fix | Solid top bar and dock
+- Without the blur, the 95% see-through bars let text scrolling underneath show through (very visible with the light Chalk row). They are solid again outside the glass styles, which set their own see-through fill and blur.
