@@ -234,7 +234,10 @@ export function ExerciseSheet({ list, index, date, onIndex, onClose }: { list: E
   const side = data.settings.weakerSide
   const bookend = ex.id === 'daily_warmup' ? 'warmup' : ex.id === 'daily_finisher' ? 'finisher' : null
   const scroller = useRef<HTMLDivElement>(null)
-  useEffect(() => scroller.current?.scrollTo({ top: 0 }), [index])
+  // braces matter: newer browsers return a promise from scrollTo, and an effect may only return a cleanup function
+  useEffect(() => {
+    scroller.current?.scrollTo({ top: 0 })
+  }, [index])
 
   return (
     <m.div

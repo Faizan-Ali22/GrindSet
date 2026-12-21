@@ -13,6 +13,7 @@ import { Dock, type Tab } from './components/Dock'
 import { RestTimer } from './components/RestTimer'
 import { ExerciseSheet } from './components/ExerciseSheet'
 import { LevelUp } from './components/LevelUp'
+import { ErrorBoundary } from './components/ErrorBoundary'
 import { Today } from './views/Today'
 import { Week } from './views/Week'
 import { Progress } from './views/Progress'
@@ -91,13 +92,21 @@ function Shell() {
     <>
       <Hud xp={xp} streak={streak(data, today)} />
       <main className="mx-auto max-w-xl px-4 pt-5 pb-[calc(env(safe-area-inset-bottom)+170px)]">
-        {tab === 'today' && <Today date={today} onOpen={open} />}
-        {tab === 'week' && <Week onTrain={() => go('today')} />}
-        {tab === 'progress' && <Progress />}
-        {tab === 'settings' && <Settings />}
+        <ErrorBoundary key={tab}>
+          {tab === 'today' && <Today date={today} onOpen={open} />}
+          {tab === 'week' && <Week onTrain={() => go('today')} />}
+          {tab === 'progress' && <Progress />}
+          {tab === 'settings' && <Settings />}
+        </ErrorBoundary>
       </main>
       <Dock tab={tab} onTab={go} />
-      <AnimatePresence>{sheet && <ExerciseSheet key="sheet" list={sheet.list} index={sheet.i} date={today} onIndex={(i) => setSheet((s) => (s ? { ...s, i } : s))} onClose={close} />}</AnimatePresence>
+      <AnimatePresence>
+        {sheet && (
+          <ErrorBoundary key="sheet" overlay onReset={close}>
+            <ExerciseSheet list={sheet.list} index={sheet.i} date={today} onIndex={(i) => setSheet((s) => (s ? { ...s, i } : s))} onClose={close} />
+          </ErrorBoundary>
+        )}
+      </AnimatePresence>
       <RestTimer raised={!!sheet} />
       <AnimatePresence>{shownLevel && <LevelUp key="lv" level={shownLevel} onDone={() => setShownLevel(null)} />}</AnimatePresence>
     </>
