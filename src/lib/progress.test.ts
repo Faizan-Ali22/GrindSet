@@ -116,3 +116,30 @@ describe('body weight', () => {
     expect(weightTrend(d, 28, '2026-12-21')).toEqual({ now: 86.9, change: -1.5 })
   })
 })
+
+describe('set suggestions while logging', () => {
+  it('carries a weight entered on set 1 down to the sets after it', async () => {
+    const { ghostsFor } = await import('./progress')
+    const plan = [{ w: null, r: 8 }, { w: null, r: 8 }, { w: null, r: 8 }]
+    expect(ghostsFor([set(40, null, false), set(null, null, false), set(null, null, false)], plan)).toEqual([
+      { w: null, r: 8 },
+      { w: 40, r: 8 },
+      { w: 40, r: 8 },
+    ])
+  })
+
+  it('keeps the suggested reps per set, and a changed weight wins over the suggested one', async () => {
+    const { ghostsFor } = await import('./progress')
+    const plan = [{ w: 42.5, r: 12 }, { w: 42.5, r: 11 }, { w: 42.5, r: 10 }]
+    expect(ghostsFor([set(40, 12, true), set(null, null, false), set(null, null, false)], plan).slice(1)).toEqual([
+      { w: 40, r: 11 },
+      { w: 40, r: 10 },
+    ])
+  })
+
+  it('starts an empty barbell at 20 kg and a lateral raise at 5 kg', async () => {
+    const { startWeight } = await import('./progress')
+    expect(startWeight('incline_press')).toBe(20)
+    expect(startWeight('lateral_raise')).toBe(5)
+  })
+})

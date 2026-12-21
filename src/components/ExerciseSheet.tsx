@@ -6,7 +6,7 @@ import { setsOf, useData } from '../lib/store'
 import { useRest } from '../lib/timer'
 import { useToast } from '../lib/toasts'
 import { beep, buzz, unlockAudio } from '../lib/feedback'
-import { history, lastTime, setScore, suggest, XP, doneSets } from '../lib/progress'
+import { ghostsFor, history, lastTime, setScore, startWeight, suggest, XP, doneSets } from '../lib/progress'
 import { minSets } from '../lib/schedule'
 import { setText, unitLabel } from '../lib/format'
 import { Btn, IconBtn, Stepper, cx } from './ui'
@@ -60,7 +60,7 @@ function Stage({ ex }: { ex: Exercise }) {
 
   if (mode === 'off' || failed)
     return (
-      <div className="grid aspect-[16/10] place-items-center rounded-[6px] border border-line bg-panel px-6 text-center">
+      <div className="rounded-[6px] border border-line bg-panel px-4 py-3">
         <p className="text-[14px] text-muted">{failed ? "This browser can't show the 3D demo. The form cues are below." : '3D demo is off. Turn it on in Settings.'}</p>
       </div>
     )
@@ -122,10 +122,11 @@ function SetRows({ ex, date }: { ex: Exercise; date: string }) {
   const step = SMALL_STEP.has(ex.anim) ? 1 : 2.5
   const doneCount = doneSets(sets).length
   const s = data.settings
+  const ghosts = ghostsFor(sets, plan.sets)
 
   const tick = (i: number) => {
     unlockAudio()
-    const ghost = plan.sets[i] ?? plan.sets[plan.sets.length - 1]
+    const ghost = ghosts[i]
     const nowDone = store.toggleSet(date, ex.id, i, ghost)
     if (!nowDone) return
     if (s.haptics) buzz(25)
@@ -157,15 +158,16 @@ function SetRows({ ex, date }: { ex: Exercise; date: string }) {
       </div>
       <ul className="space-y-2">
         {sets.map((set, i) => {
-          const ghost = plan.sets[i] ?? plan.sets[plan.sets.length - 1]
+          const ghost = ghosts[i]
           return (
             <li key={i} className={cx('grid items-center gap-2', weighted ? 'grid-cols-[28px_1fr_1fr_48px]' : 'grid-cols-[28px_1fr_48px]')}>
               <span className={cx('text-center font-mono text-[15px] font-semibold', set.done ? 'text-volt' : 'text-muted')}>{i + 1}</span>
-              {weighted && <Stepper label="weight in kg" value={set.w} ghost={ghost?.w} step={step} max={500} onChange={(v) => store.updateSet(date, ex.id, i, { w: v })} dim={set.done} />}
+              {weighted && <Stepper label="weight in kg" value={set.w} ghost={ghost?.w} start={startWeight(ex.anim)} step={step} max={500} onChange={(v) => store.updateSet(date, ex.id, i, { w: v })} dim={set.done} />}
               <Stepper
                 label={unitLabel(ex)}
                 value={set.r}
                 ghost={ghost?.r}
+                start={timed ? 30 : ex.unit === 'steps' ? 8000 : 10}
                 step={timed ? 5 : ex.unit === 'steps' ? 500 : 1}
                 max={ex.unit === 'steps' ? 100000 : timed ? 600 : 100}
                 onChange={(v) => store.updateSet(date, ex.id, i, { r: v })}

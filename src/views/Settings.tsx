@@ -1,8 +1,9 @@
 import { useRef, useState } from 'react'
 import { Download, Upload } from 'lucide-react'
 import { useData } from '../lib/store'
-import { exportJson, importJson } from '../lib/io'
-import { isoDay } from '../lib/dates'
+import { importJson } from '../lib/io'
+import { downloadBackup } from '../lib/backup'
+import { isoDay, shortDate } from '../lib/dates'
 import { useToast } from '../lib/toasts'
 import { Btn, Panel, Segmented, Toggle } from '../components/ui'
 
@@ -15,12 +16,8 @@ export function Settings() {
   const [error, setError] = useState('')
 
   const download = () => {
-    const blob = new Blob([exportJson(store.data)], { type: 'application/json' })
-    const a = document.createElement('a')
-    a.href = URL.createObjectURL(blob)
-    a.download = `grindset-data-${isoDay()}.json`
-    a.click()
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+    downloadBackup(store.data)
+    store.setSettings({ lastBackup: isoDay() })
   }
 
   return (
@@ -48,7 +45,7 @@ export function Settings() {
       <Panel className="divide-y divide-line px-4">
         <Toggle label="Sounds" hint="A beep when rest is over" on={s.sound} onChange={(v) => store.setSettings({ sound: v })} />
         <Toggle label="Vibration" hint="Buzz when rest is over and a set is ticked" on={s.haptics} onChange={(v) => store.setSettings({ haptics: v })} />
-        <Toggle label="Keep screen on" hint="While the workout is open" on={s.keepAwake} onChange={(v) => store.setSettings({ keepAwake: v })} />
+        <Toggle label="Keep screen on" hint="While an exercise or the rest timer is open" on={s.keepAwake} onChange={(v) => store.setSettings({ keepAwake: v })} />
       </Panel>
 
       <Panel className="p-4">
@@ -68,7 +65,7 @@ export function Settings() {
 
       <Panel className="p-4">
         <h2 className="label mb-1">Your data</h2>
-        <p className="mb-3 text-[14px] text-muted">Everything stays on this phone. Save a backup file now and then, and load it on a new phone or after clearing the browser.</p>
+        <p className="mb-3 text-[14px] text-muted">Everything stays on this phone. Save a backup file now and then, and load it on a new phone or after clearing the browser. Last backup: {s.lastBackup ? shortDate(s.lastBackup) : 'never'}.</p>
         <div className="grid grid-cols-2 gap-2">
           <Btn onClick={download}>
             <Download size={15} /> Backup

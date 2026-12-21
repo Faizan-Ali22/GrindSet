@@ -45,7 +45,7 @@ function Weight() {
       </div>
       <div className="mt-3 flex items-center gap-2">
         <div className="flex-1">
-          <Stepper label="body weight in kg" value={val} ghost={ghost} step={0.1} min={20} max={400} unit="kg" onChange={setVal} />
+          <Stepper label="body weight in kg" value={val} ghost={ghost} start={70} step={0.1} min={20} max={400} unit="kg" onChange={setVal} />
         </div>
         <Btn
           tone="volt"

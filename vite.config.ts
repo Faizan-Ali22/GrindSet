@@ -20,7 +20,8 @@ function serviceWorker(): Plugin {
     name: 'grindset-service-worker',
     apply: 'build',
     generateBundle(_options, bundle) {
-      const built = Object.keys(bundle).filter((f) => !f.endsWith('.map') && f !== 'index.html')
+      // .woff copies of the fonts are a fallback for very old browsers; every browser that runs GrindSet uses .woff2
+      const built = Object.keys(bundle).filter((f) => !f.endsWith('.map') && !f.endsWith('.woff') && f !== 'index.html')
       const files = ['index.html', ...publicFiles(), ...built].sort()
       const version = createHash('sha256').update(files.join('\n')).digest('hex').slice(0, 12)
       const source = readFileSync('sw/sw.js', 'utf8').replace("'__VERSION__'", JSON.stringify(version)).replace('__PRECACHE__', JSON.stringify(files))

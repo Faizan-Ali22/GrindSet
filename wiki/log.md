@@ -11,3 +11,11 @@ List of entries: `grep "^## \[" wiki/log.md`
 ## [2026-12-21] update | First app build
 - Added pages for the architecture, UI rules, plan data, progress and XP, the 3D form demo, offline and deploy, decisions and known limits.
 - Added five decision records in `docs/adr/` and `GLOSSARY.md`.
+
+## [2026-12-21] update | First live review fixes
+- Weights carry down to later sets; + on an empty field starts at a sensible weight (`src/lib/progress.ts`).
+- Keep screen on only during an exercise or rest; Update banner for new versions (`src/lib/update.ts`); backup reminder (`src/lib/backup.ts`).
+- Compact message where 3D isn't available; `.woff` fonts left out of the offline copy.
+
+## [2026-12-21] update | Typing in number fields
+- Body weight couldn't be typed: the field clamped to its 20 kg minimum after the first digit. `Stepper` in `src/components/ui.tsx` now keeps what you type, saves it once it reads as a number in range, takes a comma as the decimal point and tidies only when you leave the field.
