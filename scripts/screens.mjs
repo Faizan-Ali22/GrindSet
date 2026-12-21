@@ -109,7 +109,7 @@ try {
     await nav.getByRole('button', { name: 'Today' }).click()
     await page.waitForTimeout(400)
     await shot(`09-theme-${theme.toLowerCase()}`)
-    await page.locator('ol button').nth(1).click()
+    await page.locator('ol button').first().click()
     await page.waitForSelector('[data-stage]')
     await page.waitForFunction(() => !document.body.innerText.includes('LOADING 3D'), null, { timeout: 15000 }).catch(() => errors.push(`${theme}: 3D never loaded`))
     await page.waitForTimeout(900)
