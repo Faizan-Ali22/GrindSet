@@ -1,4 +1,4 @@
-import { applyTheme } from './lib/themes'
+import { applyStyle, applyTheme } from './lib/themes'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence } from 'framer-motion'
 import { DataProvider, useData } from './lib/store'
@@ -64,6 +64,7 @@ function Shell() {
   }, [saved, toast])
 
   useEffect(() => applyTheme(data.settings.theme), [data.settings.theme])
+  useEffect(() => applyStyle(data.settings.style), [data.settings.style])
 
   // only while you're working out: an exercise is open or rest is counting down
   const { rest } = useRest()

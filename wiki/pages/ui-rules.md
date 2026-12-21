@@ -26,7 +26,7 @@ updated: 2026-12-21
 
 ## Look
 
-Panels with hairline borders and corner ticks on the one main panel, one accent (the `volt` token) for what you press and what you've done, `ember` for warnings and records, condensed uppercase headings (Big Shoulders Display), mono numbers (JetBrains Mono), Archivo for reading. Five themes (Volt, Oxblood, Forge, Steel, Chalk) set the colour tokens; see `docs/adr/0006-switchable-themes-and-fonts.md`. Volt marks both actions and finished sets: a deliberate choice for a training log, where "done" is the goal, recorded in `docs/adr/0004-original-look-dark-only.md`.
+Panels with hairline borders and corner ticks on the one main panel, one accent (the `volt` token) for what you press and what you've done, `ember` for warnings and records, condensed uppercase headings (Big Shoulders Display), mono numbers (JetBrains Mono), Archivo for reading. Five themes (Volt, Oxblood, Forge, Steel, Chalk) set the colour tokens; see `docs/adr/0006-switchable-themes-and-fonts.md`. Seven styles (HUD, Brutal, Liquid glass, Cyber, Cartoon, Glass, Minimal) change shapes, outlines, shadows and glass on top of any theme; see `docs/adr/0007-switchable-styles.md`. Use `rounded-control`/`rounded-panel`/`rounded-chip`/`rounded-bar` (never a pixel radius) and the hook classes `.hud`, `.btn`, `.field`, `.seg`, `.bar` so a style can reach a new part. Volt marks both actions and finished sets: a deliberate choice for a training log, where "done" is the goal, recorded in `docs/adr/0004-original-look-dark-only.md`.
 
 ## Checklist
 

@@ -17,3 +17,4 @@ updated: 2026-12-21
 - [0004](../../docs/adr/0004-original-look-dark-only.md): an original brand and RPG vocabulary, one dark theme with a volt accent (themes and fonts since replaced by 0006).
 - [0005](../../docs/adr/0005-ui-rules-for-the-gym.md): UI rules for a phone used between sets.
 - [0006](../../docs/adr/0006-switchable-themes-and-fonts.md): five switchable colour themes (Volt default, Chalk light) and new fonts (Big Shoulders Display, Archivo).
+- [0007](../../docs/adr/0007-switchable-styles.md): seven switchable styles (HUD, Brutal, Liquid glass, Cyber, Cartoon, Glass, Minimal) in CSS only.

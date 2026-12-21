@@ -65,7 +65,7 @@ export function Today({ date, onOpen }: { date: string; onOpen: (list: Exercise[
             aria-checked={d.id === day.id}
             onClick={() => store.pickDay(date, d.id)}
             className={cx(
-              'h-10 shrink-0 rounded-[4px] border px-3.5 font-mono text-[12px] font-semibold uppercase tracking-[0.06em]',
+              'h-10 shrink-0 rounded-chip border px-3.5 font-mono text-[12px] font-semibold uppercase tracking-[0.06em]',
               d.id === day.id ? 'border-volt bg-volt text-bg' : 'border-line text-muted',
             )}
           >
@@ -89,7 +89,7 @@ export function Today({ date, onOpen }: { date: string; onOpen: (list: Exercise[
         </div>
         <Blocks value={reqDone} total={req.length} className="mt-2" />
         {cleared ? (
-          <p className="mt-4 flex items-center gap-2 rounded-[5px] border border-volt/60 px-3 py-2.5 font-mono text-[13px] font-semibold text-volt">
+          <p className="mt-4 flex items-center gap-2 rounded-control border border-volt/60 px-3 py-2.5 font-mono text-[13px] font-semibold text-volt">
             <Check size={16} strokeWidth={3} /> QUEST CLEARED · +{day.id === 'rest' ? 40 : 100} XP BONUS
           </p>
         ) : (
@@ -97,7 +97,7 @@ export function Today({ date, onOpen }: { date: string; onOpen: (list: Exercise[
             <button
               type="button"
               onClick={() => onOpen(list, next)}
-              className="mt-4 flex w-full items-center gap-3 rounded-[5px] bg-volt p-3 text-left text-bg transition active:scale-[0.99]"
+              className="mt-4 flex w-full items-center gap-3 rounded-control bg-volt p-3 text-left text-bg transition active:scale-[0.99]"
             >
               <span className="min-w-0 flex-1">
                 <span className="block font-mono text-[11px] font-semibold tracking-[0.12em] opacity-70">{reqDone === 0 && !session ? 'START WITH' : 'UP NEXT'}</span>
@@ -126,13 +126,13 @@ export function Today({ date, onOpen }: { date: string; onOpen: (list: Exercise[
                 onClick={() => onOpen(list, i)}
                 className={cx('hud flex w-full items-center gap-3 p-3 text-left transition active:scale-[0.99]', done && 'border-volt/40', i === next && !done && 'border-ink/40')}
               >
-                <span className={cx('grid h-10 w-10 shrink-0 place-items-center rounded-[4px] font-mono text-[14px] font-bold', done ? 'bg-volt text-bg' : 'border border-line-2 text-muted')}>
+                <span className={cx('grid h-10 w-10 shrink-0 place-items-center rounded-chip font-mono text-[14px] font-bold', done ? 'bg-volt text-bg' : 'border border-line-2 text-muted')}>
                   {done ? <Check size={18} strokeWidth={3} /> : bookend ? (e.id === WARMUP.id ? 'W' : 'F') : String(list[0] === WARMUP ? i : i + 1).padStart(2, '0')}
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-2">
                     <span className={cx('truncate text-[16px] font-semibold', done ? 'text-muted' : 'text-ink')}>{e.name}</span>
-                    {e.optional && <span className="shrink-0 rounded-[3px] border border-line-2 px-1.5 font-mono text-[10px] text-muted">OPT</span>}
+                    {e.optional && <span className="shrink-0 rounded-chip border border-line-2 px-1.5 font-mono text-[10px] text-muted">OPT</span>}
                   </span>
                   <span className="mt-0.5 block font-mono text-[12px] text-muted">
                     {e.scheme} · rest {e.rest}

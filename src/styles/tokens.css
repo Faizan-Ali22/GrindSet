@@ -55,9 +55,11 @@
   --duration-fast: 120ms;
   --duration-base: 240ms;
 
-  /* radii: controls, panels */
+  /* radii: controls, panels, small chips, progress bars. A style (src/styles/styles.css) can change them. */
   --radius-control: 5px;
   --radius-panel: 6px;
+  --radius-chip: 4px;
+  --radius-bar: 1px;
 }
 
 /* Themes. Settings > Theme sets data-theme on <html>; any element with data-theme shows that theme inside it

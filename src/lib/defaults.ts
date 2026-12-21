@@ -7,6 +7,7 @@ export const defaultSettings = (): Settings => ({
   keepAwake: true,
   stage: 'auto',
   theme: 'volt',
+  style: 'hud',
   startDay: 1,
   lastBackup: null,
 })

@@ -118,6 +118,29 @@ try {
     await page.waitForSelector('[role=dialog]', { state: 'detached', timeout: 5000 }).catch(() => errors.push(`${theme}: exercise screen didn't close`))
   }
 
+  // every style on the Volt theme: Today, Progress and an exercise
+  await nav.getByRole('button', { name: 'Settings' }).click()
+  await page.getByRole('radiogroup', { name: 'Style' }).screenshot({ path: `${OUT}/11-style-picker.png` })
+  for (const style of ['Brutal', 'Liquid glass', 'Cyber', 'Cartoon', 'Glass', 'Minimal', 'HUD']) {
+    const slug = style.toLowerCase().replace(/ /g, '-')
+    await nav.getByRole('button', { name: 'Settings' }).click()
+    await page.getByRole('radio', { name: new RegExp(`^${style}`) }).click()
+    await nav.getByRole('button', { name: 'Today' }).click()
+    await page.waitForTimeout(400)
+    await shot(`12-style-${slug}-today`)
+    await nav.getByRole('button', { name: 'Progress' }).click()
+    await page.waitForTimeout(400)
+    await shot(`12-style-${slug}-progress`)
+    await nav.getByRole('button', { name: 'Today' }).click()
+    await page.locator('ol button').first().click()
+    await page.waitForSelector('[data-stage]')
+    await page.waitForFunction(() => !document.body.innerText.includes('LOADING 3D'), null, { timeout: 15000 }).catch(() => errors.push(`${style}: 3D never loaded`))
+    await page.waitForTimeout(900)
+    await shot(`12-style-${slug}-exercise`)
+    await page.getByRole('button', { name: 'Close', exact: true }).click()
+    await page.waitForSelector('[role=dialog]', { state: 'detached', timeout: 5000 }).catch(() => errors.push(`${style}: exercise screen didn't close`))
+  }
+
 } catch (e) {
   errors.push(`script: ${e.message.split('\n')[0]}`)
   await shot('failed').catch(() => {})

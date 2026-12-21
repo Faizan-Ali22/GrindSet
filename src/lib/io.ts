@@ -1,4 +1,4 @@
-import { isTheme } from './themes'
+import { isStyle, isTheme } from './themes'
 // Checking data that comes from outside the app's own code: what's in localStorage and backup files.
 // Anything that doesn't fit the model is dropped, so a bad file can never break the app.
 import type { AppData, DayId, Session, SetLog, Settings, WeighIn } from './types'
@@ -39,6 +39,7 @@ function settings(v: unknown): Settings {
     keepAwake: typeof v.keepAwake === 'boolean' ? v.keepAwake : d.keepAwake,
     stage: v.stage === 'low' || v.stage === 'off' ? v.stage : 'auto',
     theme: isTheme(v.theme) ? v.theme : d.theme,
+    style: isStyle(v.style) ? v.style : d.style,
     startDay: Number.isInteger(v.startDay) && (v.startDay as number) >= 0 && (v.startDay as number) <= 6 ? (v.startDay as number) : d.startDay,
     lastBackup: typeof v.lastBackup === 'string' && DATE.test(v.lastBackup) ? v.lastBackup : null,
   }

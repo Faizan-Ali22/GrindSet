@@ -18,7 +18,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode; onReset?: ()
         <p className="mt-2 font-mono text-[12px] break-words text-muted">{this.state.error.message}</p>
         <button
           type="button"
-          className="mt-4 h-11 rounded-[5px] bg-volt px-4 font-mono text-[13px] font-semibold text-bg uppercase"
+          className="mt-4 h-11 rounded-control bg-volt px-4 font-mono text-[13px] font-semibold text-bg uppercase"
           onClick={() => {
             this.setState({ error: null })
             this.props.onReset?.()

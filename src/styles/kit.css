@@ -26,49 +26,52 @@ body {
   input[type="number"]::-webkit-inner-spin-button,
   input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 }
-.no-scrollbar::-webkit-scrollbar { display: none; }
-.no-scrollbar { scrollbar-width: none; }
-.tnum { font-variant-numeric: tabular-nums; }
+/* In the components layer, so a utility on the same element (a state colour like border-volt/40) wins. */
+@layer components {
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { scrollbar-width: none; }
+  .tnum { font-variant-numeric: tabular-nums; }
 
-/* ---------- Panels: flat, hairline border, corner ticks ---------- */
-.hud {
-  position: relative;
-  background: var(--color-panel);
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-panel);
-}
-.hud-ticks::before,
-.hud-ticks::after {
-  content: "";
-  position: absolute;
-  width: 10px;
-  height: 10px;
-  pointer-events: none;
-  border-color: var(--color-volt);
-  opacity: 0.7;
-}
-.hud-ticks::before { top: -1px; left: -1px; border-top: 2px solid; border-left: 2px solid; border-top-left-radius: var(--radius-panel); }
-.hud-ticks::after { bottom: -1px; right: -1px; border-bottom: 2px solid; border-right: 2px solid; border-bottom-right-radius: var(--radius-panel); }
+  /* ---------- Panels: flat, hairline border, corner ticks ---------- */
+  .hud {
+    position: relative;
+    background: var(--color-panel);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-panel);
+  }
+  .hud-ticks::before,
+  .hud-ticks::after {
+    content: "";
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    pointer-events: none;
+    border-color: var(--color-volt);
+    opacity: 0.7;
+  }
+  .hud-ticks::before { top: -1px; left: -1px; border-top: 2px solid; border-left: 2px solid; border-top-left-radius: var(--radius-panel); }
+  .hud-ticks::after { bottom: -1px; right: -1px; border-bottom: 2px solid; border-right: 2px solid; border-bottom-right-radius: var(--radius-panel); }
 
-/* small uppercase label, used above numbers */
-.label {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--color-muted);
-}
-.display {
-  font-family: var(--font-display);
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.015em;
-  line-height: 0.95;
-}
+  /* small uppercase label, used above numbers */
+  .label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+  .display {
+    font-family: var(--font-display);
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.015em;
+    line-height: 0.95;
+  }
 
-/* striped fill for progress bars */
-.stripes {
-  background-image: repeating-linear-gradient(-45deg, var(--color-shade) 0 4px, transparent 4px 8px);
+  /* striped fill for progress bars */
+  .stripes {
+    background-image: repeating-linear-gradient(-45deg, var(--color-shade) 0 4px, transparent 4px 8px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -9,7 +9,9 @@
     <script>
       // paint the saved theme before the app loads (palettes: src/styles/tokens.css)
       try {
-        var t = JSON.parse(localStorage.getItem('grindset:v1')).settings.theme
+        var s = JSON.parse(localStorage.getItem('grindset:v1')).settings
+        var t = s.theme
+        if (typeof s.style === 'string') document.documentElement.dataset.style = s.style
         var bg = { volt: '#0b0c0e', oxblood: '#110a0c', forge: '#100d0b', steel: '#0a0e14', chalk: '#f1eee7' }[t]
         if (bg) {
           document.documentElement.dataset.theme = t

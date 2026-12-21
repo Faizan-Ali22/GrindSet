@@ -37,3 +37,8 @@ List of entries: `grep "^## \[" wiki/log.md`
 - Settings > Theme: Volt, Oxblood, Forge, Steel, Chalk (`src/lib/themes.ts`, `[data-theme]` blocks in `src/styles/tokens.css`, boot script in `index.html`, 3D highlight from `--color-volt`). ADR 0006.
 - Fonts: Big Shoulders Display (headings), Archivo (body), JetBrains Mono (labels); Barlow Condensed removed.
 - The design-kit test had been reading empty stylesheets (Vitest hands CSS `?raw` imports over empty unless `test.css` is on), so it passed without checking anything. Fixed in `vite.config.ts`; it now also checks every theme sets every colour token.
+
+## [2026-12-21] update | Switchable styles
+- Settings > Style: HUD, Brutal, Liquid glass, Cyber, Cartoon, Glass, Minimal (`src/styles/styles.css`, `STYLES` in `src/lib/themes.ts`, `data-style` on `<html>`). CSS only; blur limited to the top bar, dock and main panel, with solid fallbacks. ADR 0007.
+- Radii moved to tokens (`rounded-control`, `rounded-panel`, `rounded-chip`, `rounded-bar`); hook classes on buttons, fields, pickers and bars.
+- Kit classes now sit in `@layer components`. Before, they were outside any layer and beat Tailwind utilities, so state colours such as a finished exercise's outline and the coloured "Daily quest" label never showed.

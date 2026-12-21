@@ -11,7 +11,7 @@ const TABS: { id: Tab; label: string; Icon: typeof Dumbbell }[] = [
 
 export function Dock({ tab, onTab }: { tab: Tab; onTab: (t: Tab) => void }) {
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md" aria-label="Main">
+    <nav className="bar bar-bottom fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md" aria-label="Main">
       <div className="mx-auto flex max-w-xl">
         {TABS.map(({ id, label, Icon }) => (
           <button
