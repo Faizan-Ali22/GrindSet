@@ -7,7 +7,7 @@ export function Hud({ xp, streak }: { xp: number; streak: number }) {
   const { level, into, span } = levelOf(xp)
   const pct = Math.min(100, (into / span) * 100)
   return (
-    <header className="bar bar-top sticky top-0 z-30 border-b border-line bg-bg/95 px-4 pt-[calc(env(safe-area-inset-top)+10px)] pb-3">
+    <header className="bar bar-top sticky top-0 z-30 border-b border-line bg-bg px-4 pt-[calc(env(safe-area-inset-top)+10px)] pb-3">
       <div className="mx-auto flex max-w-xl items-center gap-3">
         <div className="flex h-11 min-w-11 flex-col items-center justify-center rounded-control border border-volt/60 bg-volt/10 px-1.5" aria-label={`Level ${level}`}>
           <span className="font-mono text-[9px] leading-none tracking-[0.14em] text-volt">LV</span>
