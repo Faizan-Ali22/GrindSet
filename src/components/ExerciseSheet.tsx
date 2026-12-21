@@ -27,13 +27,19 @@ const PHASE: Record<FrameInfo['phase'], string> = { lift: 'DRIVE', squeeze: 'SQU
 /** smaller jumps for light dumbbell lifts */
 const SMALL_STEP = new Set(['lateral_raise', 'hammer_curl', 'hammer_curl_single', 'incline_curl', 'oh_triceps_ext'])
 
+/** whether this device can draw 3D. Asked once: each test makes a WebGL context, which is slow and limited in number */
+let webgl: boolean | undefined
 function canWebGL(): boolean {
+  if (webgl !== undefined) return webgl
   try {
     const c = document.createElement('canvas')
-    return !!(c.getContext('webgl2') || c.getContext('webgl'))
+    const gl = c.getContext('webgl2') || c.getContext('webgl')
+    webgl = !!gl
+    gl?.getExtension('WEBGL_lose_context')?.loseContext()
   } catch {
-    return false
+    webgl = false
   }
+  return webgl
 }
 
 function Stage({ ex }: { ex: Exercise }) {

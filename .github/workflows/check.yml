@@ -5,6 +5,10 @@ on:
   pull_request:
   workflow_dispatch:
     inputs:
+      perf:
+        description: Also measure speed on a throttled phone (this build and the live site) and print the numbers into the log
+        type: boolean
+        default: false
       print_screens:
         description: Also print the screenshots into the log (small JPEGs as base64), for reviewers who can't download the artifact
         type: boolean
@@ -52,6 +56,10 @@ jobs:
           npx vite preview --port 4173 --strictPort &
           for i in $(seq 1 30); do curl -sf http://localhost:4173/ > /dev/null && break; sleep 1; done
           node scripts/screens.mjs
+      - name: Speed on a throttled phone
+        if: always() && inputs.perf
+        # the screenshot step's preview server is still running on port 4173
+        run: node scripts/perf.mjs https://faizan-ali22.github.io/GrindSet/ http://localhost:4173/
       - name: Print screenshots into the log
         if: always() && inputs.print_screens
         run: node scripts/screens.mjs --print

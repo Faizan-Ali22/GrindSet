@@ -10,8 +10,6 @@ interface Rest {
 }
 interface TimerCtx {
   rest: Rest | null
-  /** seconds left, updated about 4 times a second while running */
-  left: number
   start: (sec: number, label: string) => void
   add: (sec: number) => void
   stop: () => void
@@ -19,6 +17,8 @@ interface TimerCtx {
 
 const KEY = 'grindset:rest'
 const Ctx = createContext<TimerCtx | null>(null)
+/** seconds left, in its own context: it changes 4 times a second, and only the timer bar needs it */
+const LeftCtx = createContext(0)
 
 function read(): Rest | null {
   try {
@@ -63,12 +63,22 @@ export function TimerProvider({ children, sound, haptics }: { children: ReactNod
   const add = useCallback((sec: number) => setRest((r) => (r ? { ...r, endAt: r.endAt + sec * 1000, total: r.total + sec } : r)), [])
   const stop = useCallback(() => setRest(null), [])
 
-  const value = useMemo(() => ({ rest, left: rest ? Math.max(0, (rest.endAt - now) / 1000) : 0, start, add, stop }), [rest, now, start, add, stop])
-  return <Ctx.Provider value={value}>{children}</Ctx.Provider>
+  const value = useMemo(() => ({ rest, start, add, stop }), [rest, start, add, stop])
+  const left = rest ? Math.max(0, (rest.endAt - now) / 1000) : 0
+  return (
+    <Ctx.Provider value={value}>
+      <LeftCtx.Provider value={left}>{children}</LeftCtx.Provider>
+    </Ctx.Provider>
+  )
 }
 
 export function useRest(): TimerCtx {
   const c = useContext(Ctx)
   if (!c) throw new Error('useRest outside TimerProvider')
   return c
+}
+
+/** seconds left on the rest timer; only the timer bar should use this, as it updates 4 times a second */
+export function useRestLeft(): number {
+  return useContext(LeftCtx)
 }

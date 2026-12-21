@@ -309,18 +309,18 @@
 }
 }
 
-/* page backgrounds: outside the layers, because the base body rule in kit.css is too */
-[data-style="brutal"] body { background-image: none; }
-[data-style="cartoon"] body { background-size: 100% 100%, 30px 30px; }
-[data-style="cyber"] body {
+/* page backdrops (body::before, see kit.css): outside the layers, because the base rule in kit.css is too */
+[data-style="brutal"] body::before { background-image: none; }
+[data-style="cartoon"] body::before { background-size: 100% 100%, 30px 30px; }
+[data-style="cyber"] body::before {
   background-image:
     repeating-linear-gradient(to bottom, var(--color-dot) 0 1px, transparent 1px 3px),
     radial-gradient(120% 60% at 50% -10%, var(--color-volt-wash), transparent 60%);
   background-size: 100% 100%, 100% 100%;
 }
-[data-style="minimal"] body { background-image: none; }
-[data-style="glass"] body,
-[data-style="liquid"] body {
+[data-style="minimal"] body::before { background-image: none; }
+[data-style="glass"] body::before,
+[data-style="liquid"] body::before {
   background-image:
     radial-gradient(55% 38% at 12% 8%, color-mix(in srgb, var(--color-volt) 30%, transparent), transparent 70%),
     radial-gradient(50% 36% at 95% 55%, color-mix(in srgb, var(--color-ember) 24%, transparent), transparent 70%),
