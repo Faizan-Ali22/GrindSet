@@ -41,4 +41,5 @@ Panels with hairline borders and corner ticks on the one main panel, one accent 
 - Counts sit in one strip, not a grid of big tiles. Selected chips and segments carry a border as well as a fill, so they still show in high-contrast mode.
 - Exercise names wrap; nothing a person reads is cut off with an ellipsis.
 - Motion respects the phone's reduced-motion setting (`MotionConfig reducedMotion="user"` and the CSS rule in `src/index.css`).
+- Speed on a mid-range phone: no `background-attachment: fixed` (the page backdrop is `body::before` on its own fixed layer); no backdrop blur outside the Glass and Liquid glass styles, and there only on the top bar, the dock and the main panel; state that changes several times a second (the rest timer's seconds) lives in its own context so only the part that shows it re-renders. Check with `npm run perf`, or the Check workflow's `perf` input, which measures this build and the live site on a 4x slower CPU.
 - Reusable parts are in `src/components/ui.tsx`: `Btn`, `IconBtn`, `Stepper`, `Toggle`, `Segmented`, `Blocks`, `Panel`.
