@@ -65,7 +65,7 @@
 /* Themes. Settings > Theme sets data-theme on <html>; any element with data-theme shows that theme inside it
    (the swatches in Settings). Volt is the palette in @theme above, repeated here so a swatch can show it
    inside another theme. Keep the names in src/lib/themes.ts in step. */
-:root { color-scheme: dark; }
+:root { color-scheme: dark; --theme-line: #262a30; --theme-line-2: #363b43; }
 [data-theme="volt"] {
   color-scheme: dark;
   --color-bg: #0b0c0e;
@@ -88,6 +88,9 @@
   --color-dot: rgb(255 255 255 / 0.045);
   --color-select: rgb(200 240 60 / 0.35);
   --color-shade: rgb(0 0 0 / 0.22);
+  /* the theme's own lines, so a style preview can put them back (src/styles/styles.css) */
+  --theme-line: #262a30;
+  --theme-line-2: #363b43;
 }
 [data-theme="oxblood"] {
   color-scheme: dark;
@@ -111,6 +114,9 @@
   --color-dot: rgb(255 255 255 / 0.045);
   --color-select: rgb(224 184 90 / 0.35);
   --color-shade: rgb(0 0 0 / 0.22);
+  /* the theme's own lines, so a style preview can put them back (src/styles/styles.css) */
+  --theme-line: #34222a;
+  --theme-line-2: #48313b;
 }
 [data-theme="forge"] {
   color-scheme: dark;
@@ -134,6 +140,9 @@
   --color-dot: rgb(255 255 255 / 0.045);
   --color-select: rgb(255 138 43 / 0.35);
   --color-shade: rgb(0 0 0 / 0.22);
+  /* the theme's own lines, so a style preview can put them back (src/styles/styles.css) */
+  --theme-line: #2f2822;
+  --theme-line-2: #433930;
 }
 [data-theme="steel"] {
   color-scheme: dark;
@@ -157,6 +166,9 @@
   --color-dot: rgb(255 255 255 / 0.045);
   --color-select: rgb(77 141 255 / 0.35);
   --color-shade: rgb(0 0 0 / 0.22);
+  /* the theme's own lines, so a style preview can put them back (src/styles/styles.css) */
+  --theme-line: #232c3a;
+  --theme-line-2: #334055;
 }
 [data-theme="chalk"] {
   color-scheme: light;
@@ -180,4 +192,7 @@
   --color-dot: rgb(0 0 0 / 0.05);
   --color-select: rgb(211 38 46 / 0.35);
   --color-shade: rgb(0 0 0 / 0.08);
+  /* the theme's own lines, so a style preview can put them back (src/styles/styles.css) */
+  --theme-line: #ddd7cb;
+  --theme-line-2: #c5bdae;
 }

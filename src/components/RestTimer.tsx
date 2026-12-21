@@ -24,7 +24,7 @@ export function RestTimer({ raised }: { raised?: boolean }) {
                 <span className="display text-[30px] text-volt tnum">{clock(left)}</span>
                 <span className="truncate font-mono text-[12px] text-muted">REST · {rest.label}</span>
               </div>
-              <div className="mt-1 h-1 rounded-full bg-line">
+              <div className="mt-1 h-1 rounded-full bg-line-2">
                 <div className="h-full rounded-full bg-volt" style={{ width: `${pct * 100}%` }} />
               </div>
             </div>

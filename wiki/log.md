@@ -42,3 +42,7 @@ List of entries: `grep "^## \[" wiki/log.md`
 - Settings > Style: HUD, Brutal, Liquid glass, Cyber, Cartoon, Glass, Minimal (`src/styles/styles.css`, `STYLES` in `src/lib/themes.ts`, `data-style` on `<html>`). CSS only; blur limited to the top bar, dock and main panel, with solid fallbacks. ADR 0007.
 - Radii moved to tokens (`rounded-control`, `rounded-panel`, `rounded-chip`, `rounded-bar`); hook classes on buttons, fields, pickers and bars.
 - Kit classes now sit in `@layer components`. Before, they were outside any layer and beat Tailwind utilities, so state colours such as a finished exercise's outline and the coloured "Daily quest" label never showed.
+
+## [2026-12-21] fix | Style previews inside another style
+- Each style's rules now sit in `@scope ([data-style="…"]) to ([data-style])`, so the mini previews in Settings show their own style, not the page's. HUD has its own block that puts back the default radii, and each theme also sets `--theme-line`/`--theme-line-2` so a preview can restore the theme's own line colours.
+- Progress bar tracks use `line-2`, and Brutal keeps the theme's `line-2`, so empty track no longer looks filled in black.
