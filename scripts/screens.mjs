@@ -44,7 +44,7 @@ await ctx.addInitScript((data) => {
   if (!localStorage.getItem('grindset:v1')) localStorage.setItem('grindset:v1', JSON.stringify(data))
 }, demo)
 const page = await ctx.newPage()
-page.on('pageerror', (e) => errors.push(`page error: ${e.message}`))
+page.on('pageerror', (e) => errors.push(`page error: ${e.message}\n${(e.stack ?? '').split('\n').slice(1, 6).join('\n')}`))
 page.on('console', (m) => m.type() === 'error' && errors.push(`console: ${m.text()}`))
 
 const shot = (name) => page.screenshot({ path: `${OUT}/${name}.png` })
@@ -91,6 +91,12 @@ try {
   await shot('failed').catch(() => {})
 }
 await browser.close()
+// show the built code around each place an error came from, so a minified stack can still be read
+for (const [, url, line, col] of errors.join('\n').matchAll(/(http:\/\/localhost:4173\/[^\s:)]+):(\d+):(\d+)/g)) {
+  const text = await fetch(url).then((r) => r.text()).catch(() => '')
+  const src = text.split('\n')[Number(line) - 1] ?? ''
+  errors.push(`at ${url.split('/').pop()}:${line}:${col}: ...${src.slice(Math.max(0, col - 160), Number(col) + 80)}...`)
+}
 writeFileSync(`${OUT}/errors.txt`, errors.join('\n') || 'none')
 if (errors.length) {
   console.error(errors.join('\n'))
