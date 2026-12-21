@@ -23,7 +23,6 @@ import {
 import { BODY, add, apply, len, scale, sub, type Joints, type M3, type V3 } from './skeleton'
 import { place, type Part, type Spec } from './anims'
 
-const VOLT = new Color('#c8f03c')
 const UP = new Vector3(0, 1, 0)
 const tmpV = new Vector3()
 const tmpQ = new Quaternion()
@@ -48,11 +47,11 @@ export interface Rig {
   dispose: () => void
 }
 
-/** the materials, made once per stage */
-export function materials() {
+/** the materials, made once per stage; `accent` is the theme's highlight colour */
+export function materials(accent = '#c8f03c') {
   return {
     skin: new MeshStandardMaterial({ color: '#c3c7cd', roughness: 0.62, metalness: 0.05 }),
-    hi: new MeshStandardMaterial({ color: '#c8f03c', roughness: 0.5, metalness: 0.05, emissive: VOLT, emissiveIntensity: 0.2 }),
+    hi: new MeshStandardMaterial({ color: accent, roughness: 0.5, metalness: 0.05, emissive: new Color(accent), emissiveIntensity: 0.2 }),
     dark: new MeshStandardMaterial({ color: '#2a2e35', roughness: 0.7, metalness: 0.2 }),
     steel: new MeshStandardMaterial({ color: '#8d949c', roughness: 0.35, metalness: 0.8 }),
     plate: new MeshStandardMaterial({ color: '#1b1e22', roughness: 0.5, metalness: 0.3 }),

@@ -26,7 +26,7 @@ updated: 2026-12-21
 
 ## Look
 
-Dark graphite panels with hairline borders and corner ticks on the one main panel, one accent (volt) for what you press and what you've done, ember for warnings and records, condensed uppercase headings (Barlow Condensed), mono numbers (JetBrains Mono), the system font for reading. Volt marks both actions and finished sets: a deliberate choice for a training log, where "done" is the goal, recorded in `docs/adr/0004-original-look-dark-only.md`.
+Panels with hairline borders and corner ticks on the one main panel, one accent (the `volt` token) for what you press and what you've done, `ember` for warnings and records, condensed uppercase headings (Big Shoulders Display), mono numbers (JetBrains Mono), Archivo for reading. Five themes (Volt, Oxblood, Forge, Steel, Chalk) set the colour tokens; see `docs/adr/0006-switchable-themes-and-fonts.md`. Volt marks both actions and finished sets: a deliberate choice for a training log, where "done" is the goal, recorded in `docs/adr/0004-original-look-dark-only.md`.
 
 ## Checklist
 
@@ -37,7 +37,7 @@ Dark graphite panels with hairline borders and corner ticks on the one main pane
 - The phone's back button closes an open exercise before it leaves the app.
 - "Keep screen on" holds the screen on only while an exercise or the rest timer is open, never just because the app is.
 - Numbers use the mono font with tabular figures (`tnum`), so they don't jump as they change.
-- Colours come from the tokens in `src/styles/tokens.css` (`bg`, `panel`, `line`, `ink`, `muted`, `faint`, `volt`, `ember`, `bad` and their washes). No raw colour in a component or in `src/styles/kit.css` (`src/styles/kit.test.ts` checks the kit). The 3D stage (`src/three/rig.ts`) is the one exception, because WebGL materials can't read CSS. Panels use `hud` (and `hud-ticks` for the one main panel on a screen); small captions use `label`; big headings use `display`.
+- Colours come from the tokens in `src/styles/tokens.css` (`bg`, `panel`, `line`, `ink`, `muted`, `faint`, `volt`, `ember`, `bad` and their washes). No raw colour in a component or in `src/styles/kit.css` (`src/styles/kit.test.ts` checks the kit). Each theme is a `[data-theme]` block in `tokens.css` that must set every colour token (the kit test checks). Chalk is light, so never assume a dark background. The 3D stage (`src/three/rig.ts`) is the one place with raw colours, because WebGL materials can't read CSS; its highlight comes from `--color-volt` when a demo opens. Panels use `hud` (and `hud-ticks` for the one main panel on a screen); small captions use `label`; big headings use `display`.
 - Counts sit in one strip, not a grid of big tiles. Selected chips and segments carry a border as well as a fill, so they still show in high-contrast mode.
 - Exercise names wrap; nothing a person reads is cut off with an ellipsis.
 - Motion respects the phone's reduced-motion setting (`MotionConfig reducedMotion="user"` and the CSS rule in `src/index.css`).

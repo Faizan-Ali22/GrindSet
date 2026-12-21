@@ -41,5 +41,6 @@ export default defineConfig({
     chunkSizeWarningLimit: 600,
     rollupOptions: { output: { manualChunks: (id) => (id.includes('node_modules/three/') ? 'three' : undefined) } },
   },
-  test: { setupFiles: ['src/test/setup.ts'] },
+  // css: the design-kit test reads the stylesheets as text (?raw), which Vitest otherwise hands over empty
+  test: { setupFiles: ['src/test/setup.ts'], css: true },
 })

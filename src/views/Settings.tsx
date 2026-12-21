@@ -5,9 +5,11 @@ import { importJson } from '../lib/io'
 import { downloadBackup } from '../lib/backup'
 import { isoDay, shortDate } from '../lib/dates'
 import { useToast } from '../lib/toasts'
-import { Btn, Panel, Segmented, Toggle } from '../components/ui'
+import { Btn, Panel, Segmented, Toggle, cx } from '../components/ui'
 import { DAYS } from '../data/plan'
 import { WEEKDAY_NAMES, weekdaysOf } from '../lib/schedule'
+import { THEMES } from '../lib/themes'
+import { Check } from 'lucide-react'
 
 /** Monday first, the way most calendars here show a week */
 const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0]
@@ -44,6 +46,37 @@ export function Settings() {
         <p className="mt-3 font-mono text-[12px] leading-relaxed text-muted" aria-live="polite">
           {DAYS.map((d) => `${d.label} ${weekdaysOf(d.id, s.startDay).map((w) => WEEKDAY_NAMES[w].slice(0, 3)).join(' & ')}`).join(' · ')}
         </p>
+      </Panel>
+
+      <Panel className="p-4">
+        <h2 className="label mb-1">Theme</h2>
+        <p className="mb-3 text-[14px] text-muted">Changes the colours right away, the 3D coach included. Saved on this phone.</p>
+        <div role="radiogroup" aria-label="Theme" className="space-y-2">
+          {THEMES.map((t) => {
+            const on = s.theme === t.id
+            return (
+              <button
+                key={t.id}
+                type="button"
+                role="radio"
+                aria-checked={on}
+                data-theme={t.id}
+                onClick={() => store.setSettings({ theme: t.id })}
+                className={cx('flex min-h-14 w-full items-center gap-3 rounded-[5px] border bg-bg px-3 text-left transition', on ? 'border-volt' : 'border-line')}
+              >
+                <span className="flex h-8 w-14 shrink-0 items-center gap-1 rounded-[3px] border border-line bg-panel px-1.5" aria-hidden>
+                  <span className="h-3 flex-1 rounded-[1px] bg-volt" />
+                  <span className="h-3 w-2 rounded-[1px] bg-ember" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="display block text-[20px] leading-tight text-ink">{t.name}</span>
+                  <span className="block text-[13px] text-muted">{t.blurb}</span>
+                </span>
+                {on && <Check size={18} className="shrink-0 text-volt" aria-hidden />}
+              </button>
+            )
+          })}
+        </div>
       </Panel>
 
       <Panel className="p-4">

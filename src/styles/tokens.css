@@ -1,5 +1,20 @@
 /* GrindSet design tokens: the only place a raw colour, font or size may appear. See wiki/pages/ui-rules.md. */
-/* Numbers and labels. Only the Latin file is bundled, so the offline copy stays small. */
+/* Fonts: Big Shoulders Display for headings and big numbers, Archivo for reading, JetBrains Mono for labels and
+   figures. One variable Latin woff2 each (about 35 KB), so the offline copy stays small. */
+@font-face {
+  font-family: "Big Shoulders Display";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../../node_modules/@fontsource-variable/big-shoulders-display/files/big-shoulders-display-latin-wght-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../../node_modules/@fontsource-variable/archivo/files/archivo-latin-wght-normal.woff2") format("woff2");
+}
 @font-face {
   font-family: "JetBrains Mono";
   font-style: normal;
@@ -9,8 +24,8 @@
 }
 
 @theme {
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
-  --font-display: "Barlow Condensed", "Arial Narrow", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Archivo", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-display: "Big Shoulders Display", "Arial Narrow", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --color-bg: #0b0c0e;
@@ -45,3 +60,122 @@
   --radius-panel: 6px;
 }
 
+/* Themes. Settings > Theme sets data-theme on <html>; any element with data-theme shows that theme inside it
+   (the swatches in Settings). Volt is the palette in @theme above, repeated here so a swatch can show it
+   inside another theme. Keep the names in src/lib/themes.ts in step. */
+:root { color-scheme: dark; }
+[data-theme="volt"] {
+  color-scheme: dark;
+  --color-bg: #0b0c0e;
+  --color-panel: #131518;
+  --color-panel-2: #1a1d21;
+  --color-line: #262a30;
+  --color-line-2: #363b43;
+  --color-ink: #eceee8;
+  --color-muted: #a3aab2;
+  --color-faint: #7d848c;
+  --color-volt: #c8f03c;
+  --color-volt-dim: #8fae25;
+  --color-ember: #ff7a45;
+  --color-bad: #ff6b6b;
+  --color-volt-wash: rgb(200 240 60 / 0.07);
+  --color-volt-tint: rgb(200 240 60 / 0.12);
+  --color-volt-deep: #141a08;
+  --color-bad-deep: #2a1416;
+  --color-bad-ink: #ffd2d2;
+  --color-dot: rgb(255 255 255 / 0.045);
+  --color-select: rgb(200 240 60 / 0.35);
+  --color-shade: rgb(0 0 0 / 0.22);
+}
+[data-theme="oxblood"] {
+  color-scheme: dark;
+  --color-bg: #110a0c;
+  --color-panel: #1a1013;
+  --color-panel-2: #23161b;
+  --color-line: #34222a;
+  --color-line-2: #48313b;
+  --color-ink: #f3e9e4;
+  --color-muted: #bca9a7;
+  --color-faint: #958281;
+  --color-volt: #e0b85a;
+  --color-volt-dim: #a8873c;
+  --color-ember: #ef5b50;
+  --color-bad: #ff6b6b;
+  --color-volt-wash: rgb(224 184 90 / 0.07);
+  --color-volt-tint: rgb(224 184 90 / 0.12);
+  --color-volt-deep: #241a08;
+  --color-bad-deep: #2a1416;
+  --color-bad-ink: #ffd2d2;
+  --color-dot: rgb(255 255 255 / 0.045);
+  --color-select: rgb(224 184 90 / 0.35);
+  --color-shade: rgb(0 0 0 / 0.22);
+}
+[data-theme="forge"] {
+  color-scheme: dark;
+  --color-bg: #100d0b;
+  --color-panel: #191512;
+  --color-panel-2: #221c18;
+  --color-line: #2f2822;
+  --color-line-2: #433930;
+  --color-ink: #f4ede4;
+  --color-muted: #b5aa9e;
+  --color-faint: #8f8478;
+  --color-volt: #ff8a2b;
+  --color-volt-dim: #c4661b;
+  --color-ember: #ffd166;
+  --color-bad: #ff6b6b;
+  --color-volt-wash: rgb(255 138 43 / 0.07);
+  --color-volt-tint: rgb(255 138 43 / 0.12);
+  --color-volt-deep: #2a1608;
+  --color-bad-deep: #2a1416;
+  --color-bad-ink: #ffd2d2;
+  --color-dot: rgb(255 255 255 / 0.045);
+  --color-select: rgb(255 138 43 / 0.35);
+  --color-shade: rgb(0 0 0 / 0.22);
+}
+[data-theme="steel"] {
+  color-scheme: dark;
+  --color-bg: #0a0e14;
+  --color-panel: #111722;
+  --color-panel-2: #18202d;
+  --color-line: #232c3a;
+  --color-line-2: #334055;
+  --color-ink: #e8eef7;
+  --color-muted: #a0adbf;
+  --color-faint: #7d8a9c;
+  --color-volt: #4d8dff;
+  --color-volt-dim: #2f63c4;
+  --color-ember: #ffb547;
+  --color-bad: #ff6b6b;
+  --color-volt-wash: rgb(77 141 255 / 0.07);
+  --color-volt-tint: rgb(77 141 255 / 0.12);
+  --color-volt-deep: #0b1a33;
+  --color-bad-deep: #2a1416;
+  --color-bad-ink: #ffd2d2;
+  --color-dot: rgb(255 255 255 / 0.045);
+  --color-select: rgb(77 141 255 / 0.35);
+  --color-shade: rgb(0 0 0 / 0.22);
+}
+[data-theme="chalk"] {
+  color-scheme: light;
+  --color-bg: #f1eee7;
+  --color-panel: #fbfaf6;
+  --color-panel-2: #ebe7de;
+  --color-line: #ddd7cb;
+  --color-line-2: #c5bdae;
+  --color-ink: #161618;
+  --color-muted: #55534e;
+  --color-faint: #6b6862;
+  --color-volt: #d3262e;
+  --color-volt-dim: #a61d24;
+  --color-ember: #1f5fd1;
+  --color-bad: #b3261e;
+  --color-volt-wash: rgb(211 38 46 / 0.07);
+  --color-volt-tint: rgb(211 38 46 / 0.12);
+  --color-volt-deep: #fde8e8;
+  --color-bad-deep: #fbe3e1;
+  --color-bad-ink: #6b1410;
+  --color-dot: rgb(0 0 0 / 0.05);
+  --color-select: rgb(211 38 46 / 0.35);
+  --color-shade: rgb(0 0 0 / 0.08);
+}

@@ -1,3 +1,4 @@
+import { applyTheme } from './lib/themes'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence } from 'framer-motion'
 import { DataProvider, useData } from './lib/store'
@@ -61,6 +62,8 @@ function Shell() {
   useEffect(() => {
     if (!saved) toast("Couldn't save on this device. Storage may be full.", 'bad')
   }, [saved, toast])
+
+  useEffect(() => applyTheme(data.settings.theme), [data.settings.theme])
 
   // only while you're working out: an exercise is open or rest is counting down
   const { rest } = useRest()
