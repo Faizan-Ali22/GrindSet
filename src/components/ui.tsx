@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import { useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { Minus, Plus } from 'lucide-react'
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ')
@@ -40,7 +40,19 @@ export function IconBtn({ label, className, children, ...rest }: ButtonHTMLAttri
   )
 }
 
-/** a number field with − and + buttons; empty shows the suggestion faintly */
+/** what a typed number field holds while you type: a number when it reads as one in range, else nothing yet */
+export function parseTyped(text: string, min: number, max: number): number | null {
+  const t = text.trim().replace(',', '.')
+  if (t === '' || !/^\d*\.?\d*$/.test(t) || t === '.') return null
+  const n = Number(t)
+  return Number.isFinite(n) && n >= min && n <= max ? Math.round(n * 100) / 100 : null
+}
+
+/**
+ * A number field with − and + buttons; empty shows the suggestion faintly. While you type, the text is
+ * yours: it's saved as soon as it reads as a number in range and only tidied when you leave the field,
+ * so typing "83" never snaps to the minimum after the "8".
+ */
 export function Stepper({
   value,
   ghost,
@@ -65,33 +77,50 @@ export function Stepper({
   onChange: (v: number | null) => void
   dim?: boolean
 }) {
+  const [draft, setDraft] = useState<string | null>(null)
   const base = value ?? ghost ?? null
   const set = (v: number) => onChange(Math.min(max, Math.max(min, Math.round(v * 100) / 100)))
-  const bump = (dir: 1 | -1) => (base == null ? set(start ?? 0) : set(base + dir * step))
+  const bump = (dir: 1 | -1) => {
+    setDraft(null)
+    if (base == null) set(start ?? min)
+    else set(base + dir * step)
+  }
   return (
-    <div className={cx('flex h-12 items-stretch overflow-hidden rounded-[5px] border border-line bg-bg/60', dim && 'opacity-60')}>
-      <button type="button" aria-label={`Less ${label}`} className="grid w-10 place-items-center text-muted active:bg-panel-2" onClick={() => bump(-1)}>
+    <div className={cx('flex h-12 items-stretch overflow-hidden rounded-[5px] border border-line bg-bg/60 focus-within:border-volt/70', dim && 'opacity-60')}>
+      <button type="button" aria-label={`Less ${label}`} className="grid w-10 shrink-0 place-items-center text-muted active:bg-panel-2" onClick={() => bump(-1)}>
         <Minus size={16} />
       </button>
       <label className="relative flex min-w-0 flex-1 items-center justify-center">
         <span className="sr-only">{label}</span>
         <input
           inputMode="decimal"
-          type="number"
+          type="text"
+          autoComplete="off"
+          enterKeyHint="done"
           className="w-full min-w-0 bg-transparent text-center font-mono text-[17px] font-semibold text-ink tnum outline-none placeholder:text-faint"
-          value={value ?? ''}
+          value={draft ?? (value ?? '').toString()}
           placeholder={ghost != null ? String(ghost) : '–'}
           onChange={(e) => {
-            const v = e.target.value
-            if (v === '') return onChange(null)
-            const n = Number(v)
-            if (Number.isFinite(n)) set(n)
+            const text = e.target.value
+            setDraft(text)
+            if (text.trim() === '') return onChange(null)
+            const n = parseTyped(text, min, max)
+            if (n !== null) onChange(n)
           }}
+          onBlur={() => {
+            if (draft !== null && draft.trim() !== '' && parseTyped(draft, min, max) === null) {
+              // out of range or not a number: keep the closest valid value
+              const n = Number(draft.replace(',', '.'))
+              if (Number.isFinite(n)) set(n)
+            }
+            setDraft(null)
+          }}
+          onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
           onFocus={(e) => e.target.select()}
         />
         {unit && <span className="pointer-events-none absolute right-1 bottom-0.5 font-mono text-[10px] text-faint">{unit}</span>}
       </label>
-      <button type="button" aria-label={`More ${label}`} className="grid w-10 place-items-center text-muted active:bg-panel-2" onClick={() => bump(1)}>
+      <button type="button" aria-label={`More ${label}`} className="grid w-10 shrink-0 place-items-center text-muted active:bg-panel-2" onClick={() => bump(1)}>
         <Plus size={16} />
       </button>
     </div>
