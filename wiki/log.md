@@ -19,3 +19,7 @@ List of entries: `grep "^## \[" wiki/log.md`
 
 ## [2026-12-21] update | Typing in number fields
 - Body weight couldn't be typed: the field clamped to its 20 kg minimum after the first digit. `Stepper` in `src/components/ui.tsx` now keeps what you type, saves it once it reads as a number in range, takes a comma as the decimal point and tidies only when you leave the field.
+
+## [2026-12-21] update | UI polish
+- Today leads with an Up next card; rows show sets done as numbers. Exercise screen: shorter 3D stage on phones so the sets are on the first screen, one-line plan strip, names wrap. Progress: one stats strip, chart scales and dates, unlogged lifts folded into one line.
+- Toggles are real checkboxes; selected chips keep a border. Tokens moved to `src/styles/tokens.css`, shared styles to `src/styles/kit.css` with a test for raw colours. `wiki/pages/ui-rules.md` now holds the jobs map and the look.

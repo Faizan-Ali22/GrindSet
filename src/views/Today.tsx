@@ -7,7 +7,7 @@ import { dayById, dayFor, minSets, required } from '../lib/schedule'
 import { doneSets, isCleared, lastTime, records, sessionXp } from '../lib/progress'
 import { shortDate } from '../lib/dates'
 import { setText } from '../lib/format'
-import { Blocks, Btn, Panel, cx } from '../components/ui'
+import { Blocks, Panel, cx } from '../components/ui'
 
 /** the order the day is done in: warm-up, the plan's exercises, finisher (rest days are just the walk) */
 export function dayList(day: Day): Exercise[] {
@@ -30,6 +30,7 @@ export function Today({ date, onOpen }: { date: string; onOpen: (list: Exercise[
   const setsDone = day.exercises.reduce((n, e) => n + doneSets(setsOf(session, e.id)).length, 0)
   const setsPlanned = day.exercises.reduce((n, e) => n + (e.optional ? 0 : e.sets), 0)
   const next = list.findIndex((e) => !isDone(e))
+  const nextLast = next >= 0 && !list[next].id.startsWith('daily_') ? lastTime(data, list[next].anim, date) : null
 
   return (
     <div className="space-y-4">
@@ -65,27 +66,37 @@ export function Today({ date, onOpen }: { date: string; onOpen: (list: Exercise[
           <span className="label text-volt">Daily quest</span>
           <span className="font-mono text-[13px] text-volt tnum">+{xpToday} XP today</span>
         </div>
-        <div className="mt-3 flex items-end justify-between gap-3">
-          <div>
-            <p className="display text-[40px] tnum">
-              {reqDone}
-              <span className="text-faint">/{req.length}</span>
-            </p>
-            <p className="text-[13px] text-muted">{day.id === 'rest' ? 'walk logged' : `exercises · ${setsDone}/${setsPlanned} sets`}</p>
-          </div>
-          {cleared ? (
-            <span className="flex items-center gap-1.5 rounded-[4px] bg-volt px-3 py-2 font-mono text-[13px] font-bold text-bg">
-              <Check size={16} strokeWidth={3} /> CLEARED
-            </span>
-          ) : (
-            next >= 0 && (
-              <Btn tone="volt" onClick={() => onOpen(list, next)}>
-                <Play size={15} /> {next === 0 && !session ? 'Start' : 'Continue'}
-              </Btn>
-            )
-          )}
+        <div className="mt-2 flex items-baseline gap-3">
+          <p className="display text-[40px] tnum">
+            {reqDone}
+            <span className="text-faint">/{req.length}</span>
+          </p>
+          <p className="text-[13px] text-muted">{day.id === 'rest' ? 'walk logged' : `exercises · ${setsDone}/${setsPlanned} sets`}</p>
         </div>
-        <Blocks value={reqDone} total={req.length} className="mt-3" />
+        <Blocks value={reqDone} total={req.length} className="mt-2" />
+        {cleared ? (
+          <p className="mt-4 flex items-center gap-2 rounded-[5px] border border-volt/60 px-3 py-2.5 font-mono text-[13px] font-semibold text-volt">
+            <Check size={16} strokeWidth={3} /> QUEST CLEARED · +{day.id === 'rest' ? 40 : 100} XP BONUS
+          </p>
+        ) : (
+          next >= 0 && (
+            <button
+              type="button"
+              onClick={() => onOpen(list, next)}
+              className="mt-4 flex w-full items-center gap-3 rounded-[5px] bg-volt p-3 text-left text-bg transition active:scale-[0.99]"
+            >
+              <span className="min-w-0 flex-1">
+                <span className="block font-mono text-[11px] font-semibold tracking-[0.12em] opacity-70">{reqDone === 0 && !session ? 'START WITH' : 'UP NEXT'}</span>
+                <span className="display block text-[24px]">{list[next].name}</span>
+                <span className="block font-mono text-[12px] opacity-75">
+                  {list[next].scheme}
+                  {nextLast && ` · last ${setText(nextLast.sets[0], list[next])}`}
+                </span>
+              </span>
+              <Play size={22} className="shrink-0" fill="currentColor" />
+            </button>
+          )
+        )}
       </Panel>
 
       <ol className="space-y-2">
@@ -99,7 +110,7 @@ export function Today({ date, onOpen }: { date: string; onOpen: (list: Exercise[
               <button
                 type="button"
                 onClick={() => onOpen(list, i)}
-                className={cx('hud flex w-full items-center gap-3 p-3 text-left transition active:scale-[0.99]', done && 'border-volt/50', i === next && !done && 'border-line-2')}
+                className={cx('hud flex w-full items-center gap-3 p-3 text-left transition active:scale-[0.99]', done && 'border-volt/40', i === next && !done && 'border-ink/40')}
               >
                 <span className={cx('grid h-10 w-10 shrink-0 place-items-center rounded-[4px] font-mono text-[14px] font-bold', done ? 'bg-volt text-bg' : 'border border-line-2 text-muted')}>
                   {done ? <Check size={18} strokeWidth={3} /> : bookend ? (e.id === WARMUP.id ? 'W' : 'F') : String(list[0] === WARMUP ? i : i + 1).padStart(2, '0')}
@@ -113,7 +124,14 @@ export function Today({ date, onOpen }: { date: string; onOpen: (list: Exercise[
                     {e.scheme} · rest {e.rest}
                     {last && ` · last ${setText(last.sets[0], e)}`}
                   </span>
-                  {!bookend && e.unit !== 'steps' && <Blocks value={doneSets(sets).length} total={sets.length} className="mt-2 max-w-40" />}
+                  {!bookend && e.unit !== 'steps' && (
+                    <span className="mt-2 flex items-center gap-2">
+                      <Blocks value={doneSets(sets).length} total={sets.length} className="max-w-32 flex-1" />
+                      <span className="font-mono text-[11px] text-muted tnum">
+                        {doneSets(sets).length}/{sets.length}
+                      </span>
+                    </span>
+                  )}
                 </span>
                 <ChevronRight size={18} className="shrink-0 text-faint" />
               </button>

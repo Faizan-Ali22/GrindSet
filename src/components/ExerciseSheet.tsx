@@ -67,7 +67,7 @@ function Stage({ ex }: { ex: Exercise }) {
 
   return (
     <div className="relative">
-      <div data-stage className="relative aspect-[4/3] max-h-[44vh] w-full overflow-hidden rounded-[6px] border border-line bg-[radial-gradient(120%_90%_at_50%_10%,#1c2028,#0b0c0e)] sm:aspect-[16/10]">
+      <div data-stage className="relative aspect-[16/11] max-h-[36vh] w-full overflow-hidden rounded-[6px] border border-line bg-[radial-gradient(120%_90%_at_50%_10%,var(--color-panel-2),var(--color-bg))]">
         <Suspense fallback={null}>
           <FormStage anim={ex.anim} cam={cam} playing={playing} speed={slow ? 0.5 : 1} quality={mode === 'low' ? 'low' : 'auto'} onFrame={onFrame} onReady={() => setReady(true)} onFail={() => setFailed(true)} />
         </Suspense>
@@ -90,7 +90,7 @@ function Stage({ ex }: { ex: Exercise }) {
               role="radio"
               aria-checked={cam === c.v}
               onClick={() => setCam(c.v)}
-              className={cx('h-10 shrink-0 rounded-[4px] px-3 font-mono text-[12px] font-semibold uppercase', cam === c.v ? 'bg-volt text-bg' : 'border border-line text-muted')}
+              className={cx('h-10 shrink-0 rounded-[4px] px-3 font-mono text-[12px] font-semibold uppercase', cam === c.v ? 'border border-volt bg-volt text-bg' : 'border border-line text-muted')}
             >
               {c.label}
             </button>
@@ -160,7 +160,7 @@ function SetRows({ ex, date }: { ex: Exercise; date: string }) {
         {sets.map((set, i) => {
           const ghost = ghosts[i]
           return (
-            <li key={i} className={cx('grid items-center gap-2', weighted ? 'grid-cols-[28px_1fr_1fr_48px]' : 'grid-cols-[28px_1fr_48px]')}>
+            <li key={i} className={cx('-mx-1.5 grid items-center gap-2 rounded-[6px] px-1.5 py-1 transition-colors', set.done && 'bg-volt/[0.06]', weighted ? 'grid-cols-[28px_1fr_1fr_48px]' : 'grid-cols-[28px_1fr_48px]')}>
               <span className={cx('text-center font-mono text-[15px] font-semibold', set.done ? 'text-volt' : 'text-muted')}>{i + 1}</span>
               {weighted && <Stepper label="weight in kg" value={set.w} ghost={ghost?.w} start={startWeight(ex.anim)} step={step} max={500} onChange={(v) => store.updateSet(date, ex.id, i, { w: v })} dim={set.done} />}
               <Stepper
@@ -173,15 +173,18 @@ function SetRows({ ex, date }: { ex: Exercise; date: string }) {
                 onChange={(v) => store.updateSet(date, ex.id, i, { r: v })}
                 dim={set.done}
               />
-              <button
+              <m.button
                 type="button"
                 onClick={() => tick(i)}
                 aria-pressed={set.done}
                 aria-label={`Set ${i + 1} ${set.done ? 'done' : 'not done'}`}
-                className={cx('grid h-12 w-12 place-items-center rounded-[5px] border-2 transition active:scale-90', set.done ? 'border-volt bg-volt text-bg' : 'border-line-2 text-faint')}
+                animate={set.done ? { scale: [1, 1.18, 1] } : { scale: 1 }}
+                transition={{ duration: 0.28 }}
+                whileTap={{ scale: 0.9 }}
+                className={cx('grid h-12 w-12 place-items-center rounded-[5px] border-2', set.done ? 'border-volt bg-volt text-bg' : 'border-line-2 text-faint')}
               >
                 <Check size={22} strokeWidth={3} />
-              </button>
+              </m.button>
             </li>
           )
         })}
@@ -261,7 +264,7 @@ export function ExerciseSheet({ list, index, date, onIndex, onClose }: { list: E
           <p className="font-mono text-[11px] tracking-[0.14em] text-muted">
             {index + 1} / {list.length}
           </p>
-          <h2 className="display truncate text-[22px]">{ex.name}</h2>
+          <h2 className="display text-[22px] leading-tight [text-wrap:balance]">{ex.name}</h2>
         </div>
         <IconBtn label="Previous exercise" disabled={index === 0} onClick={() => onIndex(index - 1)}>
           <ChevronLeft size={20} />
@@ -274,18 +277,18 @@ export function ExerciseSheet({ list, index, date, onIndex, onClose }: { list: E
         <ErrorBoundary key={ex.id} onReset={onClose}>
           <div className="mx-auto max-w-xl space-y-3">
             <Stage ex={ex} />
-            <div className="grid grid-cols-3 gap-2">
+            <dl className="hud flex divide-x divide-line">
               {[
                 ['Plan', ex.scheme],
                 ['Rest', ex.rest],
                 ['Tempo', '3 s down'],
               ].map(([k, v]) => (
-                <div key={k} className="hud px-3 py-2">
-                  <p className="label">{k}</p>
-                  <p className="mt-0.5 font-mono text-[14px] font-semibold text-ink">{v}</p>
+                <div key={k} className="min-w-0 flex-1 px-3 py-2">
+                  <dt className="label">{k}</dt>
+                  <dd className="mt-0.5 font-mono text-[14px] font-semibold whitespace-nowrap text-ink">{v}</dd>
                 </div>
               ))}
-            </div>
+            </dl>
             {(ex.badge || ex.unilateral) && (
               <div className="flex flex-wrap gap-2">
                 {ex.badge && <span className="rounded-[4px] border border-ember/50 px-2 py-1 font-mono text-[12px] font-semibold text-ember uppercase">{ex.badge}</span>}

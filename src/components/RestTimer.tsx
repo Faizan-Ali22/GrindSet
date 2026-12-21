@@ -18,7 +18,7 @@ export function RestTimer({ raised }: { raised?: boolean }) {
           role="timer"
           aria-live="off"
         >
-          <div className="mx-auto flex max-w-xl items-center gap-2 overflow-hidden rounded-[6px] border border-volt/60 bg-[#141a08] p-1.5 pl-3 shadow-[0_10px_40px_-10px_rgba(0,0,0,.9)]">
+          <div className="mx-auto flex max-w-xl items-center gap-2 overflow-hidden rounded-[6px] border border-volt/60 bg-volt-deep p-1.5 pl-3 shadow-[0_10px_40px_-10px_rgba(0,0,0,.9)]">
             <div className="min-w-0 flex-1">
               <div className="flex items-baseline gap-2">
                 <span className="display text-[30px] text-volt tnum">{clock(left)}</span>
