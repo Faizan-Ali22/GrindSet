@@ -1,0 +1,18 @@
+---
+title: Decisions
+category: decisions
+summary: Index of the decision records in docs/adr/ with one line each on what was decided.
+sources:
+  - docs/adr/ (2026-12-21)
+related:
+  - architecture-overview
+updated: 2026-12-21
+---
+
+# Decisions
+
+- [0001](../../docs/adr/0001-client-only-offline-app.md): no server; data in `localStorage`, offline through a service worker, JSON backups.
+- [0002](../../docs/adr/0002-progress-is-worked-out-from-the-log.md): XP, levels, records and streaks are recomputed from the log, never stored.
+- [0003](../../docs/adr/0003-procedural-3d-coach.md): a procedural mannequin posed by our own kinematics, three.js loaded only when a demo opens.
+- [0004](../../docs/adr/0004-original-look-dark-only.md): an original brand and RPG vocabulary, one dark theme with a volt accent.
+- [0005](../../docs/adr/0005-ui-rules-for-the-gym.md): UI rules for a phone used between sets.

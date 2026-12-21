@@ -2,17 +2,21 @@
 
 Catalog of every page in `wiki/pages/`, grouped by category, one line each. Read this first, then open only the pages you need. `/wiki-ingest` and `/wiki-query` keep it current.
 
-Grindset is a workout, weight-loss and fat-loss app. It has no app code yet, so the wiki has no pages yet. Add the first ones as the app takes shape (for example an architecture overview, the workout and nutrition model, and the UI rules).
+GrindSet is an offline workout app: Faizan's 5-day plan with a 3D form coach, set logger, rest timer, XP and levels, and body weight tracking. Data stays on the phone.
 
 Categories: Architecture, Systems, Key files, Known bugs, Decisions.
 
 ## Architecture
 
-_None yet._
+- [Architecture overview](pages/architecture-overview.md): layers, the flow of a logged set, where to start reading.
+- [UI rules](pages/ui-rules.md): the checklist and design tokens every screen uses.
 
 ## Systems
 
-_None yet._
+- [Plan data](pages/plan-data.md): the split as data and how to change it safely.
+- [Progress and XP](pages/progress-and-xp.md): XP, levels, records, streak, overload suggestions.
+- [3D form demo](pages/form-demo-3d.md): poses, figure, stage and adding a demo.
+- [Offline and deploy](pages/offline-and-deploy.md): checks, screenshots, GitHub Pages and the service worker.
 
 ## Key files
 
@@ -20,8 +24,8 @@ _None yet._
 
 ## Known bugs
 
-_None yet._
+- [Known bugs and limits](pages/known-bugs.md): what to know before relying on the app.
 
 ## Decisions
 
-_None yet._
+- [Decisions](pages/decisions.md): index of `docs/adr/`.

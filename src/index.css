@@ -1,0 +1,107 @@
+/* Only look for class names in src/, so the wiki, docs and notes never add CSS to the site */
+@import "tailwindcss" source("../src");
+
+/* Numbers and labels. Only the Latin file is bundled, so the offline copy stays small. */
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url("../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2") format("woff2");
+}
+
+@theme {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-display: "Barlow Condensed", "Arial Narrow", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-bg: #0b0c0e;
+  --color-panel: #131518;
+  --color-panel-2: #1a1d21;
+  --color-line: #262a30;
+  --color-line-2: #363b43;
+  --color-ink: #eceee8;
+  --color-muted: #a3aab2;
+  --color-faint: #7d848c;
+  --color-volt: #c8f03c;
+  --color-volt-dim: #8fae25;
+  --color-ember: #ff7a45;
+  --color-bad: #ff6b6b;
+}
+
+:root {
+  color-scheme: dark;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body, #root { min-height: 100%; }
+body {
+  margin: 0;
+  background-color: var(--color-bg);
+  /* a faint dot grid, like graph paper on a training log */
+  background-image:
+    radial-gradient(120% 60% at 50% -10%, rgb(200 240 60 / 0.07), transparent 60%),
+    radial-gradient(rgb(255 255 255 / 0.045) 1px, transparent 1.2px);
+  background-size: 100% 100%, 22px 22px;
+  background-attachment: fixed;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior-y: none;
+}
+::selection { background: rgb(200 240 60 / 0.35); color: #fff; }
+@layer base {
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--color-volt); outline-offset: 2px; }
+  input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+}
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+.tnum { font-variant-numeric: tabular-nums; }
+
+/* ---------- Panels: flat, hairline border, corner ticks ---------- */
+.hud {
+  position: relative;
+  background: var(--color-panel);
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+}
+.hud-ticks::before,
+.hud-ticks::after {
+  content: "";
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  pointer-events: none;
+  border-color: var(--color-volt);
+  opacity: 0.7;
+}
+.hud-ticks::before { top: -1px; left: -1px; border-top: 2px solid; border-left: 2px solid; border-top-left-radius: 6px; }
+.hud-ticks::after { bottom: -1px; right: -1px; border-bottom: 2px solid; border-right: 2px solid; border-bottom-right-radius: 6px; }
+
+/* small uppercase label, used above numbers */
+.label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+.display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  line-height: 0.95;
+}
+
+/* striped fill for progress bars */
+.stripes {
+  background-image: repeating-linear-gradient(-45deg, rgb(0 0 0 / 0.22) 0 4px, transparent 4px 8px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

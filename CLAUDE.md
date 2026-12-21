@@ -1,18 +1,23 @@
-# Grindset
+# GrindSet
 
-A workout, weight-loss and fat-loss app. There is no app code yet: this repository so far holds only the Claude Code setup and the wiki. Start with `wiki/index.md` for how it fits together once pages exist.
-
-Planned stack (not decided yet, confirm before building): a client-side web app on the same base as SpendWise, Vite, React, TypeScript, Tailwind CSS and Framer Motion, deployed to GitHub Pages.
+Offline workout app for Faizan's 5-day split: a 3D form coach for every exercise, a set logger with progressive overload suggestions, a rest timer, XP and levels, and body weight tracking. Client-only: Vite, React 19, TypeScript, Tailwind CSS 4, Framer Motion and three.js (loaded only when a 3D demo opens). Data lives in the browser's localStorage. Deployed to GitHub Pages by `.github/workflows/deploy.yml` on every push to `main`. Start with `wiki/index.md` for how it fits together.
 
 ## Commands
 
-No build, test or wiki-check commands exist yet. Add them here as soon as they do (dev server, tests, build, wiki check).
+- `npm ci` then `npm run dev` for the dev server.
+- `npm test` runs the Vitest tests once (`npm run test:watch` keeps them running). Tests live next to the code as `*.test.ts`; made-up fixtures are in `src/test/`, and `src/test/render.test.tsx` renders every screen and every exercise.
+- `npm run build` runs the type check (`tsc -b`) and the production build; `npm run preview` serves it at `http://localhost:4173/GrindSet/`.
+- `npm run check:wiki` checks the wiki: every page in the index, frontmatter complete, links and named files exist.
+- `node scripts/screens.mjs` takes phone screenshots of a running preview (see the top of the file); `npm run icons` redraws the app icons.
+- `.github/workflows/check.yml` runs the tests and the build on every pull request, plus a screenshots job that uploads a picture of every screen and 3D demo; the deploy workflow runs the tests before it publishes. `.github/workflows/wiki.yml` runs the wiki check on pull requests and after every push to `main`.
 
 ## Rules
 
 - This repository is public. Never commit personal body, health or workout data (weight, measurements, progress photos, logs), backups or secrets, in code, tests, fixtures or the wiki.
 - Do not add "Co-Authored-By: Claude" or any other Claude attribution to commits, pushes or pull requests.
-- Work on a branch and open a pull request; don't push to `main`.
+- A push to `main` deploys the live site, so work on a branch and open a pull request.
+- Keep the plan in `src/data/plan.ts` as Faizan wrote it. Never rename an exercise `id`: saved logs point at it.
+- The look and words are GrindSet's own (see `docs/adr/0004-original-look-dark-only.md`): no names, characters or styling from other works.
 
 ## Workflow Routing
 
@@ -22,7 +27,7 @@ No build, test or wiki-check commands exist yet. Add them here as soon as they d
 - **Review, QA & Shipping (`gstack`):** Use for pre-merge code review, QA checks, and shipping branches.
 - **Guardrail:** Never alter application logic without stating the plan first when a change touches core systems.
 
-Core systems here: none yet. When the app is built, list its core files on this line (most likely the data model, local storage, and the workout, calorie and progress calculations).
+Core systems here: `src/lib/types.ts`, `src/lib/store.tsx`, `src/lib/io.ts`, `src/lib/storage.ts`, `src/lib/progress.ts`, `src/data/plan.ts` and `src/three/skeleton.ts`.
 
 Entry points, so each job has one owner:
 
@@ -49,4 +54,6 @@ Follows Karpathy's LLM wiki pattern. This section is its schema.
 - `wiki/index.md`: catalog of every page by category, one line each. Read it first.
 - `wiki/log.md`: append-only, `## [YYYY-MM-DD] action | title`, newest at the bottom.
 - The code is the source of truth. When a page and the code disagree, trust the code and fix the page.
-- Tools that scan files: none are set up yet. When Tailwind or any other tool that scans the repository is added, limit it to the app's source folder or exclude `wiki/`, `.claude/` and `CLAUDE.md`, so the wiki's markdown never ends up in the build. With Tailwind CSS 4 that means `@import "tailwindcss" source("../src");` in the main CSS file (as SpendWise does), or `@source not` lines for those paths.
+- Run `npm run check:wiki` after editing the wiki; it fails on a page missing from the index, a missing frontmatter field, a broken link or a file path that no longer exists.
+- `wiki/`, `docs/` and `.claude/` are outside `src/`, so TypeScript and the deploy workflow never read them. `src/index.css` limits Tailwind to `src/` (`source("../src")`), so markdown elsewhere never adds CSS to the site. Keep that when editing the file.
+- Decisions: `docs/adr/` holds the decision records (`NNNN-title.md`). `wiki/pages/decisions.md` lists each with one line and links it instead of repeating it. Words: `GLOSSARY.md`.
