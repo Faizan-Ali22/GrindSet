@@ -1,0 +1,193 @@
+/* GrindSet styles: how surfaces look (shape, borders, shadows, glass, type feel), on top of any colour theme.
+   Settings > Style sets data-style on <html>; an element with data-style shows that style inside it (the previews in
+   Settings). Plain CSS only, no script per style. Colours come from tokens only (src/styles/kit.test.ts checks).
+   Names are listed in src/lib/themes.ts. "hud" is the original look and needs nothing here.
+
+   Hooks: .hud panels, .hud-ticks the main panel, .btn and .btn-volt buttons, .field number fields, .seg segmented
+   pickers, .bar the top bar and the dock, .display headings, .label small captions.
+
+   Performance: backdrop blur only on the top bar, the dock and the one main panel; every other glass panel is a
+   see-through fill, which costs nothing to scroll. Without backdrop-filter support, or with reduced transparency
+   asked for, glass panels fall back to solid ones. */
+
+/* ---------- Brutal: no rounding, thick ink outlines, hard offset shadows ---------- */
+[data-style="brutal"] {
+  --radius-control: 0px;
+  --radius-panel: 0px;
+  --radius-chip: 0px;
+  --radius-bar: 0px;
+  --color-line: var(--color-ink);
+  --color-line-2: var(--color-ink);
+}
+@layer components {
+  [data-style="brutal"] .hud-ticks::before,
+  [data-style="brutal"] .hud-ticks::after { display: none; }
+  [data-style="brutal"] .display { font-weight: 900; letter-spacing: 0; }
+  [data-style="brutal"] .label { color: var(--color-ink); font-weight: 700; }
+}
+@layer styles {
+  [data-style="brutal"] .hud { border-width: 2px; box-shadow: 5px 5px 0 var(--color-ink); }
+  [data-style="brutal"] .btn,
+  [data-style="brutal"] .field,
+  [data-style="brutal"] .seg { border-width: 2px; border-color: var(--color-ink); box-shadow: 3px 3px 0 var(--color-ink); }
+  [data-style="brutal"] .btn:active { translate: 3px 3px; box-shadow: none; }
+  [data-style="brutal"] .bar { border-width: 0; backdrop-filter: none; background: var(--color-bg); }
+  [data-style="brutal"] .bar-top { border-bottom: 2px solid var(--color-ink); }
+  [data-style="brutal"] .bar-bottom { border-top: 2px solid var(--color-ink); }
+}
+
+/* ---------- Cartoon: chunky rounded shapes, thick outlines, sticker shadows, no shouting caps ---------- */
+[data-style="cartoon"] {
+  --radius-control: 14px;
+  --radius-panel: 20px;
+  --radius-chip: 999px;
+  --radius-bar: 999px;
+  --color-line: var(--color-ink);
+}
+@layer components {
+  [data-style="cartoon"] .hud-ticks::before,
+  [data-style="cartoon"] .hud-ticks::after { display: none; }
+  [data-style="cartoon"] .display { text-transform: none; letter-spacing: 0.01em; }
+  [data-style="cartoon"] .label { font-family: var(--font-sans); font-weight: 700; text-transform: none; letter-spacing: 0.01em; font-size: 12px; }
+}
+@layer styles {
+  [data-style="cartoon"] .hud { border-width: 3px; box-shadow: 0 5px 0 var(--color-ink); }
+  [data-style="cartoon"] .btn,
+  [data-style="cartoon"] .field,
+  [data-style="cartoon"] .seg { border-width: 2.5px; border-color: var(--color-ink); box-shadow: 0 3px 0 var(--color-ink); }
+  [data-style="cartoon"] .btn:active { translate: 0 3px; box-shadow: none; }
+}
+
+/* ---------- Cyber: cut corners, thin glowing edges, scanlines, mono headings ---------- */
+[data-style="cyber"] {
+  --radius-control: 0px;
+  --radius-panel: 0px;
+  --radius-chip: 0px;
+  --radius-bar: 0px;
+  --color-line: color-mix(in srgb, var(--color-volt) 32%, var(--color-panel));
+}
+@layer components {
+  [data-style="cyber"] .display { font-family: var(--font-mono); font-weight: 700; letter-spacing: 0.04em; text-shadow: 0 0 14px var(--color-volt-tint); }
+  [data-style="cyber"] .label { color: var(--color-volt-dim); }
+}
+@layer styles {
+  [data-style="cyber"] .hud {
+    clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+    box-shadow: inset 0 0 28px var(--color-volt-wash);
+  }
+  [data-style="cyber"] .btn { clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
+  [data-style="cyber"] .btn-volt { box-shadow: 0 0 18px var(--color-volt-tint); }
+}
+
+/* ---------- Minimal: no outlines or ornaments, soft corners, quiet sentence-case type ---------- */
+[data-style="minimal"] {
+  --radius-control: 10px;
+  --radius-panel: 14px;
+  --radius-chip: 8px;
+  --radius-bar: 2px;
+}
+@layer components {
+  [data-style="minimal"] .hud-ticks::before,
+  [data-style="minimal"] .hud-ticks::after { display: none; }
+  [data-style="minimal"] .display { font-family: var(--font-sans); font-weight: 700; text-transform: none; letter-spacing: -0.02em; line-height: 1.05; }
+  [data-style="minimal"] .label { font-family: var(--font-sans); font-size: 12px; text-transform: none; letter-spacing: 0; }
+}
+@layer styles {
+  [data-style="minimal"] .hud { border-color: transparent; }
+  [data-style="minimal"] .seg { border-color: transparent; background: var(--color-panel-2); }
+  [data-style="minimal"] .bar { backdrop-filter: none; background: var(--color-bg); border-color: transparent; }
+}
+
+/* ---------- Glass (glassmorphism): frosted see-through panels over soft colour ---------- */
+[data-style="glass"] {
+  --radius-control: 12px;
+  --radius-panel: 18px;
+  --radius-chip: 10px;
+  --radius-bar: 999px;
+  --color-line: color-mix(in srgb, var(--color-ink) 16%, transparent);
+}
+/* ---------- Liquid glass: pill controls, clear panels with a bright top edge, glossy buttons ---------- */
+[data-style="liquid"] {
+  --radius-control: 999px;
+  --radius-panel: 26px;
+  --radius-chip: 999px;
+  --radius-bar: 999px;
+  --color-line: color-mix(in srgb, var(--color-ink) 20%, transparent);
+}
+@layer components {
+  [data-style="glass"] .hud-ticks::before,
+  [data-style="glass"] .hud-ticks::after,
+  [data-style="liquid"] .hud-ticks::before,
+  [data-style="liquid"] .hud-ticks::after { display: none; }
+  [data-style="liquid"] .display { text-transform: none; }
+}
+@layer styles {
+  [data-style="glass"] .hud {
+    background: color-mix(in srgb, var(--color-panel) 52%, transparent);
+    box-shadow: 0 10px 30px var(--color-shade);
+  }
+  [data-style="liquid"] .hud {
+    background:
+      linear-gradient(180deg, color-mix(in srgb, var(--color-ink) 10%, transparent), color-mix(in srgb, var(--color-ink) 2%, transparent) 40%),
+      color-mix(in srgb, var(--color-panel) 42%, transparent);
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, var(--color-ink) 40%, transparent),
+      inset 0 -1px 0 color-mix(in srgb, var(--color-ink) 10%, transparent),
+      0 12px 32px var(--color-shade);
+  }
+  [data-style="glass"] .hud-ticks,
+  [data-style="liquid"] .hud-ticks,
+  [data-style="glass"] .bar,
+  [data-style="liquid"] .bar {
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    backdrop-filter: blur(16px) saturate(160%);
+  }
+  [data-style="glass"] .bar,
+  [data-style="liquid"] .bar { background: color-mix(in srgb, var(--color-bg) 55%, transparent); }
+  [data-style="glass"] .btn:not(.btn-volt),
+  [data-style="glass"] .field,
+  [data-style="glass"] .seg { background-color: color-mix(in srgb, var(--color-panel-2) 55%, transparent); }
+  [data-style="liquid"] .btn:not(.btn-volt),
+  [data-style="liquid"] .field,
+  [data-style="liquid"] .seg {
+    background-color: color-mix(in srgb, var(--color-panel-2) 45%, transparent);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-ink) 30%, transparent);
+  }
+  [data-style="liquid"] .btn-volt {
+    background-color: var(--color-volt);
+    background-image: linear-gradient(180deg, color-mix(in srgb, var(--color-ink) 30%, transparent), transparent 55%);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-ink) 60%, transparent), 0 6px 18px var(--color-volt-tint);
+  }
+}
+/* no blur support, or the phone asks for less see-through: solid panels */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  @layer styles {
+    [data-style="glass"] .hud, [data-style="liquid"] .hud { background: var(--color-panel); }
+    [data-style="glass"] .bar, [data-style="liquid"] .bar { background: var(--color-bg); }
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  @layer styles {
+    [data-style="glass"] .hud, [data-style="liquid"] .hud { background: var(--color-panel); }
+    [data-style="glass"] .bar, [data-style="liquid"] .bar { background: var(--color-bg); backdrop-filter: none; }
+  }
+}
+
+/* page backgrounds: outside the layers, because the base body rule in kit.css is too */
+[data-style="brutal"] body { background-image: none; }
+[data-style="cartoon"] body { background-size: 100% 100%, 30px 30px; }
+[data-style="cyber"] body {
+  background-image:
+    repeating-linear-gradient(to bottom, var(--color-dot) 0 1px, transparent 1px 3px),
+    radial-gradient(120% 60% at 50% -10%, var(--color-volt-wash), transparent 60%);
+  background-size: 100% 100%, 100% 100%;
+}
+[data-style="minimal"] body { background-image: none; }
+[data-style="glass"] body,
+[data-style="liquid"] body {
+  background-image:
+    radial-gradient(55% 38% at 12% 8%, color-mix(in srgb, var(--color-volt) 30%, transparent), transparent 70%),
+    radial-gradient(50% 36% at 95% 55%, color-mix(in srgb, var(--color-ember) 24%, transparent), transparent 70%),
+    radial-gradient(60% 40% at 20% 100%, color-mix(in srgb, var(--color-volt-dim) 22%, transparent), transparent 70%);
+  background-size: 100% 100%;
+}

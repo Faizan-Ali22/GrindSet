@@ -14,7 +14,7 @@ export function UpdateBanner() {
     <div className="hud mb-4 flex items-center gap-3 border-volt/50 p-3" role="status">
       <RefreshCw size={18} className="shrink-0 text-volt" />
       <p className="flex-1 text-[14px] text-ink">A new version of GrindSet is ready.</p>
-      <button type="button" onClick={apply} className="h-11 rounded-[5px] bg-volt px-4 font-mono text-[13px] font-semibold text-bg uppercase">
+      <button type="button" onClick={apply} className="h-11 rounded-control bg-volt px-4 font-mono text-[13px] font-semibold text-bg uppercase">
         Update
       </button>
     </div>
@@ -40,7 +40,7 @@ export function BackupNudge() {
           store.setSettings({ lastBackup: isoDay() })
           toast('Backup saved to your downloads')
         }}
-        className="flex h-11 items-center gap-1.5 rounded-[5px] border border-line-2 px-3 font-mono text-[13px] font-semibold uppercase"
+        className="btn flex h-11 items-center gap-1.5 rounded-control border border-line-2 px-3 font-mono text-[13px] font-semibold uppercase"
       >
         <Download size={15} /> Save
       </button>

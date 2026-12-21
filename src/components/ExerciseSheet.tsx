@@ -60,23 +60,23 @@ function Stage({ ex }: { ex: Exercise }) {
 
   if (mode === 'off' || failed)
     return (
-      <div className="rounded-[6px] border border-line bg-panel px-4 py-3">
+      <div className="hud px-4 py-3">
         <p className="text-[14px] text-muted">{failed ? "This browser can't show the 3D demo. The form cues are below." : '3D demo is off. Turn it on in Settings.'}</p>
       </div>
     )
 
   return (
     <div className="relative">
-      <div data-stage className="relative aspect-[16/11] max-h-[36vh] w-full overflow-hidden rounded-[6px] border border-line bg-[radial-gradient(120%_90%_at_50%_10%,var(--color-panel-2),var(--color-bg))]">
+      <div data-stage className="relative aspect-[16/11] max-h-[36vh] w-full overflow-hidden rounded-panel border border-line bg-[radial-gradient(120%_90%_at_50%_10%,var(--color-panel-2),var(--color-bg))]">
         <Suspense fallback={null}>
           <FormStage anim={ex.anim} cam={cam} playing={playing} speed={slow ? 0.5 : 1} quality={mode === 'low' ? 'low' : 'auto'} onFrame={onFrame} onReady={() => setReady(true)} onFail={() => setFailed(true)} />
         </Suspense>
         {!ready && <div className="absolute inset-0 grid place-items-center font-mono text-[12px] tracking-[0.12em] text-faint">LOADING 3D…</div>}
-        <div className="pointer-events-none absolute top-2.5 left-2.5 flex items-center gap-1.5 rounded-[4px] border border-volt/40 bg-bg/80 px-2 py-1 font-mono text-[12px] font-semibold text-volt">
+        <div className="pointer-events-none absolute top-2.5 left-2.5 flex items-center gap-1.5 rounded-chip border border-volt/40 bg-bg/80 px-2 py-1 font-mono text-[12px] font-semibold text-volt">
           <span className="h-1.5 w-1.5 rounded-full bg-volt" />
           <span ref={phaseRef}>—</span>
         </div>
-        <div className="pointer-events-none absolute top-2.5 right-2.5 max-w-[55%] truncate rounded-[4px] border border-line-2 bg-bg/80 px-2 py-1 text-[12px] text-ink">{ex.muscle}</div>
+        <div className="pointer-events-none absolute top-2.5 right-2.5 max-w-[55%] truncate rounded-chip border border-line-2 bg-bg/80 px-2 py-1 text-[12px] text-ink">{ex.muscle}</div>
         <div className="absolute inset-x-0 bottom-0 h-1 bg-line/70">
           <div ref={barRef} className="h-full origin-left bg-volt" style={{ transform: 'scaleX(0)' }} />
         </div>
@@ -90,13 +90,13 @@ function Stage({ ex }: { ex: Exercise }) {
               role="radio"
               aria-checked={cam === c.v}
               onClick={() => setCam(c.v)}
-              className={cx('h-10 shrink-0 rounded-[4px] px-3 font-mono text-[12px] font-semibold uppercase', cam === c.v ? 'border border-volt bg-volt text-bg' : 'border border-line text-muted')}
+              className={cx('h-10 shrink-0 rounded-chip px-3 font-mono text-[12px] font-semibold uppercase', cam === c.v ? 'border border-volt bg-volt text-bg' : 'border border-line text-muted')}
             >
               {c.label}
             </button>
           ))}
         </div>
-        <button type="button" onClick={() => setSlow((s) => !s)} className={cx('h-10 rounded-[4px] border px-2.5 font-mono text-[12px] font-semibold', slow ? 'border-volt text-volt' : 'border-line text-muted')} aria-pressed={slow}>
+        <button type="button" onClick={() => setSlow((s) => !s)} className={cx('h-10 rounded-chip border px-2.5 font-mono text-[12px] font-semibold', slow ? 'border-volt text-volt' : 'border-line text-muted')} aria-pressed={slow}>
           {slow ? '½×' : '1×'}
         </button>
         <IconBtn label={playing ? 'Pause demo' : 'Play demo'} onClick={() => setPlaying((p) => !p)} className="h-10 w-10">
@@ -139,7 +139,7 @@ function SetRows({ ex, date }: { ex: Exercise; date: string }) {
 
   return (
     <div>
-      <div className="mb-2 flex items-start gap-2 rounded-[5px] border border-line bg-bg/50 p-3">
+      <div className="mb-2 flex items-start gap-2 rounded-control border border-line bg-bg/50 p-3">
         <span className="mt-0.5 font-mono text-[11px] font-semibold tracking-[0.12em] text-volt">AIM</span>
         <div className="min-w-0 flex-1 text-[14px] leading-snug">
           <p className="text-ink">{plan.tip}</p>
@@ -160,7 +160,7 @@ function SetRows({ ex, date }: { ex: Exercise; date: string }) {
         {sets.map((set, i) => {
           const ghost = ghosts[i]
           return (
-            <li key={i} className={cx('-mx-1.5 grid items-center gap-2 rounded-[6px] px-1.5 py-1 transition-colors', set.done && 'bg-volt/[0.06]', weighted ? 'grid-cols-[28px_1fr_1fr_48px]' : 'grid-cols-[28px_1fr_48px]')}>
+            <li key={i} className={cx('-mx-1.5 grid items-center gap-2 rounded-panel px-1.5 py-1 transition-colors', set.done && 'bg-volt/[0.06]', weighted ? 'grid-cols-[28px_1fr_1fr_48px]' : 'grid-cols-[28px_1fr_48px]')}>
               <span className={cx('text-center font-mono text-[15px] font-semibold', set.done ? 'text-volt' : 'text-muted')}>{i + 1}</span>
               {weighted && <Stepper label="weight in kg" value={set.w} ghost={ghost?.w} start={startWeight(ex.anim)} step={step} max={500} onChange={(v) => store.updateSet(date, ex.id, i, { w: v })} dim={set.done} />}
               <Stepper
@@ -181,7 +181,7 @@ function SetRows({ ex, date }: { ex: Exercise; date: string }) {
                 animate={set.done ? { scale: [1, 1.18, 1] } : { scale: 1 }}
                 transition={{ duration: 0.28 }}
                 whileTap={{ scale: 0.9 }}
-                className={cx('grid h-12 w-12 place-items-center rounded-[5px] border-2', set.done ? 'border-volt bg-volt text-bg' : 'border-line-2 text-faint')}
+                className={cx('grid h-12 w-12 place-items-center rounded-control border-2', set.done ? 'border-volt bg-volt text-bg' : 'border-line-2 text-faint')}
               >
                 <Check size={22} strokeWidth={3} />
               </m.button>
@@ -291,16 +291,16 @@ export function ExerciseSheet({ list, index, date, onIndex, onClose }: { list: E
             </dl>
             {(ex.badge || ex.unilateral) && (
               <div className="flex flex-wrap gap-2">
-                {ex.badge && <span className="rounded-[4px] border border-ember/50 px-2 py-1 font-mono text-[12px] font-semibold text-ember uppercase">{ex.badge}</span>}
+                {ex.badge && <span className="rounded-chip border border-ember/50 px-2 py-1 font-mono text-[12px] font-semibold text-ember uppercase">{ex.badge}</span>}
                 {ex.unilateral && (
-                  <span className="rounded-[4px] border border-volt/50 px-2 py-1 font-mono text-[12px] font-semibold text-volt">
+                  <span className="rounded-chip border border-volt/50 px-2 py-1 font-mono text-[12px] font-semibold text-volt">
                     {side ? `START WITH YOUR ${side.toUpperCase()} SIDE` : 'WEAKER SIDE FIRST · SET IT IN SETTINGS'}
                   </span>
                 )}
               </div>
             )}
             {ex.note && (
-              <p className="flex gap-2 rounded-[5px] border border-ember/40 bg-ember/5 p-3 text-[14px] text-ink">
+              <p className="flex gap-2 rounded-control border border-ember/40 bg-ember/5 p-3 text-[14px] text-ink">
                 <TriangleAlert size={16} className="mt-0.5 shrink-0 text-ember" />
                 {ex.note}
               </p>

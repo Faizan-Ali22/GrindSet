@@ -14,9 +14,9 @@ export function Btn({ tone = 'line', size = 'md', className, ...rest }: BtnProps
       type="button"
       {...rest}
       className={cx(
-        'inline-flex items-center justify-center gap-2 rounded-[5px] font-mono text-[13px] font-semibold uppercase tracking-[0.08em] transition active:scale-[0.97] disabled:opacity-40',
+        'btn inline-flex items-center justify-center gap-2 rounded-control font-mono text-[13px] font-semibold uppercase tracking-[0.08em] transition active:scale-[0.97] disabled:opacity-40',
         size === 'lg' ? 'h-14 px-5' : 'h-11 px-4',
-        tone === 'volt' && 'bg-volt text-bg hover:brightness-105',
+        tone === 'volt' && 'btn-volt bg-volt text-bg hover:brightness-105',
         tone === 'line' && 'border border-line-2 bg-panel-2 text-ink hover:border-faint',
         tone === 'ghost' && 'text-muted hover:text-ink',
         tone === 'danger' && 'border border-bad/50 text-bad hover:bg-bad/10',
@@ -33,7 +33,7 @@ export function IconBtn({ label, className, children, ...rest }: ButtonHTMLAttri
       aria-label={label}
       title={label}
       {...rest}
-      className={cx('grid h-11 w-11 shrink-0 place-items-center rounded-[5px] border border-line bg-panel-2 text-ink transition hover:border-line-2 active:scale-95 disabled:opacity-40', className)}
+      className={cx('btn grid h-11 w-11 shrink-0 place-items-center rounded-control border border-line bg-panel-2 text-ink transition hover:border-line-2 active:scale-95 disabled:opacity-40', className)}
     >
       {children}
     </button>
@@ -86,7 +86,7 @@ export function Stepper({
     else set(base + dir * step)
   }
   return (
-    <div className={cx('flex h-12 items-stretch overflow-hidden rounded-[5px] border border-line bg-bg/60 focus-within:border-volt/70', dim && 'opacity-60')}>
+    <div className={cx('field flex h-12 items-stretch overflow-hidden rounded-control border border-line bg-bg/60 focus-within:border-volt/70', dim && 'opacity-60')}>
       <button type="button" aria-label={`Less ${label}`} className="grid w-10 shrink-0 place-items-center text-muted active:bg-panel-2" onClick={() => bump(-1)}>
         <Minus size={16} />
       </button>
@@ -151,7 +151,7 @@ export function Toggle({ on, onChange, label, hint }: { on: boolean; onChange: (
 
 export function Segmented<T extends string>({ value, options, onChange, label }: { value: T; options: { v: T; label: string }[]; onChange: (v: T) => void; label: string }) {
   return (
-    <div role="radiogroup" aria-label={label} className="flex rounded-[5px] border border-line bg-bg/50 p-1">
+    <div role="radiogroup" aria-label={label} className="seg flex rounded-control border border-line bg-bg/50 p-1">
       {options.map((o) => (
         <button
           key={o.v}
@@ -160,7 +160,7 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
           aria-checked={value === o.v}
           onClick={() => onChange(o.v)}
           className={cx(
-            'h-10 flex-1 rounded-[3px] font-mono text-[12px] font-semibold uppercase tracking-[0.06em] transition',
+            'h-10 flex-1 rounded-chip font-mono text-[12px] font-semibold uppercase tracking-[0.06em] transition',
             value === o.v ? 'border border-volt bg-volt text-bg' : 'border border-transparent text-muted hover:text-ink',
           )}
         >
@@ -176,7 +176,7 @@ export function Blocks({ value, total, className }: { value: number; total: numb
   return (
     <div className={cx('flex gap-[3px]', className)} aria-hidden>
       {Array.from({ length: Math.max(total, 1) }, (_, i) => (
-        <span key={i} className={cx('h-1.5 flex-1 rounded-[1px]', i < value ? 'bg-volt' : 'bg-line-2')} />
+        <span key={i} className={cx('h-1.5 flex-1 rounded-bar', i < value ? 'bg-volt' : 'bg-line-2')} />
       ))}
     </div>
   )

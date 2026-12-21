@@ -8,7 +8,7 @@ import { useToast } from '../lib/toasts'
 import { Btn, Panel, Segmented, Toggle, cx } from '../components/ui'
 import { DAYS } from '../data/plan'
 import { WEEKDAY_NAMES, weekdaysOf } from '../lib/schedule'
-import { THEMES } from '../lib/themes'
+import { STYLES, THEMES } from '../lib/themes'
 import { Check } from 'lucide-react'
 
 /** Monday first, the way most calendars here show a week */
@@ -62,15 +62,46 @@ export function Settings() {
                 aria-checked={on}
                 data-theme={t.id}
                 onClick={() => store.setSettings({ theme: t.id })}
-                className={cx('flex min-h-14 w-full items-center gap-3 rounded-[5px] border bg-bg px-3 text-left transition', on ? 'border-volt' : 'border-line')}
+                className={cx('flex min-h-14 w-full items-center gap-3 rounded-control border bg-bg px-3 text-left transition', on ? 'border-volt' : 'border-line')}
               >
-                <span className="flex h-8 w-14 shrink-0 items-center gap-1 rounded-[3px] border border-line bg-panel px-1.5" aria-hidden>
-                  <span className="h-3 flex-1 rounded-[1px] bg-volt" />
-                  <span className="h-3 w-2 rounded-[1px] bg-ember" />
+                <span className="flex h-8 w-14 shrink-0 items-center gap-1 rounded-chip border border-line bg-panel px-1.5" aria-hidden>
+                  <span className="h-3 flex-1 rounded-bar bg-volt" />
+                  <span className="h-3 w-2 rounded-bar bg-ember" />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="display block text-[20px] leading-tight text-ink">{t.name}</span>
                   <span className="block text-[13px] text-muted">{t.blurb}</span>
+                </span>
+                {on && <Check size={18} className="shrink-0 text-volt" aria-hidden />}
+              </button>
+            )
+          })}
+        </div>
+      </Panel>
+
+      <Panel className="p-4">
+        <h2 className="label mb-1">Style</h2>
+        <p className="mb-3 text-[14px] text-muted">The shape of things: corners, outlines, shadows and glass. Works with any theme.</p>
+        <div role="radiogroup" aria-label="Style" className="space-y-2">
+          {STYLES.map((st) => {
+            const on = s.style === st.id
+            return (
+              <button
+                key={st.id}
+                type="button"
+                role="radio"
+                aria-checked={on}
+                onClick={() => store.setSettings({ style: st.id })}
+                className={cx('flex min-h-14 w-full items-center gap-3 rounded-control border px-3 text-left transition', on ? 'border-volt bg-volt-wash' : 'border-line')}
+              >
+                <span data-style={st.id} className="flex h-11 w-16 shrink-0 items-center justify-center" aria-hidden>
+                  <span className="hud flex h-8 w-14 items-center justify-center">
+                    <span className="btn btn-volt h-3.5 w-8 rounded-control border-0 bg-volt" />
+                  </span>
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[15px] font-semibold text-ink">{st.name}</span>
+                  <span className="block text-[13px] text-muted">{st.blurb}</span>
                 </span>
                 {on && <Check size={18} className="shrink-0 text-volt" aria-hidden />}
               </button>

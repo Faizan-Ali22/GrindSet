@@ -1,4 +1,4 @@
-import type { ThemeId } from './themes'
+import type { StyleId, ThemeId } from './themes'
 
 // The data model. Everything GrindSet saves lives in one AppData object in localStorage (see storage.ts).
 
@@ -69,6 +69,8 @@ export interface Settings {
   stage: 'auto' | 'low' | 'off'
   /** colour theme, see src/lib/themes.ts */
   theme: ThemeId
+  /** surface style (shapes, borders, glass), see src/lib/themes.ts */
+  style: StyleId
   /** the weekday Push falls on (0 = Sunday … 6 = Saturday); the rest of the split follows from it */
   startDay: number
   /** the day the last backup file was saved, or null if never */

@@ -18,7 +18,7 @@ export function RestTimer({ raised }: { raised?: boolean }) {
           role="timer"
           aria-live="off"
         >
-          <div className="mx-auto flex max-w-xl items-center gap-2 overflow-hidden rounded-[6px] border border-volt/60 bg-volt-deep p-1.5 pl-3 shadow-[0_10px_40px_-10px_rgba(0,0,0,.9)]">
+          <div className="mx-auto flex max-w-xl items-center gap-2 overflow-hidden rounded-panel border border-volt/60 bg-volt-deep p-1.5 pl-3 shadow-[0_10px_40px_-10px_rgba(0,0,0,.9)]">
             <div className="min-w-0 flex-1">
               <div className="flex items-baseline gap-2">
                 <span className="display text-[30px] text-volt tnum">{clock(left)}</span>
@@ -28,10 +28,10 @@ export function RestTimer({ raised }: { raised?: boolean }) {
                 <div className="h-full rounded-full bg-volt" style={{ width: `${pct * 100}%` }} />
               </div>
             </div>
-            <button type="button" onClick={() => add(15)} className="flex h-11 items-center gap-1 rounded-[4px] border border-line-2 px-3 font-mono text-[13px] font-semibold">
+            <button type="button" onClick={() => add(15)} className="btn flex h-11 items-center gap-1 rounded-chip border border-line-2 px-3 font-mono text-[13px] font-semibold">
               <Plus size={14} />15s
             </button>
-            <button type="button" onClick={stop} aria-label="Skip rest" className="grid h-11 w-11 place-items-center rounded-[4px] border border-line-2">
+            <button type="button" onClick={stop} aria-label="Skip rest" className="btn grid h-11 w-11 place-items-center rounded-chip border border-line-2">
               <X size={18} />
             </button>
           </div>

@@ -2,14 +2,19 @@
 import { describe, expect, it } from 'vitest'
 import kitCss from './kit.css?raw'
 import tokensCss from './tokens.css?raw'
-import { THEMES } from '../lib/themes'
+import stylesCss from './styles.css?raw'
+import { STYLES, THEMES } from '../lib/themes'
 
-const files: Record<string, string> = { 'kit.css': kitCss, 'tokens.css': tokensCss }
+const files: Record<string, string> = { 'kit.css': kitCss, 'tokens.css': tokensCss, 'styles.css': stylesCss }
 const read = (f: string) => files[f].replace(/\/\*[\s\S]*?\*\//g, '')
 
 describe('design kit', () => {
-  it('has no raw colours in kit.css', () => {
-    expect(read('kit.css').match(/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(|oklch\(/gi)).toBeNull()
+  it('has no raw colours in kit.css or styles.css', () => {
+    for (const f of ['kit.css', 'styles.css']) expect(read(f).match(/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(|oklch\(/gi), f).toBeNull()
+  })
+
+  it('styles every style listed in src/lib/themes.ts', () => {
+    for (const s of STYLES.filter((x) => x.id !== 'hud')) expect(read('styles.css'), s.id).toContain(`[data-style="${s.id}"] {`)
   })
 
   it('defines every token the kit uses', () => {

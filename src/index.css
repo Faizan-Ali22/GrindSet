@@ -2,3 +2,4 @@
 @import "tailwindcss" source("../src");
 @import "./styles/tokens.css";
 @import "./styles/kit.css";
+@import "./styles/styles.css";

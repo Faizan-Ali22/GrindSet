@@ -27,7 +27,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -6 }}
               className={
-                'max-w-sm rounded-[5px] border px-3.5 py-2.5 font-mono text-[13px] font-semibold shadow-lg ' +
+                'max-w-sm rounded-control border px-3.5 py-2.5 font-mono text-[13px] font-semibold shadow-lg ' +
                 (t.tone === 'bad' ? 'border-bad/60 bg-bad-deep text-bad-ink' : t.tone === 'xp' ? 'border-volt/70 bg-volt-deep text-volt' : 'border-line-2 bg-panel-2 text-ink')
               }
             >
