@@ -27,7 +27,7 @@ export function Hud({ xp, streak }: { xp: number; streak: number }) {
             <m.div className="stripes h-full bg-volt" initial={false} animate={{ width: `${pct}%` }} transition={{ type: 'spring', stiffness: 120, damping: 20 }} />
           </div>
         </div>
-        <div className="flex h-11 items-center gap-1 rounded-[5px] border border-line bg-panel px-2.5" aria-label={`${streak} training days in a row`}>
+        <div className="flex h-11 items-center gap-1 rounded-[5px] border border-line bg-panel px-2.5" aria-label={`${streak} training ${streak === 1 ? 'day' : 'days'} in a row`}>
           <Flame size={16} className={streak ? 'text-ember' : 'text-faint'} />
           <span className="font-mono text-[15px] font-semibold tnum">{streak}</span>
         </div>

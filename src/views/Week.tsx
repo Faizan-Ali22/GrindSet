@@ -5,7 +5,7 @@ import { PLAN_FACTS, RULES } from '../data/rules'
 import { useData } from '../lib/store'
 import { weekStatus, type DayStatus } from '../lib/progress'
 import { isoDay, parseDay } from '../lib/dates'
-import { dayFor } from '../lib/schedule'
+import { dayFor, weekdaysOf } from '../lib/schedule'
 import { Btn, Panel, cx } from '../components/ui'
 
 const STATUS: Record<DayStatus, { text: string; cls: string }> = {
@@ -21,7 +21,7 @@ export function Week({ onTrain }: { onTrain: () => void }) {
   const store = useData()
   const today = isoDay()
   const week = weekStatus(store.data, today)
-  const [open, setOpen] = useState<string | null>(dayFor(today).id)
+  const [open, setOpen] = useState<string | null>(dayFor(today, store.data.settings.startDay).id)
 
   return (
     <div className="space-y-4">
@@ -45,7 +45,7 @@ export function Week({ onTrain }: { onTrain: () => void }) {
       <ul className="space-y-2">
         {DAYS.map((d) => {
           const isOpen = open === d.id
-          const days = d.weekdays.map((w) => ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][w]).join(' & ')
+          const days = weekdaysOf(d.id, store.data.settings.startDay).map((w) => ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][w]).join(' & ')
           return (
             <li key={d.id} className="hud overflow-hidden">
               <button type="button" onClick={() => setOpen(isOpen ? null : d.id)} aria-expanded={isOpen} className="flex min-h-16 w-full items-center gap-3 px-3 text-left">

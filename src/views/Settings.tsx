@@ -6,6 +6,11 @@ import { downloadBackup } from '../lib/backup'
 import { isoDay, shortDate } from '../lib/dates'
 import { useToast } from '../lib/toasts'
 import { Btn, Panel, Segmented, Toggle } from '../components/ui'
+import { DAYS } from '../data/plan'
+import { WEEKDAY_NAMES, weekdaysOf } from '../lib/schedule'
+
+/** Monday first, the way most calendars here show a week */
+const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0]
 
 export function Settings() {
   const store = useData()
@@ -26,6 +31,20 @@ export function Settings() {
         <p className="label">Settings</p>
         <h1 className="display mt-1 text-[44px]">Setup</h1>
       </div>
+
+      <Panel className="p-4">
+        <h2 className="label mb-1">Push day</h2>
+        <p className="mb-3 text-[14px] text-muted">Pick the weekday your week starts with Push. Pull, Legs, Upper and Lower follow on the next days, then two rest days. Workouts you've logged stay as they are.</p>
+        <Segmented
+          label="Push day"
+          value={String(s.startDay)}
+          options={WEEK_ORDER.map((d) => ({ v: String(d), label: WEEKDAY_NAMES[d].slice(0, 3) }))}
+          onChange={(v) => store.setSettings({ startDay: Number(v) })}
+        />
+        <p className="mt-3 font-mono text-[12px] leading-relaxed text-muted" aria-live="polite">
+          {DAYS.map((d) => `${d.label} ${weekdaysOf(d.id, s.startDay).map((w) => WEEKDAY_NAMES[w].slice(0, 3)).join(' & ')}`).join(' · ')}
+        </p>
+      </Panel>
 
       <Panel className="p-4">
         <h2 className="label mb-1">Weaker side</h2>

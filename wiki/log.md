@@ -27,3 +27,8 @@ List of entries: `grep "^## \[" wiki/log.md`
 ## [2026-12-21] update | Second live review fixes
 - Up next points at the exercise in progress and skips an unticked warm-up once lifting has begun (`pickNext` in `src/views/Today.tsx`).
 - Body weight shows no change until there are two weigh-ins (`weightTrend`); unlogged lifts are a count, not a list; the unit inside number fields is hidden from screen readers.
+
+## [2026-12-21] update | Choose the Push day
+- Settings > Push day picks the weekday Push falls on; Pull, Legs, Upper, Lower follow, then two rest days (`settings.startDay`, `dayFor(date, start)`, `weekdaysOf`, `weekStart(day, start)`). The plan data no longer holds weekdays.
+- The Week strip starts on the Push day. The streak counts any logged day and skips unlogged rest days, so moving the Push day never breaks it with old logs.
+- The streak's screen-reader label says "1 training day" for a single day.

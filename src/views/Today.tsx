@@ -32,7 +32,7 @@ export function Today({ date, onOpen }: { date: string; onOpen: (list: Exercise[
   const store = useData()
   const { data } = store
   const session = data.sessions[date]
-  const scheduled = dayFor(date)
+  const scheduled = dayFor(date, store.data.settings.startDay)
   const day = session ? dayById(session.day) : scheduled
   const list = dayList(day)
   const req = required(day)

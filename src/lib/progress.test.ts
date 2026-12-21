@@ -68,12 +68,32 @@ describe('streak', () => {
   it('breaks on a missed weekday', () => {
     expect(streak(trainedOn('2026-12-16', '2026-12-18'), '2026-12-18')).toBe(1)
   })
+
+  it('skips the rest days of the chosen week', () => {
+    // Push on Wednesday: Sat 19, Sun 20 trained, Mon 21 and Tue 22 rest, Wed 23 trained
+    const d = trainedOn('2026-12-19', '2026-12-20', '2026-12-23')
+    d.settings.startDay = 3
+    expect(streak(d, '2026-12-23')).toBe(3)
+  })
+
+  it('counts a workout logged on a rest day', () => {
+    expect(streak(trainedOn('2026-12-18', '2026-12-19', '2026-12-21'), '2026-12-21')).toBe(3)
+  })
 })
 
 describe('week', () => {
   it('shows each day of the week with how it went', () => {
     const w = weekStatus(data(fullPush('2026-12-21'), session('2026-12-22', 'day2', { d2_1: [set(50, 10)] })), '2026-12-23')
     expect(w.map((d) => d.status)).toEqual(['cleared', 'partial', 'today', 'upcoming', 'upcoming', 'rest', 'rest'])
+  })
+
+  it('starts the week on the chosen Push day', () => {
+    const d = data(session('2026-12-23', 'day1', { d1_1: [set(40, 10)] }))
+    d.settings.startDay = 3
+    const w = weekStatus(d, '2026-12-24')
+    expect(w[0].date).toBe('2026-12-23')
+    expect(w.map((x) => x.label)).toEqual(['Push', 'Pull', 'Legs', 'Upper', 'Lower', 'Rest', 'Rest'])
+    expect(w.map((x) => x.status).slice(0, 3)).toEqual(['partial', 'today', 'upcoming'])
   })
 })
 

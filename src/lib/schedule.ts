@@ -2,11 +2,25 @@ import { DAYS, FINISHER, WARMUP } from '../data/plan'
 import type { Day, DayId, Exercise } from './types'
 import { weekday } from './dates'
 
-/** the plan day for a calendar day: Monday Push … Friday Lower, weekend Rest */
-export function dayFor(date: string): Day {
-  const wd = weekday(date)
-  return DAYS.find((d) => d.weekdays.includes(wd)) ?? DAYS[DAYS.length - 1]
+const TRAINING = DAYS.filter((d) => d.id !== 'rest')
+const REST = DAYS.find((d) => d.id === 'rest')!
+
+/**
+ * the plan day for a calendar day. Push falls on `start` (0 = Sunday … 6 = Saturday, Monday by default),
+ * then Pull, Legs, Upper and Lower on the days after it, then two rest days.
+ */
+export function dayFor(date: string, start = 1): Day {
+  const i = (weekday(date) - start + 7) % 7
+  return TRAINING[i] ?? REST
 }
+
+/** the weekdays a plan day falls on when Push is on `start`: one for a training day, two for rest */
+export function weekdaysOf(id: DayId, start = 1): number[] {
+  if (id === 'rest') return [TRAINING.length, TRAINING.length + 1].map((i) => (start + i) % 7)
+  return [(start + TRAINING.findIndex((d) => d.id === id)) % 7]
+}
+
+export const WEEKDAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 
 export function dayById(id: DayId): Day {
   return DAYS.find((d) => d.id === id) ?? DAYS[0]

@@ -48,7 +48,6 @@ export const DAYS: Day[] = [
     label: "Push",
     title: "Push",
     focus: "Chest, Shoulders & Triceps",
-    weekdays: [1],
     exercises: [
       {
         id: "d1_1",
@@ -171,7 +170,6 @@ export const DAYS: Day[] = [
     label: "Pull",
     title: "Pull",
     focus: "Back, Rear Delts & Biceps",
-    weekdays: [2],
     exercises: [
       {
         id: "d2_1",
@@ -276,7 +274,6 @@ export const DAYS: Day[] = [
     label: "Legs",
     title: "Legs (Quad Focus)",
     focus: "Quads, Hamstrings, Calves & Core",
-    weekdays: [3],
     exercises: [
       {
         id: "d3_1",
@@ -382,7 +379,6 @@ export const DAYS: Day[] = [
     label: "Upper",
     title: "Upper",
     focus: "Balanced Upper Body Hypertrophy",
-    weekdays: [4],
     exercises: [
       {
         id: "d4_1",
@@ -506,7 +502,6 @@ export const DAYS: Day[] = [
     label: "Lower",
     title: "Lower (Glute & Ham)",
     focus: "Posterior Chain, Calves & Core",
-    weekdays: [5],
     exercises: [
       {
         id: "d5_1",
@@ -613,7 +608,6 @@ export const DAYS: Day[] = [
     label: "Rest",
     title: "Active Rest",
     focus: "Recovery & Daily Steps",
-    weekdays: [6,0],
     exercises: [
       {
         id: "rest_1",

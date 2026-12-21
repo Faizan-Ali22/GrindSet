@@ -6,7 +6,7 @@ import { load, save } from './storage'
 import { emptyData } from './defaults'
 import { EXERCISES, dayFor } from './schedule'
 
-export function blankSession(date: string, day: DayId = dayFor(date).id): Session {
+export function blankSession(date: string, day: DayId): Session {
   return { date, day, sets: {}, warmup: false, finisher: false }
 }
 
@@ -64,7 +64,7 @@ export function DataProvider({ children, initial }: { children: ReactNode; initi
   }, [])
 
   const editSession = useCallback((date: string, fn: (s: Session) => Session) => {
-    setData((d) => ({ ...d, sessions: { ...d.sessions, [date]: fn(d.sessions[date] ?? blankSession(date)) } }))
+    setData((d) => ({ ...d, sessions: { ...d.sessions, [date]: fn(d.sessions[date] ?? blankSession(date, dayFor(date, d.settings.startDay).id)) } }))
   }, [])
 
   const editSets = useCallback(
