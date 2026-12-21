@@ -1,0 +1,47 @@
+/* GrindSet design tokens: the only place a raw colour, font or size may appear. See wiki/pages/ui-rules.md. */
+/* Numbers and labels. Only the Latin file is bundled, so the offline copy stays small. */
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url("../../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2") format("woff2");
+}
+
+@theme {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-display: "Barlow Condensed", "Arial Narrow", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-bg: #0b0c0e;
+  --color-panel: #131518;
+  --color-panel-2: #1a1d21;
+  --color-line: #262a30;
+  --color-line-2: #363b43;
+  --color-ink: #eceee8;
+  --color-muted: #a3aab2;
+  --color-faint: #7d848c;
+  --color-volt: #c8f03c;
+  --color-volt-dim: #8fae25;
+  --color-ember: #ff7a45;
+  --color-bad: #ff6b6b;
+  /* washes: the same hues, see-through, for glows and filled states */
+  --color-volt-wash: rgb(200 240 60 / 0.07);
+  --color-volt-tint: rgb(200 240 60 / 0.12);
+  --color-volt-deep: #141a08;
+  --color-bad-deep: #2a1416;
+  --color-bad-ink: #ffd2d2;
+  --color-dot: rgb(255 255 255 / 0.045);
+  --color-select: rgb(200 240 60 / 0.35);
+  --color-shade: rgb(0 0 0 / 0.22);
+
+  /* motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 120ms;
+  --duration-base: 240ms;
+
+  /* radii: controls, panels */
+  --radius-control: 5px;
+  --radius-panel: 6px;
+}
+

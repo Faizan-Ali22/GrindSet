@@ -1,0 +1,18 @@
+// The kit is built from tokens only: a raw colour here would drift from the palette in src/styles/tokens.css.
+import { describe, expect, it } from 'vitest'
+import kitCss from './kit.css?raw'
+import tokensCss from './tokens.css?raw'
+
+const files: Record<string, string> = { 'kit.css': kitCss, 'tokens.css': tokensCss }
+const read = (f: string) => files[f].replace(/\/\*[\s\S]*?\*\//g, '')
+
+describe('design kit', () => {
+  it('has no raw colours in kit.css', () => {
+    expect(read('kit.css').match(/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(|oklch\(/gi)).toBeNull()
+  })
+
+  it('defines every token the kit uses', () => {
+    const tokens = read('tokens.css')
+    for (const [, name] of read('kit.css').matchAll(/var\((--[\w-]+)\)/g)) expect(tokens, name).toContain(`${name}:`)
+  })
+})

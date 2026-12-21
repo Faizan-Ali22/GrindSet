@@ -128,16 +128,24 @@ export function Stepper({
 }
 
 export function Toggle({ on, onChange, label, hint }: { on: boolean; onChange: (v: boolean) => void; label: string; hint?: string }) {
+  // a real checkbox underneath, so the label, keyboard and screen readers work without extra code
   return (
-    <button type="button" role="switch" aria-checked={on} onClick={() => onChange(!on)} className="flex min-h-14 w-full items-center gap-3 py-2 text-left">
+    <label className="flex min-h-14 w-full cursor-pointer items-center gap-3 py-2">
       <span className="flex-1">
         <span className="block text-[15px] text-ink">{label}</span>
         {hint && <span className="block text-[13px] text-muted">{hint}</span>}
       </span>
-      <span className={cx('relative h-7 w-12 shrink-0 rounded-full border transition', on ? 'border-volt bg-volt/90' : 'border-line-2 bg-panel-2')}>
+      <input type="checkbox" role="switch" className="peer sr-only" checked={on} onChange={(e) => onChange(e.target.checked)} />
+      <span
+        aria-hidden
+        className={cx(
+          'relative h-7 w-12 shrink-0 rounded-full border transition peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-volt',
+          on ? 'border-volt bg-volt/90' : 'border-line-2 bg-panel-2',
+        )}
+      >
         <span className={cx('absolute top-0.5 h-5.5 w-5.5 rounded-full transition-all', on ? 'left-[22px] bg-bg' : 'left-0.5 bg-muted')} />
       </span>
-    </button>
+    </label>
   )
 }
 
@@ -153,7 +161,7 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
           onClick={() => onChange(o.v)}
           className={cx(
             'h-10 flex-1 rounded-[3px] font-mono text-[12px] font-semibold uppercase tracking-[0.06em] transition',
-            value === o.v ? 'bg-volt text-bg' : 'text-muted hover:text-ink',
+            value === o.v ? 'border border-volt bg-volt text-bg' : 'border border-transparent text-muted hover:text-ink',
           )}
         >
           {o.label}

@@ -28,7 +28,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               exit={{ opacity: 0, y: -6 }}
               className={
                 'max-w-sm rounded-[5px] border px-3.5 py-2.5 font-mono text-[13px] font-semibold shadow-lg ' +
-                (t.tone === 'bad' ? 'border-bad/60 bg-[#2a1416] text-[#ffd2d2]' : t.tone === 'xp' ? 'border-volt/70 bg-[#1b2209] text-volt' : 'border-line-2 bg-panel-2 text-ink')
+                (t.tone === 'bad' ? 'border-bad/60 bg-bad-deep text-bad-ink' : t.tone === 'xp' ? 'border-volt/70 bg-volt-deep text-volt' : 'border-line-2 bg-panel-2 text-ink')
               }
             >
               {t.text}
