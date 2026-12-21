@@ -37,7 +37,7 @@ export function Week({ onTrain }: { onTrain: () => void }) {
         {week.map((d) => (
           <div key={d.date} className={cx('flex flex-col items-center gap-1 rounded-[4px] py-2', STATUS[d.status].cls)} title={STATUS[d.status].text}>
             <span className="font-mono text-[11px] font-semibold">{parseDay(d.date).toLocaleDateString('en-GB', { weekday: 'narrow' })}</span>
-            <span className="text-[11px] leading-none">{d.label.slice(0, 4)}</span>
+            <span className="text-[11px] leading-none">{d.label}</span>
           </div>
         ))}
       </div>
