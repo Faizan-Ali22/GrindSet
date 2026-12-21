@@ -180,6 +180,33 @@ export function suggest(e: Exercise, last: Entry | null): { sets: { w: number | 
   return { sets, tip }
 }
 
+type Ghost = { w: number | null; r: number | null }
+
+/**
+ * The faint numbers each set shows before it's filled in. A weight entered on an earlier set carries down
+ * to the sets after it (most people keep the weight for every set); reps come from the overload
+ * suggestion, or from the set before when there is none.
+ */
+export function ghostsFor(sets: Pick<SetLog, 'w' | 'r'>[], plan: Ghost[]): Ghost[] {
+  let w: number | null = null
+  let r: number | null = null
+  return sets.map((s, i) => {
+    const p = plan[Math.min(i, plan.length - 1)] ?? { w: null, r: null }
+    const ghost = { w: w ?? p.w, r: p.r ?? r }
+    if (s.w != null) w = s.w
+    if (s.r != null) r = s.r
+    return ghost
+  })
+}
+
+/** where the + button starts from on an empty weight: an empty barbell, a light dumbbell, or a machine's first plate */
+export function startWeight(anim: string): number {
+  if (['incline_press', 'flat_press', 'ohp', 'deadlift', 'smith_squat', 'tbar_row', 'hip_thrust'].includes(anim)) return 20
+  if (['lateral_raise', 'hammer_curl', 'hammer_curl_single', 'incline_curl', 'oh_triceps_ext', 'pec_fly'].includes(anim)) return 5
+  if (['leg_press_mid', 'leg_press_high'].includes(anim)) return 40
+  return 10
+}
+
 /** body weight change over the last `days`, in kg (negative means lost) */
 export function weightTrend(data: AppData, days = 28, today = isoDay()): { now: number; change: number } | null {
   const w = data.weights

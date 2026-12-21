@@ -17,6 +17,7 @@ updated: 2026-12-21
 - Logging a set as suggested is one tap: empty fields take the suggestion.
 - The rest timer stays visible above the dock (and above an open exercise) while it runs, with +15s and skip.
 - The phone's back button closes an open exercise before it leaves the app.
+- "Keep screen on" holds the screen on only while an exercise or the rest timer is open, never just because the app is.
 - Numbers use the mono font with tabular figures (`tnum`), so they don't jump as they change.
 - Colours come from the tokens in `src/index.css` (`bg`, `panel`, `line`, `ink`, `muted`, `faint`, `volt`, `ember`, `bad`). Panels use `hud` (and `hud-ticks` for the one main panel on a screen); small captions use `label`; big headings use `display`.
 - Motion respects the phone's reduced-motion setting (`MotionConfig reducedMotion="user"` and the CSS rule in `src/index.css`).

@@ -67,6 +67,8 @@ export interface Settings {
   keepAwake: boolean
   /** 3D form demos: auto picks by device, low saves battery, off shows the cues only */
   stage: 'auto' | 'low' | 'off'
+  /** the day the last backup file was saved, or null if never */
+  lastBackup: string | null
 }
 
 /** a body weight check-in in kg */

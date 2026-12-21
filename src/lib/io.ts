@@ -37,6 +37,7 @@ function settings(v: unknown): Settings {
     haptics: typeof v.haptics === 'boolean' ? v.haptics : d.haptics,
     keepAwake: typeof v.keepAwake === 'boolean' ? v.keepAwake : d.keepAwake,
     stage: v.stage === 'low' || v.stage === 'off' ? v.stage : 'auto',
+    lastBackup: typeof v.lastBackup === 'string' && DATE.test(v.lastBackup) ? v.lastBackup : null,
   }
 }
 

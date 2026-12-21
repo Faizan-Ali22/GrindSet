@@ -6,10 +6,10 @@ import '@fontsource/barlow-condensed/latin-700.css'
 import './index.css'
 import App from './App'
 
+import { registerServiceWorker } from './lib/update'
+
 // Keep the app working offline (the service worker is only built for production)
-if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-  window.addEventListener('load', () => void navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {}))
-}
+registerServiceWorker()
 
 // Animation features load in their own file, so the app shows up before they arrive
 const loadMotion = () => import('./lib/motion-features').then((mod) => mod.default)

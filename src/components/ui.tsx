@@ -51,9 +51,12 @@ export function Stepper({
   label,
   onChange,
   dim,
+  start,
 }: {
   value: number | null
   ghost?: number | null
+  /** where + and − start from when the field and its suggestion are both empty */
+  start?: number
   step: number
   min?: number
   max: number
@@ -62,11 +65,12 @@ export function Stepper({
   onChange: (v: number | null) => void
   dim?: boolean
 }) {
-  const base = value ?? ghost ?? 0
+  const base = value ?? ghost ?? null
   const set = (v: number) => onChange(Math.min(max, Math.max(min, Math.round(v * 100) / 100)))
+  const bump = (dir: 1 | -1) => (base == null ? set(start ?? 0) : set(base + dir * step))
   return (
     <div className={cx('flex h-12 items-stretch overflow-hidden rounded-[5px] border border-line bg-bg/60', dim && 'opacity-60')}>
-      <button type="button" aria-label={`Less ${label}`} className="grid w-10 place-items-center text-muted active:bg-panel-2" onClick={() => set(base - step)}>
+      <button type="button" aria-label={`Less ${label}`} className="grid w-10 place-items-center text-muted active:bg-panel-2" onClick={() => bump(-1)}>
         <Minus size={16} />
       </button>
       <label className="relative flex min-w-0 flex-1 items-center justify-center">
@@ -87,7 +91,7 @@ export function Stepper({
         />
         {unit && <span className="pointer-events-none absolute right-1 bottom-0.5 font-mono text-[10px] text-faint">{unit}</span>}
       </label>
-      <button type="button" aria-label={`More ${label}`} className="grid w-10 place-items-center text-muted active:bg-panel-2" onClick={() => set(base + step)}>
+      <button type="button" aria-label={`More ${label}`} className="grid w-10 place-items-center text-muted active:bg-panel-2" onClick={() => bump(1)}>
         <Plus size={16} />
       </button>
     </div>

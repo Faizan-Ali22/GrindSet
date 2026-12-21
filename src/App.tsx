@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence } from 'framer-motion'
 import { DataProvider, useData } from './lib/store'
-import { TimerProvider } from './lib/timer'
+import { TimerProvider, useRest } from './lib/timer'
 import { ToastProvider, useToast } from './lib/toasts'
 import { useWakeLock } from './lib/wake'
 import { levelOf, streak, totalXp } from './lib/progress'
@@ -14,6 +14,7 @@ import { RestTimer } from './components/RestTimer'
 import { ExerciseSheet } from './components/ExerciseSheet'
 import { LevelUp } from './components/LevelUp'
 import { ErrorBoundary } from './components/ErrorBoundary'
+import { BackupNudge, UpdateBanner } from './components/Notices'
 import { Today } from './views/Today'
 import { Week } from './views/Week'
 import { Progress } from './views/Progress'
@@ -61,7 +62,9 @@ function Shell() {
     if (!saved) toast("Couldn't save on this device. Storage may be full.", 'bad')
   }, [saved, toast])
 
-  useWakeLock(data.settings.keepAwake && (tab === 'today' || !!sheet))
+  // only while you're working out: an exercise is open or rest is counting down
+  const { rest } = useRest()
+  useWakeLock(data.settings.keepAwake && (!!sheet || !!rest))
 
   // the phone's back button closes an open exercise and moves between tabs
   useEffect(() => {
@@ -92,7 +95,9 @@ function Shell() {
     <>
       <Hud xp={xp} streak={streak(data, today)} />
       <main className="mx-auto max-w-xl px-4 pt-5 pb-[calc(env(safe-area-inset-bottom)+170px)]">
+        <UpdateBanner />
         <ErrorBoundary key={tab}>
+          {tab === 'today' && <BackupNudge />}
           {tab === 'today' && <Today date={today} onOpen={open} />}
           {tab === 'week' && <Week onTrain={() => go('today')} />}
           {tab === 'progress' && <Progress />}
