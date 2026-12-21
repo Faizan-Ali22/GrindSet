@@ -13,7 +13,7 @@ updated: 2026-12-21
 
 # Plan data
 
-`src/data/plan.ts` holds the plan exactly as Faizan wrote it: Push (Mon), Pull (Tue), Legs (Wed), Upper (Thu), Lower (Fri), active rest at the weekend, plus the warm-up (5 min cycling) and finisher (15 min incline treadmill) done every training day. `src/data/rules.ts` holds the six daily rules shown on the Week screen.
+`src/data/plan.ts` holds the plan exactly as Faizan wrote it: Push, Pull, Legs, Upper, Lower on five days in a row, then two days of active rest. The plan holds no weekdays: `dayFor(date, startDay)` in `src/lib/schedule.ts` places Push on the weekday chosen in Settings (`settings.startDay`, Monday by default) and the rest follow from it, and `weekdaysOf` gives each day's weekdays for the Week screen. Saved sessions keep their own day, so changing the Push day never changes old logs. The plan also holds the warm-up (5 min cycling) and finisher (15 min incline treadmill) done every training day. `src/data/rules.ts` holds the six daily rules shown on the Week screen.
 
 ## Fields that matter
 

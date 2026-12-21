@@ -6,6 +6,7 @@ export const defaultSettings = (): Settings => ({
   haptics: true,
   keepAwake: true,
   stage: 'auto',
+  startDay: 1,
   lastBackup: null,
 })
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { DAYS, FINISHER, WARMUP } from '../data/plan'
-import { dayFor, EXERCISES, minSets, targetRange } from './schedule'
+import { dayFor, EXERCISES, minSets, targetRange, weekdaysOf } from './schedule'
+import { weekStart } from './dates'
 import { ANIMS } from '../three/anims'
 
 describe('the plan', () => {
@@ -8,6 +9,23 @@ describe('the plan', () => {
     expect(['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25', '2026-12-26', '2026-12-27'].map((d) => dayFor(d).label)).toEqual([
       'Push', 'Pull', 'Legs', 'Upper', 'Lower', 'Rest', 'Rest',
     ])
+  })
+
+  it('follows the chosen Push day: Wednesday puts rest on Monday and Tuesday', () => {
+    // Mon 21 … Sun 27 Dec 2026
+    expect(['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25', '2026-12-26', '2026-12-27'].map((d) => dayFor(d, 3).label)).toEqual([
+      'Rest', 'Rest', 'Push', 'Pull', 'Legs', 'Upper', 'Lower',
+    ])
+    expect(weekdaysOf('day1', 3)).toEqual([3])
+    expect(weekdaysOf('day5', 3)).toEqual([0])
+    expect(weekdaysOf('rest', 3)).toEqual([1, 2])
+    expect(weekdaysOf('rest')).toEqual([6, 0])
+  })
+
+  it('starts the week on the Push day', () => {
+    expect(weekStart('2026-12-27')).toBe('2026-12-21')
+    expect(weekStart('2026-12-22', 3)).toBe('2026-12-16')
+    expect(weekStart('2026-12-23', 3)).toBe('2026-12-23')
   })
 
   it('keeps every exercise id unique, so saved logs always point at one exercise', () => {

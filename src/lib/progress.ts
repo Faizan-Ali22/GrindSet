@@ -87,29 +87,30 @@ export const TIERS = [
 export const tierOf = (level: number) => [...TIERS].reverse().find((t) => level >= t.from)!.name
 
 /**
- * Training days in a row with work logged. Weekend rest days neither count nor break it,
- * and today only counts once something is logged, so an untouched morning doesn't reset it.
+ * Days in a row with work logged. A rest day with nothing logged neither counts nor breaks it, and today
+ * only counts once something is logged, so an untouched morning doesn't reset it. Rest days follow the
+ * chosen Push day, so moving it never makes old logs disappear: a logged day always counts.
  */
 export function streak(data: AppData, today = isoDay()): number {
+  const start = data.settings.startDay
   let n = 0
   let day = today
   if (!trained(data.sessions[today])) day = addDays(today, -1)
   for (let i = 0; i < 800; i++, day = addDays(day, -1)) {
-    if (!isTrainingDay(dayFor(day))) continue
-    if (!trained(data.sessions[day])) break
-    n++
+    if (trained(data.sessions[day])) n++
+    else if (isTrainingDay(dayFor(day, start))) break
   }
   return n
 }
 
 export type DayStatus = 'cleared' | 'partial' | 'missed' | 'today' | 'upcoming' | 'rest'
 
-/** Monday to Sunday of the week holding `today`, each with how it went */
+/** the seven days of the training week holding `today`, Push day first, each with how it went */
 export function weekStatus(data: AppData, today = isoDay()): { date: string; label: string; status: DayStatus }[] {
-  const start = weekStart(today)
+  const first = weekStart(today, data.settings.startDay)
   return Array.from({ length: 7 }, (_, i) => {
-    const date = addDays(start, i)
-    const day = dayFor(date)
+    const date = addDays(first, i)
+    const day = dayFor(date, data.settings.startDay)
     const s = data.sessions[date]
     let status: DayStatus
     if (s && isTrainingDay(day) && isCleared(s)) status = 'cleared'

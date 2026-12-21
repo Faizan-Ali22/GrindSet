@@ -4,7 +4,7 @@ The words GrindSet uses on screen and in code. Use them in issues, pull requests
 
 ## Training
 
-- **Plan**: the 5-day split in `src/data/plan.ts`: Push, Pull, Legs, Upper, Lower, and Rest at the weekend.
+- **Plan**: the 5-day split in `src/data/plan.ts`: Push, Pull, Legs, Upper, Lower, and two Rest days. Push falls on the weekday chosen in Settings (**Push day**, Monday by default) and the rest follow.
 - **Day** (`Day`): one day of the plan. Its `label` is the one word on tabs (Push).
 - **Exercise** (`Exercise`): one entry in a day, with its scheme, rest, cues and 3D demo.
 - **Lift** (`anim`): the movement behind an exercise. Two exercises with the same lift (incline press on Push and Upper) share history and records.
@@ -20,5 +20,5 @@ The words GrindSet uses on screen and in code. Use them in issues, pull requests
 - **Level / Tier**: level from total XP; tiers are Rookie, Iron, Steel, Titan and Apex.
 - **Daily quest**: today's required exercises. **Cleared** means each has its minimum sets ticked.
 - **Record** (PR): a session that beats every earlier set of a lift.
-- **Streak**: training days in a row with anything logged; weekends don't break it.
+- **Streak**: training days in a row with anything logged; rest days with nothing logged don't break it.
 - **Aim**: the progressive overload suggestion shown above the sets.

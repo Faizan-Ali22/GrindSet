@@ -79,7 +79,7 @@ export function Progress() {
   const tier = tierOf(level)
   const nextTier = TIERS.find((t) => t.from > level)
   const sessions = Object.values(data.sessions).filter(trained)
-  const thisWeek = sessions.filter((s) => s.date >= weekStart(isoDay())).length
+  const thisWeek = sessions.filter((s) => s.date >= weekStart(isoDay(), data.settings.startDay)).length
   const sets = sessions.reduce((n, s) => n + Object.values(s.sets).flat().filter((x) => x.done).length, 0)
   const prCount = [...prs.values()].reduce((n, s) => n + s.size, 0)
 

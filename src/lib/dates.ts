@@ -26,10 +26,9 @@ export function weekday(day: string): number {
   return parseDay(day).getDay()
 }
 
-/** Monday of the week that holds `day` */
-export function weekStart(day: string): string {
-  const wd = weekday(day)
-  return addDays(day, wd === 0 ? -6 : 1 - wd)
+/** the first day of the training week that holds `day`: the latest `start` weekday on or before it (Monday by default) */
+export function weekStart(day: string, start = 1): string {
+  return addDays(day, -((weekday(day) - start + 7) % 7))
 }
 
 /** whole days from a to b (b - a) */

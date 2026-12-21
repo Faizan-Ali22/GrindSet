@@ -32,6 +32,12 @@ describe('backups', () => {
     expect(d.settings).toMatchObject({ sound: false, stage: 'auto', haptics: true })
   })
 
+  it('keeps a valid Push day and falls back to Monday otherwise', () => {
+    expect(validate({ v: 1, settings: { startDay: 3 } }).settings.startDay).toBe(3)
+    expect(validate({ v: 1, settings: { startDay: 9 } }).settings.startDay).toBe(1)
+    expect(validate({ v: 1, settings: {} }).settings.startDay).toBe(1)
+  })
+
   it('starts blank from anything else', () => {
     expect(validate(null).sessions).toEqual({})
     expect(validate({ v: 2 }).sessions).toEqual({})
