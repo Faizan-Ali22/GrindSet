@@ -1,5 +1,6 @@
 // The 3D form demo. Loaded on its own (React.lazy) so three.js never slows the first screen, and it only
 // draws while it's on screen and the tab is visible, to save battery.
+import { cssColor } from '../lib/themes'
 import { useEffect, useRef } from 'react'
 import { AmbientLight, DirectionalLight, Group, HemisphereLight, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Scene, Vector3, WebGLRenderer } from 'three'
 import { buildFigure, buildKit, blobTexture, floorMesh, materials } from './rig'
@@ -76,12 +77,13 @@ export default function FormStage({ anim, cam, playing, speed, quality, onFrame,
     const key = new DirectionalLight('#ffffff', 1.6)
     key.position.set(2.5, 4, 3)
     scene.add(key)
-    const rim = new DirectionalLight('#c8f03c', 0.9)
+    const accent = cssColor('--color-volt') || '#c8f03c'
+    const rim = new DirectionalLight(accent, 0.9)
     rim.position.set(-3, 2.2, -2.5)
     scene.add(rim)
 
     const spec = specFor(anim)
-    const mats = materials()
+    const mats = materials(accent)
     const figure = buildFigure(mats, spec.hi)
     const kit = buildKit(spec, mats)
     const floor = floorMesh()

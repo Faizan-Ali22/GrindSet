@@ -1,3 +1,5 @@
+import type { ThemeId } from './themes'
+
 // The data model. Everything GrindSet saves lives in one AppData object in localStorage (see storage.ts).
 
 /** what a set is counted in: reps for most lifts, seconds for the plank, minutes for cardio */
@@ -65,6 +67,8 @@ export interface Settings {
   keepAwake: boolean
   /** 3D form demos: auto picks by device, low saves battery, off shows the cues only */
   stage: 'auto' | 'low' | 'off'
+  /** colour theme, see src/lib/themes.ts */
+  theme: ThemeId
   /** the weekday Push falls on (0 = Sunday … 6 = Saturday); the rest of the split follows from it */
   startDay: number
   /** the day the last backup file was saved, or null if never */

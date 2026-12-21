@@ -38,6 +38,11 @@ describe('backups', () => {
     expect(validate({ v: 1, settings: {} }).settings.startDay).toBe(1)
   })
 
+  it('keeps a known theme and falls back to Volt otherwise', () => {
+    expect(validate({ v: 1, settings: { theme: 'oxblood' } }).settings.theme).toBe('oxblood')
+    expect(validate({ v: 1, settings: { theme: 'neon' } }).settings.theme).toBe('volt')
+  })
+
   it('starts blank from anything else', () => {
     expect(validate(null).sessions).toEqual({})
     expect(validate({ v: 2 }).sessions).toEqual({})

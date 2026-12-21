@@ -1,6 +1,6 @@
 # 0004: An original look, dark only
 
-- Status: accepted
+- Status: partly superseded by [0006](0006-switchable-themes-and-fonts.md) (themes and fonts); the brand and vocabulary still stand
 - Date: 2026-12-21
 
 ## Context

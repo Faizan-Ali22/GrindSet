@@ -32,3 +32,8 @@ List of entries: `grep "^## \[" wiki/log.md`
 - Settings > Push day picks the weekday Push falls on; Pull, Legs, Upper, Lower follow, then two rest days (`settings.startDay`, `dayFor(date, start)`, `weekdaysOf`, `weekStart(day, start)`). The plan data no longer holds weekdays.
 - The Week strip starts on the Push day. The streak counts any logged day and skips unlogged rest days, so moving the Push day never breaks it with old logs.
 - The streak's screen-reader label says "1 training day" for a single day.
+
+## [2026-12-21] update | Switchable themes and new fonts
+- Settings > Theme: Volt, Oxblood, Forge, Steel, Chalk (`src/lib/themes.ts`, `[data-theme]` blocks in `src/styles/tokens.css`, boot script in `index.html`, 3D highlight from `--color-volt`). ADR 0006.
+- Fonts: Big Shoulders Display (headings), Archivo (body), JetBrains Mono (labels); Barlow Condensed removed.
+- The design-kit test had been reading empty stylesheets (Vitest hands CSS `?raw` imports over empty unless `test.css` is on), so it passed without checking anything. Fixed in `vite.config.ts`; it now also checks every theme sets every colour token.

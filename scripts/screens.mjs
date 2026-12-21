@@ -99,6 +99,25 @@ try {
     await shot(`0${i + 4}-${tab.toLowerCase()}`)
   }
 
+  // every theme: the picker, Today and one 3D demo, so a palette that reads badly shows up here
+  const nav = page.getByRole('navigation', { name: 'Main' })
+  for (const theme of ['Oxblood', 'Forge', 'Steel', 'Chalk', 'Volt']) {
+    await nav.getByRole('button', { name: 'Settings' }).click()
+    await page.getByRole('radio', { name: new RegExp(`^${theme}`) }).click()
+    await page.waitForTimeout(300)
+    await page.getByRole('radiogroup', { name: 'Theme' }).screenshot({ path: `${OUT}/08-picker-${theme.toLowerCase()}.png` })
+    await nav.getByRole('button', { name: 'Today' }).click()
+    await page.waitForTimeout(400)
+    await shot(`09-theme-${theme.toLowerCase()}`)
+    await page.locator('ol button').first().click()
+    await page.waitForSelector('[data-stage]')
+    await page.waitForFunction(() => !document.body.innerText.includes('LOADING 3D'), null, { timeout: 15000 }).catch(() => errors.push(`${theme}: 3D never loaded`))
+    await page.waitForTimeout(900)
+    await shot(`10-sheet-${theme.toLowerCase()}`)
+    await page.getByRole('button', { name: 'Close', exact: true }).click()
+    await page.waitForSelector('[role=dialog]', { state: 'detached', timeout: 5000 }).catch(() => errors.push(`${theme}: exercise screen didn't close`))
+  }
+
 } catch (e) {
   errors.push(`script: ${e.message.split('\n')[0]}`)
   await shot('failed').catch(() => {})
