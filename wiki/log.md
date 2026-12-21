@@ -7,3 +7,7 @@ List of entries: `grep "^## \[" wiki/log.md`
 ## [2026-12-21] setup | Wiki created
 - Added `raw/`, `pages/`, `index.md`, `log.md` and the `/wiki-ingest`, `/wiki-query`, `/wiki-lint` commands, copied from the SpendWise setup.
 - No app code yet, so no pages yet.
+
+## [2026-12-21] update | First app build
+- Added pages for the architecture, UI rules, plan data, progress and XP, the 3D form demo, offline and deploy, decisions and known limits.
+- Added five decision records in `docs/adr/` and `GLOSSARY.md`.

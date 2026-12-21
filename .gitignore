@@ -1,0 +1,10 @@
+node_modules
+dist
+*.local
+.DS_Store
+# never commit personal workout or body data exports
+*.xlsx
+*backup*.json
+grindset-data*.json
+*.tsbuildinfo
+screens/
