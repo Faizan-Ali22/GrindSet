@@ -29,7 +29,7 @@ function Weight() {
     <Panel className="p-4">
       <div className="flex items-baseline justify-between">
         <h2 className="label">Body weight</h2>
-        {trend && (
+        {trend && trend.change !== null && (
           <span className={cx('font-mono text-[13px] font-semibold', trend.change < 0 ? 'text-volt' : trend.change > 0 ? 'text-ember' : 'text-muted')}>
             {trend.change > 0 ? '+' : ''}
             {kg(trend.change)} kg · 4 wk
@@ -169,7 +169,9 @@ export function Progress() {
           const unlogged = LIFTS.filter((e) => history(data, e.anim).length === 0)
           return unlogged.length ? (
             <p className="mt-2 text-[13px] text-faint">
-              {unlogged.length === LIFTS.length ? 'Log a set and your lifts show up here: best set, history and records.' : `Not logged yet: ${unlogged.map((e) => e.name).join(', ')}.`}
+              {unlogged.length === LIFTS.length
+                ? 'Log a set and your lifts show up here: best set, history and records.'
+                : `${unlogged.length} more lift${unlogged.length > 1 ? 's' : ''} show up here once you log them.`}
             </p>
           ) : null
         })()}

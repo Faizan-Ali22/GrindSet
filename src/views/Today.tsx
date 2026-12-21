@@ -9,6 +9,20 @@ import { shortDate } from '../lib/dates'
 import { setText } from '../lib/format'
 import { Blocks, Panel, cx } from '../components/ui'
 
+export type ItemState = 'done' | 'partial' | 'none'
+
+/**
+ * What the Up next card points at: an exercise you've started but not finished first; otherwise the
+ * first one not done, skipping the warm-up once lifting has begun (it was done, just not ticked).
+ * -1 when everything is done.
+ */
+export function pickNext(list: Exercise[], state: (e: Exercise) => ItemState): number {
+  const partial = list.findIndex((e) => state(e) === 'partial')
+  if (partial >= 0) return partial
+  const lifting = list.some((e) => !e.id.startsWith('daily_') && state(e) !== 'none')
+  return list.findIndex((e) => state(e) !== 'done' && !(lifting && e.id === WARMUP.id))
+}
+
 /** the order the day is done in: warm-up, the plan's exercises, finisher (rest days are just the walk) */
 export function dayList(day: Day): Exercise[] {
   return day.id === 'rest' ? day.exercises : [WARMUP, ...day.exercises, FINISHER]
@@ -29,7 +43,7 @@ export function Today({ date, onOpen }: { date: string; onOpen: (list: Exercise[
   const reqDone = req.filter(isDone).length
   const setsDone = day.exercises.reduce((n, e) => n + doneSets(setsOf(session, e.id)).length, 0)
   const setsPlanned = day.exercises.reduce((n, e) => n + (e.optional ? 0 : e.sets), 0)
-  const next = list.findIndex((e) => !isDone(e))
+  const next = pickNext(list, (e) => (isDone(e) ? 'done' : doneSets(setsOf(session, e.id)).length > 0 ? 'partial' : 'none'))
   const nextLast = next >= 0 && !list[next].id.startsWith('daily_') ? lastTime(data, list[next].anim, date) : null
 
   return (

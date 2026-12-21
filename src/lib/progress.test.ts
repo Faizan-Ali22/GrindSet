@@ -143,3 +143,11 @@ describe('set suggestions while logging', () => {
     expect(startWeight('lateral_raise')).toBe(5)
   })
 })
+
+describe('body weight with one weigh-in', () => {
+  it('has no change to show until there are two weigh-ins', () => {
+    const d = data()
+    d.weights = [{ date: '2026-12-21', kg: 83.4 }]
+    expect(weightTrend(d, 28, '2026-12-21')).toEqual({ now: 83.4, change: null })
+  })
+})

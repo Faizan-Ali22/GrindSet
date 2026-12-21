@@ -207,12 +207,13 @@ export function startWeight(anim: string): number {
   return 10
 }
 
-/** body weight change over the last `days`, in kg (negative means lost) */
-export function weightTrend(data: AppData, days = 28, today = isoDay()): { now: number; change: number } | null {
+/** body weight change over the last `days`, in kg (negative means lost); change is null until there are two weigh-ins to compare */
+export function weightTrend(data: AppData, days = 28, today = isoDay()): { now: number; change: number | null } | null {
   const w = data.weights
   if (!w.length) return null
-  const now = w[w.length - 1].kg
+  const last = w[w.length - 1]
   const from = addDays(today, -days)
   const base = w.find((x) => x.date >= from) ?? w[0]
-  return { now, change: Math.round((now - base.kg) * 10) / 10 }
+  if (base.date === last.date) return { now: last.kg, change: null }
+  return { now: last.kg, change: Math.round((last.kg - base.kg) * 10) / 10 }
 }
