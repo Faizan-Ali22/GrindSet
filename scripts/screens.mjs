@@ -89,8 +89,8 @@ try {
       if (await next.isDisabled()) break
       await next.click()
     }
-    await page.getByRole('button', { name: 'Close' }).click()
-    await page.waitForTimeout(400)
+    await page.getByRole('button', { name: 'Close', exact: true }).click()
+    await page.waitForSelector('[role=dialog]', { state: 'detached', timeout: 5000 }).catch(() => errors.push(`${label}: exercise screen didn't close`))
   }
 
   for (const [i, tab] of ['Week', 'Progress', 'Settings'].entries()) {

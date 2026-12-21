@@ -42,7 +42,7 @@ function Shell() {
   const toast = useToast()
   const today = useToday()
   const [tab, setTab] = useState<Tab>(tabFromHash)
-  const [sheet, setSheet] = useState<{ list: Exercise[]; i: number } | null>(null)
+  const [sheet, setSheet] = useState<{ list: Exercise[]; i: number; key: number } | null>(null)
   const xp = useMemo(() => totalXp(data), [data])
   const level = levelOf(xp).level
   const [shownLevel, setShownLevel] = useState<number | null>(null)
@@ -81,7 +81,7 @@ function Shell() {
 
   const open = useCallback((list: Exercise[], i: number) => {
     history.pushState({ sheet: true }, '')
-    setSheet({ list, i })
+    setSheet({ list, i, key: Date.now() })
   }, [])
   const close = useCallback(() => {
     if (history.state?.sheet) history.back()
@@ -101,11 +101,7 @@ function Shell() {
       </main>
       <Dock tab={tab} onTab={go} />
       <AnimatePresence>
-        {sheet && (
-          <ErrorBoundary key="sheet" overlay onReset={close}>
-            <ExerciseSheet list={sheet.list} index={sheet.i} date={today} onIndex={(i) => setSheet((s) => (s ? { ...s, i } : s))} onClose={close} />
-          </ErrorBoundary>
-        )}
+        {sheet && <ExerciseSheet key={sheet.key} list={sheet.list} index={sheet.i} date={today} onIndex={(i) => setSheet((s) => (s ? { ...s, i } : s))} onClose={close} />}
       </AnimatePresence>
       <RestTimer raised={!!sheet} />
       <AnimatePresence>{shownLevel && <LevelUp key="lv" level={shownLevel} onDone={() => setShownLevel(null)} />}</AnimatePresence>

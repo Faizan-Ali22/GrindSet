@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react'
 import { AmbientLight, DirectionalLight, Group, HemisphereLight, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Scene, Vector3, WebGLRenderer } from 'three'
 import { buildFigure, buildKit, blobTexture, floorMesh, materials } from './rig'
 import { place, poseAt, specFor, type Spec } from './anims'
-import { points } from './skeleton'
+import { add, points, scale, type V3 } from './skeleton'
 import type { Phase } from '../lib/tempo'
 
 export type CamName = 'hero' | 'front' | 'side' | 'back' | 'top'
@@ -94,7 +94,17 @@ export default function FormStage({ anim, cam, playing, speed, quality, onFrame,
     scene.add(world)
 
     // frame the whole movement: the figure at both ends of the rep, plus the floor under it
-    const all = [...points(place(spec, poseAt(spec, 0).pose)), ...points(place(spec, poseAt(spec, 1.3).pose)), ...points(place(spec, poseAt(spec, 2.6).pose))]
+    const all = [0, 1.3, 2.6].flatMap((t) => {
+      const j = place(spec, poseAt(spec, t).pose)
+      const extra: V3[] = []
+      // a barbell sticks out well past the hands, so keep its plates in the picture
+      if (spec.grip === 'barbell' || spec.grip === 'back-bar' || spec.grip === 'hip-bar') {
+        const c = spec.grip === 'barbell' ? scale(add(j.side.L.hand, j.side.R.hand), 0.5) : spec.grip === 'back-bar' ? j.neck : j.pelvis
+        extra.push(add(c, [0.85, 0.2, 0]), add(c, [-0.85, 0.2, 0]))
+      }
+      if (spec.pulley) extra.push(spec.pulley)
+      return [...points(j), ...extra]
+    })
     const lo = [0, 1, 2].map((i) => Math.min(...all.map((p) => p[i])))
     const hi = [0, 1, 2].map((i) => Math.max(...all.map((p) => p[i])))
     const target = new Vector3((lo[0] + hi[0]) / 2, Math.max(0.45, (Math.min(lo[1], 0) + hi[1]) / 2), (lo[2] + hi[2]) / 2)

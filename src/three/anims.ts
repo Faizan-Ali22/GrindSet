@@ -170,7 +170,7 @@ export const ANIMS: Record<string, Spec> = {
     kind: 'rep', ground: 'feet', grip: 'cable-bar', pulley: [0, 2.05, 0.5],
     a: { lean: 10, arm: { sf: 8, sa: 4, el: 112 }, leg: { kn: 6 } },
     b: { lean: 10, arm: { sf: 4, sa: 4, el: 2 }, leg: { kn: 6 } },
-    props: [{ t: 'tower', at: [0, 2.05, 0.5] }], hi: ['arms'], cam: 'hero',
+    props: [{ t: 'tower', at: [0, 2.05, 0.5] }], hi: ['arms'], cam: 'side',
   },
   oh_triceps_ext: {
     kind: 'rep', ground: 'feet', grip: 'single-db',
@@ -208,7 +208,7 @@ export const ANIMS: Record<string, Spec> = {
     kind: 'rep', ground: 'feet', grip: 'rope', pulley: [0, 1.62, 1.25],
     a: { lean: -4, arm: { sf: 86, sy: 4, el: 4 }, legL: { hf: 10, kn: 10 }, legR: { hf: -12 } },
     b: { lean: -4, arm: { sf: 92, sy: 72, el: 108 }, legL: { hf: 10, kn: 10 }, legR: { hf: -12 } },
-    props: [{ t: 'tower', at: [0, 1.62, 1.25] }], hi: ['shoulders', 'back'], cam: 'hero',
+    props: [{ t: 'tower', at: [0, 1.62, 1.25] }], hi: ['shoulders', 'back'], cam: 'side',
   },
   incline_curl: {
     kind: 'rep', ground: 'fixed', grip: 'dumbbells',
@@ -238,8 +238,8 @@ export const ANIMS: Record<string, Spec> = {
   // ---------- legs ----------
   smith_squat: {
     kind: 'rep', ground: 'feet', grip: 'back-bar', footZ: 0.12,
-    a: { lean: 28, head: -18, arm: { sf: 40, sa: 72, el: 122 }, leg: { hf: 102, kn: 112, ha: 8, an: -12 } },
-    b: { lean: 4, arm: { sf: 40, sa: 72, el: 122 }, leg: { hf: 2, kn: 2, ha: 8, an: -0 } },
+    a: { lean: 28, head: -18, arm: { sf: -15, sa: 58, tw: 90, el: 112 }, leg: { hf: 102, kn: 112, ha: 8, an: -12 } },
+    b: { lean: 4, arm: { sf: -15, sa: 58, tw: 90, el: 112 }, leg: { hf: 2, kn: 2, ha: 8, an: 0 } },
     props: [{ t: 'smith' }], hi: ['thighs', 'hips'], cam: 'hero',
   },
   leg_press_mid: {

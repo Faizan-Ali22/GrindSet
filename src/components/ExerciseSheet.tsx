@@ -10,6 +10,7 @@ import { history, lastTime, setScore, suggest, XP, doneSets } from '../lib/progr
 import { minSets } from '../lib/schedule'
 import { setText, unitLabel } from '../lib/format'
 import { Btn, IconBtn, Stepper, cx } from './ui'
+import { ErrorBoundary } from './ErrorBoundary'
 import type { CamName, FrameInfo } from '../three/FormStage'
 import { specFor } from '../three/anims'
 
@@ -268,56 +269,58 @@ export function ExerciseSheet({ list, index, date, onIndex, onClose }: { list: E
         </IconBtn>
       </header>
       <div ref={scroller} className="flex-1 overflow-y-auto overscroll-contain px-3 pt-3 pb-32">
-        <div className="mx-auto max-w-xl space-y-3">
-          <Stage ex={ex} />
-          <div className="grid grid-cols-3 gap-2">
-            {[
-              ['Plan', ex.scheme],
-              ['Rest', ex.rest],
-              ['Tempo', '3 s down'],
-            ].map(([k, v]) => (
-              <div key={k} className="hud px-3 py-2">
-                <p className="label">{k}</p>
-                <p className="mt-0.5 font-mono text-[14px] font-semibold text-ink">{v}</p>
-              </div>
-            ))}
-          </div>
-          {(ex.badge || ex.unilateral) && (
-            <div className="flex flex-wrap gap-2">
-              {ex.badge && <span className="rounded-[4px] border border-ember/50 px-2 py-1 font-mono text-[12px] font-semibold text-ember uppercase">{ex.badge}</span>}
-              {ex.unilateral && (
-                <span className="rounded-[4px] border border-volt/50 px-2 py-1 font-mono text-[12px] font-semibold text-volt">
-                  {side ? `START WITH YOUR ${side.toUpperCase()} SIDE` : 'WEAKER SIDE FIRST · SET IT IN SETTINGS'}
-                </span>
-              )}
-            </div>
-          )}
-          {ex.note && (
-            <p className="flex gap-2 rounded-[5px] border border-ember/40 bg-ember/5 p-3 text-[14px] text-ink">
-              <TriangleAlert size={16} className="mt-0.5 shrink-0 text-ember" />
-              {ex.note}
-            </p>
-          )}
-          <section className="hud p-3">{bookend ? <Bookend ex={ex} date={date} which={bookend} /> : <SetRows ex={ex} date={date} />}</section>
-          <section className="hud p-3">
-            <h3 className="label mb-2">Form</h3>
-            <ol className="space-y-2">
-              {ex.cues.map((c, i) => (
-                <li key={i} className="flex gap-2.5 text-[14px] leading-snug text-ink">
-                  <span className="font-mono text-[13px] font-semibold text-volt">{String(i + 1).padStart(2, '0')}</span>
-                  {c}
-                </li>
+        <ErrorBoundary key={ex.id} onReset={onClose}>
+          <div className="mx-auto max-w-xl space-y-3">
+            <Stage ex={ex} />
+            <div className="grid grid-cols-3 gap-2">
+              {[
+                ['Plan', ex.scheme],
+                ['Rest', ex.rest],
+                ['Tempo', '3 s down'],
+              ].map(([k, v]) => (
+                <div key={k} className="hud px-3 py-2">
+                  <p className="label">{k}</p>
+                  <p className="mt-0.5 font-mono text-[14px] font-semibold text-ink">{v}</p>
+                </div>
               ))}
-            </ol>
-          </section>
-          <AnimatePresence>
-            {index < list.length - 1 && (
-              <Btn size="lg" tone="volt" className="w-full" onClick={() => onIndex(index + 1)}>
-                Next: {list[index + 1].name} <ChevronRight size={18} />
-              </Btn>
+            </div>
+            {(ex.badge || ex.unilateral) && (
+              <div className="flex flex-wrap gap-2">
+                {ex.badge && <span className="rounded-[4px] border border-ember/50 px-2 py-1 font-mono text-[12px] font-semibold text-ember uppercase">{ex.badge}</span>}
+                {ex.unilateral && (
+                  <span className="rounded-[4px] border border-volt/50 px-2 py-1 font-mono text-[12px] font-semibold text-volt">
+                    {side ? `START WITH YOUR ${side.toUpperCase()} SIDE` : 'WEAKER SIDE FIRST · SET IT IN SETTINGS'}
+                  </span>
+                )}
+              </div>
             )}
-          </AnimatePresence>
-        </div>
+            {ex.note && (
+              <p className="flex gap-2 rounded-[5px] border border-ember/40 bg-ember/5 p-3 text-[14px] text-ink">
+                <TriangleAlert size={16} className="mt-0.5 shrink-0 text-ember" />
+                {ex.note}
+              </p>
+            )}
+            <section className="hud p-3">{bookend ? <Bookend ex={ex} date={date} which={bookend} /> : <SetRows ex={ex} date={date} />}</section>
+            <section className="hud p-3">
+              <h3 className="label mb-2">Form</h3>
+              <ol className="space-y-2">
+                {ex.cues.map((c, i) => (
+                  <li key={i} className="flex gap-2.5 text-[14px] leading-snug text-ink">
+                    <span className="font-mono text-[13px] font-semibold text-volt">{String(i + 1).padStart(2, '0')}</span>
+                    {c}
+                  </li>
+                ))}
+              </ol>
+            </section>
+            <AnimatePresence>
+              {index < list.length - 1 && (
+                <Btn size="lg" tone="volt" className="w-full" onClick={() => onIndex(index + 1)}>
+                  Next: {list[index + 1].name} <ChevronRight size={18} />
+                </Btn>
+              )}
+            </AnimatePresence>
+          </div>
+        </ErrorBoundary>
       </div>
     </m.div>
   )
