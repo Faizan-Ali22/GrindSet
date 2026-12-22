@@ -12,7 +12,7 @@
         var s = JSON.parse(localStorage.getItem('grindset:v1')).settings
         var t = s.theme
         if (typeof s.style === 'string') document.documentElement.dataset.style = s.style
-        var bg = { volt: '#0b0c0e', oxblood: '#110a0c', forge: '#100d0b', steel: '#0a0e14', chalk: '#f1eee7', dusk: '#130d18', lagoon: '#061416', mono: '#0a0a0a', matcha: '#eef0e6', sakura: '#f6eeee' }[t]
+        var bg = { volt: '#0b0c0e', oxblood: '#110a0c', forge: '#100d0b', steel: '#0a0e14', chalk: '#f1eee7', dusk: '#130d18', lagoon: '#061416', mono: '#0a0a0a', matcha: '#e2e5d8', sakura: '#ebe0e1', oled: '#000000', phoenix: '#0a0604', crimson: '#070304', abyss: '#02070d', electric: '#07050f', midnight: '#05060f' }[t]
         if (bg) {
           document.documentElement.dataset.theme = t
           document.documentElement.style.background = bg

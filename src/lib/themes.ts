@@ -1,6 +1,6 @@
 // The colour themes. Their palettes live in src/styles/tokens.css as [data-theme="…"] blocks; this list names them.
 
-export type ThemeId = 'volt' | 'oxblood' | 'forge' | 'steel' | 'chalk' | 'dusk' | 'lagoon' | 'mono' | 'matcha' | 'sakura'
+export type ThemeId = 'volt' | 'oxblood' | 'forge' | 'steel' | 'chalk' | 'dusk' | 'lagoon' | 'mono' | 'matcha' | 'sakura' | 'oled' | 'phoenix' | 'crimson' | 'abyss' | 'electric' | 'midnight'
 
 export const THEMES: { id: ThemeId; name: string; blurb: string }[] = [
   { id: 'volt', name: 'Volt', blurb: 'Lime on black' },
@@ -11,11 +11,17 @@ export const THEMES: { id: ThemeId; name: string; blurb: string }[] = [
   { id: 'dusk', name: 'Dusk', blurb: 'Coral sunset on plum night' },
   { id: 'lagoon', name: 'Lagoon', blurb: 'Clear teal on deep water' },
   { id: 'mono', name: 'Mono', blurb: 'Black and white, one red spark' },
+  { id: 'oled', name: 'OLED', blurb: 'True black, neon mint, saves battery' },
+  { id: 'phoenix', name: 'Phoenix', blurb: 'Fire orange and gold on black' },
+  { id: 'crimson', name: 'Crimson', blurb: 'Blood red on black' },
+  { id: 'abyss', name: 'Abyss', blurb: 'Cyan glow on deep ocean blue' },
+  { id: 'electric', name: 'Electric', blurb: 'Violet charge with a cyan spark' },
+  { id: 'midnight', name: 'Midnight', blurb: 'Hot pink neon on indigo night' },
   { id: 'matcha', name: 'Matcha', blurb: 'Tea green on cream, light' },
   { id: 'sakura', name: 'Sakura', blurb: 'Cherry pink on blossom white, light' },
 ]
 
-export type StyleId = 'hud' | 'brutal' | 'liquid' | 'cyber' | 'cartoon' | 'glass' | 'minimal' | 'clay' | 'paper' | 'terminal' | 'pixel'
+export type StyleId = 'hud' | 'brutal' | 'liquid' | 'cyber' | 'cartoon' | 'glass' | 'minimal' | 'clay' | 'paper' | 'terminal' | 'pixel' | 'tactile' | 'bento' | 'neubrutal' | 'memphis' | 'genz' | 'motion'
 
 /** the styles: shapes, borders, shadows and type feel, defined in src/styles/styles.css */
 export const STYLES: { id: StyleId; name: string; blurb: string }[] = [
@@ -30,6 +36,12 @@ export const STYLES: { id: StyleId; name: string; blurb: string }[] = [
   { id: 'paper', name: 'Paper', blurb: 'A printed log with ink lines' },
   { id: 'terminal', name: 'Terminal', blurb: 'Code-screen type, blinking cursor' },
   { id: 'pixel', name: 'Pixel', blurb: 'Arcade blocks with notched corners' },
+  { id: 'tactile', name: 'Tactile', blurb: 'Rubbery controls that squash when pressed' },
+  { id: 'bento', name: 'Bento', blurb: 'Calm rounded tiles and pill labels' },
+  { id: 'neubrutal', name: 'Neubrutalism', blurb: 'Colour cards, chunky outlines, hard shadows' },
+  { id: 'memphis', name: 'Memphis', blurb: '80s pattern, lopsided shapes, slanted type' },
+  { id: 'genz', name: 'Gen Z chaos', blurb: 'Tilted stickers and glitchy headings' },
+  { id: 'motion', name: 'Motion', blurb: 'Everything glides in and springs back' },
 ]
 
 export const isStyle = (v: unknown): v is StyleId => STYLES.some((s) => s.id === v)
