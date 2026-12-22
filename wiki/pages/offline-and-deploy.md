@@ -7,7 +7,7 @@ sources:
   - docs/adr/0001-client-only-offline-app.md
 related:
   - architecture-overview
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 # Offline and deploy
@@ -17,5 +17,6 @@ updated: 2026-12-21
 - **Deploy**: `.github/workflows/deploy.yml` builds with `BASE_PATH=/GrindSet/` on every push to `main` and publishes `dist/` to GitHub Pages. The repository's Pages source must be "GitHub Actions" (Settings, Pages).
 - **Offline**: the `serviceWorker` plugin in `vite.config.ts` writes `dist/sw.js` from `sw/sw.js` with the list of every built file, the three.js chunk and the `.woff2` fonts included (the `.woff` fallbacks are left out). Pages are network first with a 4 second timeout; hashed files are cache first.
 - **Updates**: `src/lib/update.ts` registers the worker, checks for a new version whenever the app comes back to the front, and shows an Update banner once one has downloaded. Tapping it tells the waiting worker to take over and reloads. Without a tap, the new version takes over once every GrindSet window is closed.
+- **Android APK**: `.github/workflows/apk.yml`, run by hand from the Actions tab, wraps the build in a Capacitor Android app for personal use (a debug APK, not for the Play Store). The Android project is made during the run and is not in the repo. It leaves out `sw.js` because the APK holds every file, and sends the backup file to Android's share sheet because a WebView can't save downloads. The `APK_KEY` secret (a base64 keystore) keeps the signature the same, so a new APK installs over the old one. The Capacitor config must stay JSON: its CLI can't read a `.ts` config with TypeScript 7.
 - **Pages setting**: the first deploy failed at configure-pages until the repository's Pages source was set to GitHub Actions (done 2026-12-21).
 - **Local**: `npm run dev` for development, or `npm run build && npm run preview` to try the offline build at `http://localhost:4173/GrindSet/`.

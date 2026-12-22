@@ -1,0 +1,113 @@
+name: Build APK
+
+# Builds an Android app of GrindSet for personal use. Run it by hand from the Actions tab.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - run: npm ci
+      - run: npm test
+      - name: Build the web app
+        run: npm run build
+        env:
+          BASE_PATH: ./
+
+      - name: Adapt the web app for Android
+        run: |
+          # the APK already holds every file, so the offline service worker is not needed
+          rm dist/sw.js
+          # Android apps can't save browser downloads: send the backup file to the share sheet instead
+          cat > dist/android-backup.js <<'JS'
+          (function () {
+            var click = HTMLAnchorElement.prototype.click
+            HTMLAnchorElement.prototype.click = function () {
+              var cap = window.Capacitor
+              if (!this.download || this.href.indexOf('blob:') !== 0 || !cap || !cap.nativePromise) return click.call(this)
+              var name = this.download
+              fetch(this.href)
+                .then(function (r) { return r.text() })
+                .then(function (text) {
+                  return cap.nativePromise('Filesystem', 'writeFile', { path: name, data: text, directory: 'CACHE', encoding: 'utf8' })
+                })
+                .then(function (file) { return cap.nativePromise('Share', 'share', { title: name, files: [file.uri] }) })
+                .catch(function (e) {
+                  if (!/cancel/i.test(String(e && e.message))) alert('Backup failed: ' + ((e && e.message) || e))
+                })
+            }
+          })()
+          JS
+          sed -i 's|<head>|<head><script src="./android-backup.js"></script>|' dist/index.html
+          grep -q android-backup.js dist/index.html
+
+      - name: Create the Android project
+        run: |
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/filesystem@7 @capacitor/share@7
+          cat > capacitor.config.json <<'JSON'
+          {
+            "appId": "com.faizan.grindset",
+            "appName": "GrindSet",
+            "webDir": "dist",
+            "backgroundColor": "#0b0c0e",
+            "android": { "adjustMarginsForEdgeToEdge": "auto" }
+          }
+          JSON
+          npx cap add android
+
+      - name: Vibration, icon and version
+        run: |
+          cd android/app
+          sed -i 's|</manifest>|    <uses-permission android:name="android.permission.VIBRATE" />\n</manifest>|' src/main/AndroidManifest.xml
+          sed -i "s|versionCode 1|versionCode ${{ github.run_number }}|" build.gradle
+          cp ../../public/icons/maskable-512.png src/main/res/drawable/app_icon.png
+          for f in ic_launcher ic_launcher_round; do
+            cat > src/main/res/mipmap-anydpi-v26/$f.xml <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@android:color/black" />
+              <foreground>
+                  <inset android:drawable="@drawable/app_icon" android:inset="16.7%" />
+              </foreground>
+          </adaptive-icon>
+          XML
+          done
+
+      # the same key every time lets a new APK install over the old one and keep your data
+      - name: Load the signing key
+        env:
+          KEY: ${{ secrets.APK_KEY }}
+        run: |
+          if [ -z "$KEY" ]; then
+            echo "::warning::No APK_KEY secret: this APK won't install over an earlier one"
+          else
+            mkdir -p ~/.android
+            echo "$KEY" | base64 -di > ~/.android/debug.keystore
+            keytool -list -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey
+          fi
+
+      - name: Build the APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          mv app/build/outputs/apk/debug/app-debug.apk ../GrindSet.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GrindSet-apk
+          path: GrindSet.apk
