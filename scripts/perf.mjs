@@ -4,7 +4,7 @@
 import { chromium } from 'playwright'
 
 const urls = process.argv.slice(2).length ? process.argv.slice(2) : ['http://localhost:4173/']
-const STYLES = ['hud', 'brutal', 'liquid', 'cyber', 'cartoon', 'glass', 'minimal']
+const STYLES = ['hud', 'brutal', 'liquid', 'cyber', 'cartoon', 'glass', 'minimal', 'clay', 'paper', 'terminal', 'pixel']
 
 const pad = (n) => String(n).padStart(2, '0')
 const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`

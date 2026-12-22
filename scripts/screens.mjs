@@ -101,7 +101,7 @@ try {
 
   // every theme: the picker, Today and one 3D demo, so a palette that reads badly shows up here
   const nav = page.getByRole('navigation', { name: 'Main' })
-  for (const theme of ['Oxblood', 'Forge', 'Steel', 'Chalk', 'Volt']) {
+  for (const theme of ['Oxblood', 'Forge', 'Steel', 'Chalk', 'Dusk', 'Lagoon', 'Mono', 'Matcha', 'Sakura', 'Volt']) {
     await nav.getByRole('button', { name: 'Settings' }).click()
     await page.getByRole('radio', { name: new RegExp(`^${theme}`) }).click()
     await page.waitForTimeout(300)
@@ -121,7 +121,7 @@ try {
   // every style on the Volt theme: Today, Progress and an exercise
   await nav.getByRole('button', { name: 'Settings' }).click()
   await page.getByRole('radiogroup', { name: 'Style' }).screenshot({ path: `${OUT}/11-style-picker.png` })
-  for (const style of ['Brutal', 'Liquid glass', 'Cyber', 'Cartoon', 'Glass', 'Minimal', 'HUD']) {
+  for (const style of ['Brutal', 'Liquid glass', 'Cyber', 'Cartoon', 'Glass', 'Minimal', 'Clay', 'Paper', 'Terminal', 'Pixel', 'HUD']) {
     const slug = style.toLowerCase().replace(/ /g, '-')
     await nav.getByRole('button', { name: 'Settings' }).click()
     await page.getByRole('radio', { name: new RegExp(`^${style}`) }).click()

@@ -196,3 +196,134 @@
   --theme-line: #ddd7cb;
   --theme-line-2: #c5bdae;
 }
+[data-theme="dusk"] {
+  color-scheme: dark;
+  --color-bg: #130d18;
+  --color-panel: #1c1422;
+  --color-panel-2: #251b2d;
+  --color-line: #33263d;
+  --color-line-2: #473654;
+  --color-ink: #f4ecf6;
+  --color-muted: #bcaec4;
+  --color-faint: #968a9e;
+  --color-volt: #ff8f6b;
+  --color-volt-dim: #c86a4f;
+  --color-ember: #ffd36b;
+  --color-bad: #ff6b6b;
+  --color-volt-wash: rgb(255 143 107 / 0.07);
+  --color-volt-tint: rgb(255 143 107 / 0.12);
+  --color-volt-deep: #2a140e;
+  --color-bad-deep: #2a1416;
+  --color-bad-ink: #ffd2d2;
+  --color-dot: rgb(255 255 255 / 0.045);
+  --color-select: rgb(255 143 107 / 0.35);
+  --color-shade: rgb(0 0 0 / 0.22);
+  /* the theme's own lines, so a style preview can put them back (src/styles/styles.css) */
+  --theme-line: #33263d;
+  --theme-line-2: #473654;
+}
+[data-theme="lagoon"] {
+  color-scheme: dark;
+  --color-bg: #061416;
+  --color-panel: #0c1d20;
+  --color-panel-2: #12272b;
+  --color-line: #1c3539;
+  --color-line-2: #2a4a4f;
+  --color-ink: #e6f6f4;
+  --color-muted: #9dbcb9;
+  --color-faint: #7a9997;
+  --color-volt: #3fe0c5;
+  --color-volt-dim: #2aa893;
+  --color-ember: #ffb36b;
+  --color-bad: #ff6b6b;
+  --color-volt-wash: rgb(63 224 197 / 0.07);
+  --color-volt-tint: rgb(63 224 197 / 0.12);
+  --color-volt-deep: #072a25;
+  --color-bad-deep: #2a1416;
+  --color-bad-ink: #ffd2d2;
+  --color-dot: rgb(255 255 255 / 0.045);
+  --color-select: rgb(63 224 197 / 0.35);
+  --color-shade: rgb(0 0 0 / 0.22);
+  /* the theme's own lines, so a style preview can put them back (src/styles/styles.css) */
+  --theme-line: #1c3539;
+  --theme-line-2: #2a4a4f;
+}
+[data-theme="mono"] {
+  color-scheme: dark;
+  --color-bg: #0a0a0a;
+  --color-panel: #141414;
+  --color-panel-2: #1c1c1c;
+  --color-line: #2a2a2a;
+  --color-line-2: #3b3b3b;
+  --color-ink: #f2f2f2;
+  --color-muted: #a6a6a6;
+  --color-faint: #808080;
+  --color-volt: #f2f2f2;
+  --color-volt-dim: #bdbdbd;
+  --color-ember: #ff4d4d;
+  --color-bad: #ff6b6b;
+  --color-volt-wash: rgb(242 242 242 / 0.07);
+  --color-volt-tint: rgb(242 242 242 / 0.12);
+  --color-volt-deep: #1a1a1a;
+  --color-bad-deep: #2a1416;
+  --color-bad-ink: #ffd2d2;
+  --color-dot: rgb(255 255 255 / 0.045);
+  --color-select: rgb(242 242 242 / 0.35);
+  --color-shade: rgb(0 0 0 / 0.22);
+  /* the theme's own lines, so a style preview can put them back (src/styles/styles.css) */
+  --theme-line: #2a2a2a;
+  --theme-line-2: #3b3b3b;
+}
+[data-theme="matcha"] {
+  color-scheme: light;
+  --color-bg: #eef0e6;
+  --color-panel: #fafbf5;
+  --color-panel-2: #e4e8d9;
+  --color-line: #d5dbc6;
+  --color-line-2: #bcc5a9;
+  --color-ink: #1b2418;
+  --color-muted: #4e5a48;
+  --color-faint: #66715f;
+  --color-volt: #457a24;
+  --color-volt-dim: #355f1b;
+  --color-ember: #d9683f;
+  --color-bad: #b3261e;
+  --color-volt-wash: rgb(69 122 36 / 0.07);
+  --color-volt-tint: rgb(69 122 36 / 0.12);
+  --color-volt-deep: #e3efd8;
+  --color-bad-deep: #fbe3e1;
+  --color-bad-ink: #6b1410;
+  --color-dot: rgb(0 0 0 / 0.05);
+  --color-select: rgb(69 122 36 / 0.35);
+  --color-shade: rgb(0 0 0 / 0.08);
+  /* the theme's own lines, so a style preview can put them back (src/styles/styles.css) */
+  --theme-line: #d5dbc6;
+  --theme-line-2: #bcc5a9;
+}
+[data-theme="sakura"] {
+  color-scheme: light;
+  --color-bg: #f6eeee;
+  --color-panel: #fffafa;
+  --color-panel-2: #f0e2e3;
+  --color-line: #e6d3d5;
+  --color-line-2: #d4b9bc;
+  --color-ink: #2a1a1e;
+  --color-muted: #6a5559;
+  --color-faint: #806a6e;
+  --color-volt: #c2365f;
+  --color-volt-dim: #9c2a4b;
+  --color-ember: #2f7d8c;
+  --color-bad: #b3261e;
+  --color-volt-wash: rgb(194 54 95 / 0.07);
+  --color-volt-tint: rgb(194 54 95 / 0.12);
+  --color-volt-deep: #fbe4ea;
+  --color-bad-deep: #fbe3e1;
+  --color-bad-ink: #6b1410;
+  --color-dot: rgb(0 0 0 / 0.05);
+  --color-select: rgb(194 54 95 / 0.35);
+  --color-shade: rgb(0 0 0 / 0.08);
+  /* the theme's own lines, so a style preview can put them back (src/styles/styles.css) */
+  --theme-line: #e6d3d5;
+  --theme-line-2: #d4b9bc;
+}
+

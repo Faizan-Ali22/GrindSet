@@ -58,6 +58,10 @@ List of entries: `grep "^## \[" wiki/log.md`
 ## [2026-12-22] update | Android APK workflow
 - `.github/workflows/apk.yml` builds a personal APK with Capacitor, by hand from the Actions tab. See `offline-and-deploy`.
 
+## [2026-12-22] update | Five more themes, four more styles, feedback
+- Themes: Dusk (coral on plum), Lagoon (teal on deep water), Mono (black and white, one red spark), Matcha (light, tea green on cream), Sakura (light, cherry pink on blossom white). The boot script in `index.html` knows each one's background.
+- Styles: Clay (puffy, no outlines, squishes when pressed), Paper (ink outlines, misprinted accent shadow, ruled backdrop), Terminal (mono type, dashed frames, `>` prompt and blinking cursor on headings), Pixel (notched 8-bit outlines made of hard shadows, bevels, presses down a pixel).
+- Settings shows themes and styles as a two-column grid. A ticked set sends a ring out of its button, progress blocks grow in, and the quest-cleared line sweeps once.
 ## [2026-12-22] update | A realistic 3D coach
 - The figure is now a shaped body (`src/three/body.ts`): muscle-shaped arms and legs, chest, shoulders, traps and glutes, hands, a head with jaw, nose and hair, wearing a T-shirt, shorts and trainers. The muscles a lift trains still glow in the theme's colour.
 - Movement: minimum-jerk easing for every phase, arms trailing the trunk slightly in lifts where the trunk moves, slow breathing between reps.
