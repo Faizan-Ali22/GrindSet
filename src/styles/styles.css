@@ -512,7 +512,7 @@
     .hud:nth-child(3n) { background: color-mix(in srgb, var(--color-panel), var(--color-ember) 9%); }
   }
   @scope ([data-style="bento"]) to ([data-style]) {
-    .btn, .field, .seg { border-color: transparent; background-color: var(--color-panel-2); }
+    .btn, .field, .seg { border-color: transparent; background-color: var(--color-bg); }
   }
   @scope ([data-style="bento"]) to ([data-style]) {
     .btn-volt { background-color: var(--color-volt); }
