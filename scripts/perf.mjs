@@ -113,7 +113,14 @@ for (const url of urls) {
       // the 3D coach doing reps for three seconds: frames drawn, slowest gap and main-thread time
       await page.waitForFunction(() => !document.body.innerText.includes('LOADING 3D'), null, { timeout: 15000 }).catch(() => {})
       await page.waitForTimeout(500)
+      const canvas = page.locator('[role=dialog] canvas').first()
+      const drawn = (await canvas.count()) > 0
+      const a = drawn ? await canvas.screenshot() : null
       const coach = await frames(page, () => page.waitForTimeout(3000))
+      const b = drawn ? await canvas.screenshot() : null
+      // proof the coach was really on screen and moving while we measured
+      coach.drawn = drawn
+      coach.moving = !!a && !!b && !a.equals(b)
       const tick = await clickToPaint(page, page.getByRole('button', { name: 'Set 1 not done' }))
       // the rest timer is now counting: how smooth is scrolling the sheet while it runs
       const scrollWhileResting = await frames(page, async () => {
