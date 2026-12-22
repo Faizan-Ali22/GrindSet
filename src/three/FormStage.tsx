@@ -256,7 +256,9 @@ export default function FormStage({ anim, cam, playing, speed, quality, onFrame,
       }
       // keep drawing while playing, moving the camera, or easing toward a preset
       const moving = Math.abs(goal.az - view.az) + Math.abs(goal.el - view.el) + Math.abs(goal.zoom - view.zoom) > 0.01
-      if (s.playing || moving || now - lastInput < 300) kick()
+      // carry on from this frame's time (kick() restarts the clock, which would hide how long frames really take
+      // and make the reps run slow on a busy phone)
+      if (s.playing || moving || now - lastInput < 300) raf = requestAnimationFrame(frame)
     }
     function kick() {
       if (!raf) {
