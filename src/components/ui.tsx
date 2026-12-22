@@ -176,7 +176,7 @@ export function Blocks({ value, total, className }: { value: number; total: numb
   return (
     <div className={cx('flex gap-[3px]', className)} aria-hidden>
       {Array.from({ length: Math.max(total, 1) }, (_, i) => (
-        <span key={i} className={cx('h-1.5 flex-1 rounded-bar', i < value ? 'bg-volt' : 'bg-line-2')} />
+        <span key={i} className={cx('h-1.5 flex-1 rounded-bar', i < value ? 'block-on bg-volt' : 'bg-line-2')} />
       ))}
     </div>
   )

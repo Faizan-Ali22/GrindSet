@@ -51,7 +51,7 @@ export function Settings() {
       <Panel className="p-4">
         <h2 className="label mb-1">Theme</h2>
         <p className="mb-3 text-[14px] text-muted">Changes the colours right away, the 3D coach included. Saved on this phone.</p>
-        <div role="radiogroup" aria-label="Theme" className="space-y-2">
+        <div role="radiogroup" aria-label="Theme" className="grid grid-cols-2 gap-2">
           {THEMES.map((t) => {
             const on = s.theme === t.id
             return (
@@ -62,17 +62,17 @@ export function Settings() {
                 aria-checked={on}
                 data-theme={t.id}
                 onClick={() => store.setSettings({ theme: t.id })}
-                className={cx('flex min-h-14 w-full items-center gap-3 rounded-control border bg-bg px-3 text-left transition', on ? 'border-volt' : 'border-line')}
+                className={cx('pick relative flex min-h-24 w-full flex-col gap-2 rounded-control border bg-bg p-3 text-left transition', on ? 'border-volt' : 'border-line')}
               >
-                <span className="flex h-8 w-14 shrink-0 items-center gap-1 rounded-chip border border-line bg-panel px-1.5" aria-hidden>
-                  <span className="h-3 flex-1 rounded-bar bg-volt" />
-                  <span className="h-3 w-2 rounded-bar bg-ember" />
+                <span className="flex h-6 w-full items-center gap-1 rounded-chip border border-line bg-panel px-1.5" aria-hidden>
+                  <span className="h-2.5 flex-1 rounded-bar bg-volt" />
+                  <span className="h-2.5 w-2 rounded-bar bg-ember" />
                 </span>
-                <span className="min-w-0 flex-1">
-                  <span className="display block text-[20px] leading-tight text-ink">{t.name}</span>
-                  <span className="block text-[13px] text-muted">{t.blurb}</span>
+                <span className="min-w-0">
+                  <span className="display block text-[19px] leading-tight text-ink">{t.name}</span>
+                  <span className="block text-[12px] leading-snug text-muted">{t.blurb}</span>
                 </span>
-                {on && <Check size={18} className="shrink-0 text-volt" aria-hidden />}
+                {on && <Check size={16} className="absolute top-2 right-2 text-volt" aria-hidden />}
               </button>
             )
           })}
@@ -82,7 +82,7 @@ export function Settings() {
       <Panel className="p-4">
         <h2 className="label mb-1">Style</h2>
         <p className="mb-3 text-[14px] text-muted">The shape of things: corners, outlines, shadows and glass. Works with any theme.</p>
-        <div role="radiogroup" aria-label="Style" className="space-y-2">
+        <div role="radiogroup" aria-label="Style" className="grid grid-cols-2 gap-2">
           {STYLES.map((st) => {
             const on = s.style === st.id
             return (
@@ -92,18 +92,18 @@ export function Settings() {
                 role="radio"
                 aria-checked={on}
                 onClick={() => store.setSettings({ style: st.id })}
-                className={cx('flex min-h-14 w-full items-center gap-3 rounded-control border px-3 text-left transition', on ? 'border-volt bg-volt-wash' : 'border-line')}
+                className={cx('pick relative flex min-h-24 w-full flex-col gap-2 rounded-control border p-3 text-left transition', on ? 'border-volt bg-volt-wash' : 'border-line')}
               >
                 <span data-style={st.id} className="flex h-11 w-16 shrink-0 items-center justify-center" aria-hidden>
                   <span className="hud flex h-8 w-14 items-center justify-center">
                     <span className="btn btn-volt h-3.5 w-8 rounded-control border-0 bg-volt" />
                   </span>
                 </span>
-                <span className="min-w-0 flex-1">
+                <span className="min-w-0">
                   <span className="block text-[15px] font-semibold text-ink">{st.name}</span>
-                  <span className="block text-[13px] text-muted">{st.blurb}</span>
+                  <span className="block text-[12px] leading-snug text-muted">{st.blurb}</span>
                 </span>
-                {on && <Check size={18} className="shrink-0 text-volt" aria-hidden />}
+                {on && <Check size={16} className="absolute top-2 right-2 text-volt" aria-hidden />}
               </button>
             )
           })}
