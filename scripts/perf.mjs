@@ -142,7 +142,8 @@ for (const url of urls) {
       const a = drawn ? await canvas.screenshot() : null
       const res = await frames(page, () => page.waitForTimeout(3000))
       const b = drawn ? await canvas.screenshot() : null
-      return { ...res, drawn, moving: !!a && !!b && !a.equals(b) }
+      const ratio = drawn ? await canvas.evaluate((c) => Math.round((c.width / c.clientWidth) * 100) / 100) : null
+      return { ...res, drawn, moving: !!a && !!b && !a.equals(b), ratio }
     },
     'auto',
     new Date().getDay(),

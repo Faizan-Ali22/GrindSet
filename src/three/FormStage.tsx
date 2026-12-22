@@ -64,7 +64,7 @@ export default function FormStage({ anim, cam, playing, speed, quality, onFrame,
       onFail?.()
       return
     }
-    const dpr = quality === 'low' ? 1 : Math.min(window.devicePixelRatio || 1, 1.5)
+    let dpr = quality === 'low' ? 1 : Math.min(window.devicePixelRatio || 1, 1.5)
     renderer.setPixelRatio(dpr)
     renderer.setClearColor(0x000000, 0)
     el.appendChild(renderer.domElement)
@@ -72,17 +72,15 @@ export default function FormStage({ anim, cam, playing, speed, quality, onFrame,
 
     const scene = new Scene()
     const camera = new PerspectiveCamera(30, 1, 0.1, 50)
-    // studio lighting: a warm key from above front, a cool fill, sky and floor bounce, and a rim in the theme's colour
+    // studio lighting: a warm key from above front, cool sky and dark floor bounce for the fill, and a rim in the theme's colour.
+    // Two directional lights only: each one adds work to every pixel of the figure
     renderer.toneMapping = ACESFilmicToneMapping
     renderer.toneMappingExposure = 1.15
-    scene.add(new HemisphereLight('#e8eef6', '#1a1c20', 0.9))
+    scene.add(new HemisphereLight('#dfe8f6', '#1a1c20', 1.15))
     scene.add(new AmbientLight('#ffffff', 0.12))
     const key = new DirectionalLight('#fff4e8', 2.1)
     key.position.set(2.2, 4.2, 3)
     scene.add(key)
-    const fill = new DirectionalLight('#cfe0ff', 0.55)
-    fill.position.set(-3, 1.5, 2.5)
-    scene.add(fill)
     const accent = cssColor('--color-volt') || '#c8f03c'
     const rim = new DirectionalLight(accent, 1.2)
     rim.position.set(-2.5, 2.6, -3)
@@ -207,12 +205,27 @@ export default function FormStage({ anim, cam, playing, speed, quality, onFrame,
     let lastDraw = 0
     let first = true
     const minGap = quality === 'low' ? 1000 / 30 : 0
+    // a phone that can't keep up draws fewer pixels instead of dropping frames:
+    // watch the average time between frames and step the resolution down (never below 0.75x) until it fits
+    let avg = 16.7
+    let since = 0
 
     function frame(now: number) {
       raf = 0
       if (!visible || document.visibilityState !== 'visible') return
-      const dt = Math.min(0.1, (now - prev) / 1000)
+      const gap = now - prev
+      const dt = Math.min(0.1, gap / 1000)
       prev = now
+      if (gap > 0 && gap < 200) {
+        avg += (gap - avg) * 0.05
+        if (++since > 45 && avg > 24 && dpr > 0.75 && !minGap) {
+          dpr = Math.max(0.75, dpr - 0.25)
+          renderer.setPixelRatio(dpr)
+          resize()
+          since = 0
+          avg = 16.7
+        }
+      }
       const s = state.current
       if (s.playing) t += dt
       if (now - lastDraw >= minGap) {

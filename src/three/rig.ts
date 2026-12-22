@@ -10,6 +10,7 @@ import {
   Matrix4,
   Mesh,
   MeshBasicMaterial,
+  MeshLambertMaterial,
   MeshStandardMaterial,
   PlaneGeometry,
   Quaternion,
@@ -50,16 +51,17 @@ export interface Rig {
 export function materials(accent = '#c8f03c') {
   return {
     skin: new MeshStandardMaterial({ color: '#c9b9aa', roughness: 0.68, metalness: 0 }),
-    hair: new MeshStandardMaterial({ color: '#23201e', roughness: 0.9, metalness: 0 }),
-    shirt: new MeshStandardMaterial({ color: '#30353d', roughness: 0.92, metalness: 0 }),
-    shorts: new MeshStandardMaterial({ color: '#1c1f24', roughness: 0.95, metalness: 0 }),
-    shoe: new MeshStandardMaterial({ color: '#e9e9e6', roughness: 0.6, metalness: 0 }),
-    sole: new MeshStandardMaterial({ color: '#3a3d42', roughness: 0.8, metalness: 0 }),
-    hi: new MeshStandardMaterial({ color: accent, roughness: 0.5, metalness: 0.05, emissive: new Color(accent), emissiveIntensity: 0.2 }),
+    // matte cloth, hair and rubber use the cheaper Lambert shading: no visible difference, far less work per pixel
+    hair: new MeshLambertMaterial({ color: '#23201e' }),
+    shirt: new MeshLambertMaterial({ color: '#30353d' }),
+    shorts: new MeshLambertMaterial({ color: '#1c1f24' }),
+    shoe: new MeshLambertMaterial({ color: '#e9e9e6' }),
+    sole: new MeshLambertMaterial({ color: '#3a3d42' }),
+    hi: new MeshLambertMaterial({ color: accent, emissive: new Color(accent), emissiveIntensity: 0.22 }),
     dark: new MeshStandardMaterial({ color: '#2a2e35', roughness: 0.7, metalness: 0.2 }),
     steel: new MeshStandardMaterial({ color: '#8d949c', roughness: 0.35, metalness: 0.8 }),
     plate: new MeshStandardMaterial({ color: '#1b1e22', roughness: 0.5, metalness: 0.3 }),
-    pad: new MeshStandardMaterial({ color: '#3a3f47', roughness: 0.85 }),
+    pad: new MeshLambertMaterial({ color: '#3a3f47' }),
     cable: new MeshBasicMaterial({ color: '#6b7280' }),
   }
 }
