@@ -300,13 +300,16 @@
 }
 @layer styles {
   @scope ([data-style="clay"]) to ([data-style]) {
-    .hud { background: var(--color-panel); box-shadow: 8px 10px 22px var(--color-shade), -5px -5px 14px color-mix(in srgb, var(--color-ink) 5%, transparent), inset 2px 2px 0 color-mix(in srgb, var(--color-ink) 7%, transparent), inset -3px -3px 8px var(--color-shade); }
+    .hud { background: linear-gradient(150deg, color-mix(in srgb, var(--color-panel), var(--color-ink) 7%), var(--color-panel) 55%); box-shadow: 8px 10px 22px var(--color-shade), inset 3px 3px 2px color-mix(in srgb, var(--color-ink) 10%, transparent), inset -5px -6px 12px var(--color-shade); }
   }
   @scope ([data-style="clay"]) to ([data-style]) {
     .btn, .field, .seg { border-color: transparent; box-shadow: 4px 5px 12px var(--color-shade), inset 2px 2px 0 color-mix(in srgb, var(--color-ink) 12%, transparent), inset -3px -3px 7px var(--color-shade); transition: scale 160ms cubic-bezier(0.3, 1.6, 0.5, 1), box-shadow 160ms; }
   }
   @scope ([data-style="clay"]) to ([data-style]) {
     .btn:active { scale: 0.95; box-shadow: inset 3px 3px 8px var(--color-shade); }
+  }
+  @scope ([data-style="clay"]) to ([data-style]) {
+    .btn-volt { background-image: linear-gradient(160deg, color-mix(in srgb, white 28%, transparent), transparent 55%); box-shadow: 4px 6px 14px color-mix(in srgb, var(--color-volt) 30%, transparent), inset 2px 3px 2px color-mix(in srgb, white 40%, transparent), inset -3px -4px 8px color-mix(in srgb, black 20%, transparent); }
   }
 }
 
@@ -393,13 +396,17 @@
   }
 }
 
-/* ---------- Pixel: an 8-bit arcade cabinet; stepped corners, bevelled blocks, buttons that click down ---------- */
+/* ---------- Pixel: an 8-bit arcade cabinet; notched pixel outlines, bevelled blocks, buttons that click down ---------- */
+/* the outline is four hard shadows offset by one "pixel", which leaves each corner notched like an 8-bit sprite */
 [data-style="pixel"] {
   --radius-control: 0px;
   --radius-panel: 0px;
   --radius-chip: 0px;
   --radius-bar: 0px;
-  --step: 6px;
+  --px: 3px;
+  --px-line: color-mix(in srgb, var(--color-ink) 45%, transparent);
+  --color-line: transparent;
+  --color-line-2: var(--theme-line-2);
 }
 @layer components {
   @scope ([data-style="pixel"]) to ([data-style]) {
@@ -414,13 +421,16 @@
 }
 @layer styles {
   @scope ([data-style="pixel"]) to ([data-style]) {
-    .hud { clip-path: polygon(0 var(--step), var(--step) var(--step), var(--step) 0, calc(100% - var(--step)) 0, calc(100% - var(--step)) var(--step), 100% var(--step), 100% calc(100% - var(--step)), calc(100% - var(--step)) calc(100% - var(--step)), calc(100% - var(--step)) 100%, var(--step) 100%, var(--step) calc(100% - var(--step)), 0 calc(100% - var(--step))); box-shadow: inset 4px 4px 0 color-mix(in srgb, var(--color-ink) 8%, transparent), inset -4px -4px 0 var(--color-shade); }
+    .hud { box-shadow: 0 calc(-1 * var(--px)) 0 0 var(--px-line), 0 var(--px) 0 0 var(--px-line), calc(-1 * var(--px)) 0 0 0 var(--px-line), var(--px) 0 0 0 var(--px-line), inset var(--px) var(--px) 0 color-mix(in srgb, var(--color-ink) 7%, transparent), inset calc(-1 * var(--px)) calc(-1 * var(--px)) 0 var(--color-shade); }
   }
   @scope ([data-style="pixel"]) to ([data-style]) {
-    .btn { --step: 4px; clip-path: polygon(0 var(--step), var(--step) var(--step), var(--step) 0, calc(100% - var(--step)) 0, calc(100% - var(--step)) var(--step), 100% var(--step), 100% calc(100% - var(--step)), calc(100% - var(--step)) calc(100% - var(--step)), calc(100% - var(--step)) 100%, var(--step) 100%, var(--step) calc(100% - var(--step)), 0 calc(100% - var(--step))); box-shadow: inset 3px 3px 0 color-mix(in srgb, var(--color-ink) 18%, transparent), inset -3px -3px 0 var(--color-shade); }
+    .btn, .seg, .field { border-color: transparent; box-shadow: 0 -2px 0 0 var(--px-line), 0 2px 0 0 var(--px-line), -2px 0 0 0 var(--px-line), 2px 0 0 0 var(--px-line), inset 2px 2px 0 color-mix(in srgb, var(--color-ink) 16%, transparent), inset -2px -3px 0 var(--color-shade); }
   }
   @scope ([data-style="pixel"]) to ([data-style]) {
-    .btn:active { translate: 0 2px; box-shadow: inset 3px 3px 0 var(--color-shade); }
+    .btn-volt { box-shadow: 0 -2px 0 0 var(--color-volt-dim), 0 2px 0 0 var(--color-volt-dim), -2px 0 0 0 var(--color-volt-dim), 2px 0 0 0 var(--color-volt-dim), inset 3px 3px 0 color-mix(in srgb, white 35%, transparent), inset -3px -4px 0 color-mix(in srgb, black 25%, transparent); }
+  }
+  @scope ([data-style="pixel"]) to ([data-style]) {
+    .btn:active { translate: 0 2px; }
   }
 }
 
