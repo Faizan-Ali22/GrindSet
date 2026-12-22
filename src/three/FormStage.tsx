@@ -2,7 +2,7 @@
 // draws while it's on screen and the tab is visible, to save battery.
 import { cssColor } from '../lib/themes'
 import { useEffect, useRef } from 'react'
-import { AmbientLight, DirectionalLight, Group, HemisphereLight, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Scene, Vector3, WebGLRenderer } from 'three'
+import { AmbientLight, DirectionalLight, Group, HemisphereLight, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Scene, Vector3, WebGLRenderer, ACESFilmicToneMapping } from 'three'
 import { buildFigure, buildKit, blobTexture, floorMesh, materials } from './rig'
 import { place, poseAt, specFor, type Spec } from './anims'
 import { add, points, scale, type V3 } from './skeleton'
@@ -64,7 +64,7 @@ export default function FormStage({ anim, cam, playing, speed, quality, onFrame,
       onFail?.()
       return
     }
-    const dpr = quality === 'low' ? 1 : Math.min(window.devicePixelRatio || 1, 1.5)
+    let dpr = quality === 'low' ? 1 : Math.min(window.devicePixelRatio || 1, 1.5)
     renderer.setPixelRatio(dpr)
     renderer.setClearColor(0x000000, 0)
     el.appendChild(renderer.domElement)
@@ -72,21 +72,25 @@ export default function FormStage({ anim, cam, playing, speed, quality, onFrame,
 
     const scene = new Scene()
     const camera = new PerspectiveCamera(30, 1, 0.1, 50)
-    scene.add(new HemisphereLight('#dfe6ee', '#15181c', 1.1))
-    scene.add(new AmbientLight('#ffffff', 0.15))
-    const key = new DirectionalLight('#ffffff', 1.6)
-    key.position.set(2.5, 4, 3)
+    // studio lighting: a warm key from above front, cool sky and dark floor bounce for the fill, and a rim in the theme's colour.
+    // Two directional lights only: each one adds work to every pixel of the figure
+    renderer.toneMapping = ACESFilmicToneMapping
+    renderer.toneMappingExposure = 1.15
+    scene.add(new HemisphereLight('#dfe8f6', '#1a1c20', 1.15))
+    scene.add(new AmbientLight('#ffffff', 0.12))
+    const key = new DirectionalLight('#fff4e8', 2.1)
+    key.position.set(2.2, 4.2, 3)
     scene.add(key)
     const accent = cssColor('--color-volt') || '#c8f03c'
-    const rim = new DirectionalLight(accent, 0.9)
-    rim.position.set(-3, 2.2, -2.5)
+    const rim = new DirectionalLight(accent, 1.2)
+    rim.position.set(-2.5, 2.6, -3)
     scene.add(rim)
 
     const spec = specFor(anim)
     const mats = materials(accent)
     const figure = buildFigure(mats, spec.hi)
     const kit = buildKit(spec, mats)
-    const floor = floorMesh()
+    const floor = floorMesh(accent)
     const blobTex = blobTexture()
     const blob = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false }))
     blob.rotation.x = -Math.PI / 2
@@ -201,12 +205,27 @@ export default function FormStage({ anim, cam, playing, speed, quality, onFrame,
     let lastDraw = 0
     let first = true
     const minGap = quality === 'low' ? 1000 / 30 : 0
+    // a phone that can't keep up draws fewer pixels instead of dropping frames:
+    // watch the average time between frames and step the resolution down (never below 0.75x) until it fits
+    let avg = 16.7
+    let since = 0
 
     function frame(now: number) {
       raf = 0
       if (!visible || document.visibilityState !== 'visible') return
-      const dt = Math.min(0.1, (now - prev) / 1000)
+      const gap = now - prev
+      const dt = Math.min(0.1, gap / 1000)
       prev = now
+      if (gap > 0 && gap < 200) {
+        avg += (gap - avg) * 0.05
+        if (++since > 45 && avg > 21 && dpr > 0.75 && !minGap) {
+          dpr = Math.max(0.75, dpr - 0.25)
+          renderer.setPixelRatio(dpr)
+          resize()
+          since = 0
+          avg = 16.7
+        }
+      }
       const s = state.current
       if (s.playing) t += dt
       if (now - lastDraw >= minGap) {
@@ -222,7 +241,7 @@ export default function FormStage({ anim, cam, playing, speed, quality, onFrame,
 
         const { pose, rep } = poseAt(spec, t, s.speed)
         const j = place(spec, pose)
-        figure.update(j, spec.kind === 'rep' ? (rep.phase === 'squeeze' ? 1 : rep.pos * 0.7) : 0.5 + 0.3 * Math.sin(t * 3))
+        figure.update(j, spec.kind === 'rep' ? (rep.phase === 'squeeze' ? 1 : rep.pos * 0.7) : 0.5 + 0.3 * Math.sin(t * 3), (Math.sin(now / 640) + 1) / 2)
         kit.update(j)
         blob.position.x = j.pelvis[0]
         blob.position.z = (j.side.L.ankle[2] + j.side.R.ankle[2] + j.pelvis[2] * 2) / 4
@@ -237,7 +256,9 @@ export default function FormStage({ anim, cam, playing, speed, quality, onFrame,
       }
       // keep drawing while playing, moving the camera, or easing toward a preset
       const moving = Math.abs(goal.az - view.az) + Math.abs(goal.el - view.el) + Math.abs(goal.zoom - view.zoom) > 0.01
-      if (s.playing || moving || now - lastInput < 300) kick()
+      // carry on from this frame's time (kick() restarts the clock, which would hide how long frames really take
+      // and make the reps run slow on a busy phone)
+      if (s.playing || moving || now - lastInput < 300) raf = requestAnimationFrame(frame)
     }
     function kick() {
       if (!raf) {

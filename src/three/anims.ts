@@ -304,11 +304,34 @@ export const ANIMS: Record<string, Spec> = {
 export const specFor = (key: string): Spec => ANIMS[key] ?? ANIMS.rest_walk
 
 /** the pose at `t` seconds into the demo */
+/** seconds the arms trail the hips and legs in a whole-body lift, as they do in a real squat or row */
+export const ARM_LAG = 0.06
+
+/** whether a lift moves the legs or the trunk, so the arms should follow a beat behind */
+const wholeBody = new WeakMap<Spec, boolean>()
+function movesTrunk(spec: Spec): boolean {
+  let v = wholeBody.get(spec)
+  if (v === undefined) {
+    const k = (p: Pose) => JSON.stringify([p.lean, p.pitch, p.y, p.leg, p.legL, p.legR])
+    // a bar resting on the back or the hips moves with the body, so the hands must stay on it
+    v = k(spec.a) !== k(spec.b) && spec.grip !== 'back-bar' && spec.grip !== 'hip-bar'
+    wholeBody.set(spec, v)
+  }
+  return v
+}
+
 export function poseAt(spec: Spec, t: number, speed = 1): { pose: Pose; rep: ReturnType<typeof repAt> } {
   const rep = repAt(t * speed)
   if (spec.kind === 'loop' && spec.loop) return { pose: spec.loop((t * speed * (spec.ground === 'fixed' ? 1.1 : 0.85)) % 1), rep }
   if (spec.kind === 'hold') return { pose: mix(spec.a, spec.b, (Math.sin(t * 1.4) + 1) / 2), rep }
-  return { pose: mix(spec.a, spec.b, rep.pos), rep }
+  const pose = mix(spec.a, spec.b, rep.pos)
+  if (movesTrunk(spec)) {
+    // the arms follow the trunk a moment later, so a big lift reads as one chain, not a puppet
+    const late = mix(spec.a, spec.b, repAt(t * speed - ARM_LAG).pos)
+    pose.armL = late.armL
+    pose.armR = late.armR
+  }
+  return { pose, rep }
 }
 
 /** joints for a pose with the spec's floor contact applied */

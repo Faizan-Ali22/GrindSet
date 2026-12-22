@@ -6,7 +6,8 @@ export const REP_SECONDS = TEMPO.lift + TEMPO.squeeze + TEMPO.lower + TEMPO.paus
 
 export type Phase = 'lift' | 'squeeze' | 'lower' | 'pause'
 
-const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2)
+/** minimum-jerk curve: the speed profile a person's limb follows in a smooth, deliberate movement */
+const ease = (t: number) => t * t * t * (10 + t * (6 * t - 15))
 
 /**
  * Where a rep is at `t` seconds. `pos` runs 0 at the stretched end to 1 at the contracted end,

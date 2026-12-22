@@ -7,9 +7,9 @@ import { chromium } from 'playwright'
 // --print: write each screenshot into the log as a small base64 JPEG, then stop
 if (process.argv.includes('--print')) {
   const browser = await chromium.launch()
-  const page = await browser.newPage({ viewport: { width: 400, height: 900 } })
+  const page = await browser.newPage({ viewport: { width: 640, height: 900 } })
   for (const f of readdirSync('screens').filter((f) => f.endsWith('.png')).sort()) {
-    await page.setContent(`<body style="margin:0;background:#000"><img id="i" style="max-width:400px" src="data:image/png;base64,${readFileSync(`screens/${f}`).toString('base64')}"></body>`)
+    await page.setContent(`<body style="margin:0;background:#000"><img id="i" style="max-width:${f.startsWith('stage-') ? 640 : 400}px" src="data:image/png;base64,${readFileSync(`screens/${f}`).toString('base64')}"></body>`)
     const jpg = await page.locator('#i').screenshot({ type: 'jpeg', quality: 55 })
     console.log(`=== ${f} ${jpg.toString('base64')}`)
   }

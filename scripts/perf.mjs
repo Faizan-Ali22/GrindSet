@@ -8,7 +8,7 @@ const STYLES = ['hud', 'brutal', 'liquid', 'cyber', 'cartoon', 'glass', 'minimal
 
 const pad = (n) => String(n).padStart(2, '0')
 const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
-function demo(style = 'hud', theme = 'volt') {
+function demo(style = 'hud', theme = 'volt', stage = 'off', startDay = 1) {
   const sessions = {}
   const DAY = ['rest', 'day1', 'day2', 'day3', 'day4', 'day5', 'rest']
   for (let n = 60; n >= 1; n--) {
@@ -19,7 +19,7 @@ function demo(style = 'hud', theme = 'volt') {
     const k = day.replace('day', 'd')
     sessions[iso(d)] = { day, warmup: true, finisher: true, sets: Object.fromEntries([1, 2, 3, 4].map((i) => [`${k}_${i}`, [1, 2, 3].map(() => ({ w: 40 + i, r: 10, done: true }))])) }
   }
-  return { v: 1, sessions, weights: [], settings: { weakerSide: 'left', sound: false, haptics: false, keepAwake: false, stage: 'off', theme, style, startDay: 1 } }
+  return { v: 1, sessions, weights: [], settings: { weakerSide: 'left', sound: false, haptics: false, keepAwake: false, stage, theme, style, startDay } }
 }
 
 /** main-thread time (ms) the page spent on tasks, script, layout and style while `act` runs */
@@ -33,7 +33,7 @@ async function busy(cdp, act) {
 }
 
 /** frames drawn and the slowest gap while `act` runs, from inside the page, plus main-thread time */
-async function frames(page, act) {
+async function frames(page, act, retry = true) {
   const cdp = page.__cdp
   await page.evaluate(() => {
     window.__f = []
@@ -47,6 +47,12 @@ async function frames(page, act) {
   const main = await busy(cdp, act)
   const ms = Date.now() - t0
   const f = await page.evaluate(() => (cancelAnimationFrame(window.__raf), window.__f))
+  // the page reloaded underneath us (a service worker taking over): settle and measure again
+  if (!f) {
+    if (!retry) return null
+    await page.waitForTimeout(1500)
+    return frames(page, act, false)
+  }
   const gaps = f.slice(1).map((t, i) => t - f[i])
   return { fps: Math.round((f.length / ms) * 1000), worstFrameMs: Math.round(Math.max(0, ...gaps)), jankyFrames: gaps.filter((g) => g > 50).length, ...main }
 }
@@ -71,9 +77,9 @@ async function clickToPaint(page, locator) {
 const browser = await chromium.launch()
 for (const url of urls) {
   const out = { url }
-  const run = async (style, fn) => {
+  const run = async (style, fn, stage = 'off', startDay = 1) => {
     const ctx = await browser.newContext({ viewport: { width: 393, height: 810 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true })
-    await ctx.addInitScript((d) => localStorage.setItem('grindset:v1', JSON.stringify(d)), demo(style))
+    await ctx.addInitScript((d) => localStorage.setItem('grindset:v1', JSON.stringify(d)), demo(style, 'volt', stage, startDay))
     const page = await ctx.newPage()
     const cdp = await ctx.newCDPSession(page)
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 })
@@ -116,6 +122,31 @@ for (const url of urls) {
       const idleWhileResting = await busy(page.__cdp, () => page.waitForTimeout(3000))
       return { idleWhileResting, readyMs: ready, firstPaintMs: paint['first-contentful-paint'], jsKB: js, scrollToday, tabMs: tabs, openSheetMs: openSheet, tickMs: tick, scrollWhileResting }
     }),
+  )
+
+  // the 3D coach doing reps for three seconds: frames drawn, slowest gap and main-thread time,
+  // with a check that it was really on screen and moving while measured
+  out.coach = await run(
+    'hud',
+    async (page) => {
+      await page.goto(url, { waitUntil: 'load' })
+      await page.waitForSelector('text=Daily quest')
+      await page.waitForTimeout(800)
+      // today is the Push day, so this opens the first press (after the warm-up)
+      await page.locator('ol button').nth(1).click()
+      await page.waitForSelector('[role=dialog]')
+      await page.waitForFunction(() => !document.body.innerText.includes('LOADING 3D'), null, { timeout: 20000 }).catch(() => {})
+      await page.waitForTimeout(800)
+      const canvas = page.locator('[role=dialog] canvas').first()
+      const drawn = (await canvas.count()) > 0
+      const a = drawn ? await canvas.screenshot() : null
+      const res = await frames(page, () => page.waitForTimeout(3000))
+      const b = drawn ? await canvas.screenshot() : null
+      const ratio = drawn ? await canvas.evaluate((c) => Math.round((c.width / c.clientWidth) * 100) / 100) : null
+      return { ...res, drawn, moving: !!a && !!b && !a.equals(b), ratio }
+    },
+    'auto',
+    new Date().getDay(),
   )
 
   // scrolling cost of each style

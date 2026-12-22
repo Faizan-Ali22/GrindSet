@@ -4,17 +4,16 @@ import {
   BoxGeometry,
   BufferGeometry,
   CanvasTexture,
-  CapsuleGeometry,
   Color,
   CylinderGeometry,
   Group,
   Matrix4,
   Mesh,
   MeshBasicMaterial,
+  MeshLambertMaterial,
   MeshStandardMaterial,
   PlaneGeometry,
   Quaternion,
-  SphereGeometry,
   TorusGeometry,
   Vector3,
   type Material,
@@ -22,6 +21,7 @@ import {
 } from 'three'
 import { BODY, add, apply, len, scale, sub, type Joints, type M3, type V3 } from './skeleton'
 import { place, type Part, type Spec } from './anims'
+import { bodyShapes, limb } from './body'
 
 const UP = new Vector3(0, 1, 0)
 const tmpV = new Vector3()
@@ -43,91 +43,150 @@ function frameQuat(m: M3): Quaternion {
 
 export interface Rig {
   root: Group
-  update: (j: Joints, glow: number) => void
+  update: (j: Joints, glow: number, breath?: number) => void
   dispose: () => void
 }
 
 /** the materials, made once per stage; `accent` is the theme's highlight colour */
 export function materials(accent = '#c8f03c') {
   return {
-    skin: new MeshStandardMaterial({ color: '#c3c7cd', roughness: 0.62, metalness: 0.05 }),
-    hi: new MeshStandardMaterial({ color: accent, roughness: 0.5, metalness: 0.05, emissive: new Color(accent), emissiveIntensity: 0.2 }),
+    skin: new MeshStandardMaterial({ color: '#c9b9aa', roughness: 0.68, metalness: 0 }),
+    // matte cloth, hair and rubber use the cheaper Lambert shading: no visible difference, far less work per pixel
+    hair: new MeshLambertMaterial({ color: '#23201e' }),
+    shirt: new MeshLambertMaterial({ color: '#30353d' }),
+    shorts: new MeshLambertMaterial({ color: '#1c1f24' }),
+    shoe: new MeshLambertMaterial({ color: '#e9e9e6' }),
+    sole: new MeshLambertMaterial({ color: '#3a3d42' }),
+    hi: new MeshLambertMaterial({ color: accent, emissive: new Color(accent), emissiveIntensity: 0.22 }),
     dark: new MeshStandardMaterial({ color: '#2a2e35', roughness: 0.7, metalness: 0.2 }),
     steel: new MeshStandardMaterial({ color: '#8d949c', roughness: 0.35, metalness: 0.8 }),
     plate: new MeshStandardMaterial({ color: '#1b1e22', roughness: 0.5, metalness: 0.3 }),
-    pad: new MeshStandardMaterial({ color: '#3a3f47', roughness: 0.85 }),
+    pad: new MeshLambertMaterial({ color: '#3a3f47' }),
     cable: new MeshBasicMaterial({ color: '#6b7280' }),
   }
 }
 export type Mats = ReturnType<typeof materials>
 
-/** the figure: segments are built at their real lengths so the rounded ends never stretch */
+/**
+ * The figure: a person in a T-shirt, shorts and trainers, shaped from smooth muscle profiles (see body.ts).
+ * Segments keep their real lengths so nothing stretches; the target muscles glow in the theme's colour.
+ */
 export function buildFigure(mats: Mats, hi: Part[]): Rig {
   const root = new Group()
-  const geos: { dispose(): void }[] = []
-  const mk = <G extends { dispose(): void }>(g: G) => (geos.push(g), g)
+  const shapes = bodyShapes()
+  const geos: { dispose(): void }[] = Object.values(shapes)
   const on = (...parts: Part[]) => parts.some((p) => hi.includes(p))
-  const mat = (lit: boolean) => (lit ? mats.hi : mats.skin)
-
-  const cap = (r: number, l: number, lit: boolean) => {
-    const m = new Mesh(mk(new CapsuleGeometry(r, Math.max(0.01, l - 2 * r * 0.6), 4, 10)), mat(lit))
-    root.add(m)
-    return m
-  }
-  const ball = (r: number, lit: boolean) => {
-    const m = new Mesh(mk(new SphereGeometry(r, 14, 10)), mat(lit))
-    root.add(m)
+  const mesh = (g: BufferGeometry, base: Material, lit: boolean, parent: Object3D = root) => {
+    const m = new Mesh(g, lit ? mats.hi : base)
+    parent.add(m)
     return m
   }
 
-  const torso = new Mesh(mk(new CapsuleGeometry(0.115, 0.3, 6, 14)), mat(on('chest', 'back', 'core')))
-  torso.scale.set(1.32, 1, 0.78)
-  root.add(torso)
-  const pelvis = new Mesh(mk(new CapsuleGeometry(0.1, 0.1, 4, 12)), mat(on('core', 'hips')))
-  pelvis.scale.set(1.15, 0.75, 0.8)
-  root.add(pelvis)
-  const neck = cap(0.045, 0.12, false)
-  const head = ball(BODY.headR, false)
-  head.scale.set(0.92, 1.08, 1)
+  // chest: torso shell with pecs and traps, all in the chest frame with its origin at the pelvis
+  const chest = new Group()
+  root.add(chest)
+  const shirtLit = on('chest', 'back', 'core')
+  const torso = mesh(shapes.torso, mats.shirt, shirtLit, chest)
+  for (const k of [1, -1]) {
+    const pec = mesh(shapes.pec, mats.shirt, on('chest') || shirtLit, chest)
+    pec.position.set(k * 0.066, 0.385, 0.058)
+    pec.scale.set(1.45, 0.72, 0.42)
+    const trap = mesh(shapes.trap, mats.shirt, on('back', 'shoulders'), chest)
+    trap.position.set(k * 0.08, 0.485, -0.025)
+    trap.scale.set(1.25, 0.62, 0.85)
+  }
+
+  // pelvis: hips and glutes in shorts, in the pelvis frame
+  const hips = new Group()
+  root.add(hips)
+  mesh(shapes.pelvis, mats.shorts, on('core', 'hips'), hips)
+  for (const k of [1, -1]) {
+    const g = mesh(shapes.glute, mats.shorts, on('hips'), hips)
+    g.position.set(k * 0.056, -0.04, -0.058)
+    g.scale.set(1.02, 1.05, 0.86)
+  }
+
+  const neck = mesh(shapes.neck, mats.skin, false)
+  const head = new Group()
+  root.add(head)
+  const skull = mesh(shapes.head, mats.skin, false, head)
+  skull.scale.set(0.9, 1.06, 1.0)
+  const jaw = mesh(shapes.jaw, mats.skin, false, head)
+  jaw.position.set(0, -0.05, 0.028)
+  jaw.scale.set(0.86, 0.78, 0.92)
+  const nose = mesh(shapes.nose, mats.skin, false, head)
+  nose.position.set(0, -0.005, 0.098)
+  nose.scale.set(0.9, 1.4, 1)
+  const hair = mesh(shapes.head, mats.hair, false, head)
+  hair.scale.set(0.93, 0.98, 1.0)
+  hair.position.set(0, 0.022, -0.012)
+
+  // a short sleeve and a shorts leg: the clothed top of the arm and thigh, slightly wider than the limb
+  const sleeve = limb(BODY.upperArm * 0.36, [[0, 0.064], [1, 0.061]], 12, 2)
+  const shortsLeg = limb(BODY.thigh * 0.42, [[0, 0.103], [1, 0.095]], 14, 2)
+  geos.push(sleeve, shortsLeg)
 
   const side = (s: 'L' | 'R') => ({
     s,
-    delt: ball(0.068, on('shoulders')),
-    upper: cap(0.056, BODY.upperArm, on('shoulders', 'arms')),
-    fore: cap(0.045, BODY.forearm, on('arms', 'forearms')),
-    hand: ball(0.042, on('forearms')),
-    thigh: cap(0.082, BODY.thigh, on('thighs', 'hips')),
-    shin: cap(0.06, BODY.shin, on('calves')),
-    foot: (() => {
-      const m = new Mesh(mk(new BoxGeometry(0.085, 0.06, BODY.toe + BODY.heel + 0.02)), mats.dark)
-      root.add(m)
-      return m
-    })(),
+    k: s === 'L' ? 1 : -1,
+    delt: mesh(shapes.delt, mats.shirt, on('shoulders')),
+    upper: mesh(shapes.upperArm, mats.skin, on('shoulders', 'arms')),
+    sleeve: mesh(sleeve, mats.shirt, on('shoulders')),
+    elbow: mesh(shapes.elbow, mats.skin, on('arms')),
+    fore: mesh(shapes.forearm, mats.skin, on('arms', 'forearms')),
+    hand: mesh(shapes.hand, mats.skin, on('forearms')),
+    thigh: mesh(shapes.thigh, mats.skin, on('thighs', 'hips')),
+    shorts: mesh(shortsLeg, mats.shorts, on('hips')),
+    knee: mesh(shapes.knee, mats.skin, on('thighs')),
+    shin: mesh(shapes.shin, mats.skin, on('calves')),
+    shoe: mesh(shapes.shoe, mats.shoe, false),
+    sole: mesh(shapes.sole, mats.sole, false),
   })
   const sides = [side('L'), side('R')]
-  const update = (j: Joints, glow: number) => {
-    // torso from just above the pelvis to the neck, turned with the chest
+  const up = new Vector3()
+  const dir = new Vector3()
+  const bend = new Quaternion()
+
+  const update = (j: Joints, glow: number, breath = 0) => {
     const chestQ = frameQuat(j.chestFrame)
-    const mid = add(j.pelvis, apply(j.chestFrame, [0, 0.29, 0]))
-    torso.position.set(...mid)
-    torso.quaternion.copy(chestQ)
-    pelvis.position.set(...add(j.pelvis, apply(j.pelvisFrame, [0, 0.0, 0])))
-    pelvis.quaternion.copy(frameQuat(j.pelvisFrame)).multiply(new Quaternion().setFromAxisAngle(new Vector3(0, 0, 1), Math.PI / 2))
-    span(neck, j.neck, add(j.neck, apply(j.chestFrame, [0, 0.08, 0])))
+    chest.position.set(...j.pelvis)
+    chest.quaternion.copy(chestQ)
+    // breathing: the ribcage fills a little front to back and side to side
+    torso.scale.set(1 + breath * 0.012, 1, 1 + breath * 0.035)
+    hips.position.set(...j.pelvis)
+    hips.quaternion.copy(frameQuat(j.pelvisFrame))
+
+    // neck from the top of the chest toward the head; the head keeps the chest's facing, tipped to the neck
+    const base = add(j.pelvis, apply(j.chestFrame, [0, 0.47, -0.005]))
+    const toHead = sub(j.head, base)
+    const l = len(toHead) || 1
+    span(neck, base, add(base, scale(toHead, 0.09 / l)))
+    up.set(...apply(j.chestFrame, [0, 1, 0]))
+    dir.set(toHead[0] / l, toHead[1] / l, toHead[2] / l)
     head.position.set(...j.head)
-    head.quaternion.copy(chestQ)
+    head.quaternion.copy(bend.setFromUnitVectors(up, dir)).multiply(chestQ)
+
     for (const x of sides) {
       const d = j.side[x.s]
-      x.delt.position.set(...d.shoulder)
+      x.delt.position.set(...add(d.shoulder, apply(j.chestFrame, [x.k * 0.012, 0.012, 0])))
+      x.delt.quaternion.copy(chestQ)
+      x.delt.scale.set(1.05, 0.95, 1)
       span(x.upper, d.shoulder, d.elbow)
+      span(x.sleeve, d.shoulder, add(d.shoulder, scale(sub(d.elbow, d.shoulder), 0.36)))
+      x.elbow.position.set(...d.elbow)
       span(x.fore, d.elbow, d.wrist)
-      x.hand.position.set(...d.hand)
+      const fwd = sub(d.wrist, d.elbow)
+      span(x.hand, d.wrist, add(d.wrist, scale(fwd, 0.085 / (len(fwd) || 1))))
       span(x.thigh, d.hip, d.knee)
+      span(x.shorts, d.hip, add(d.hip, scale(sub(d.knee, d.hip), 0.42)))
+      x.knee.position.set(...d.knee)
       span(x.shin, d.knee, d.ankle)
       const foot = sub(d.toe, d.heel)
-      x.foot.position.set(...scale(add(d.toe, d.heel), 0.5))
-      x.foot.position.y += 0.03
-      x.foot.quaternion.setFromUnitVectors(new Vector3(0, 0, 1), tmpV.set(...foot).normalize())
+      const mid = scale(add(d.toe, d.heel), 0.5)
+      x.shoe.position.set(mid[0], mid[1] + 0.035, mid[2])
+      x.shoe.quaternion.setFromUnitVectors(new Vector3(0, 0, 1), tmpV.set(...foot).normalize())
+      x.sole.position.set(mid[0], mid[1] + 0.016, mid[2])
+      x.sole.quaternion.copy(x.shoe.quaternion)
     }
     mats.hi.emissiveIntensity = 0.12 + 0.38 * glow
   }
@@ -148,20 +207,22 @@ export function blobTexture(): CanvasTexture {
   return new CanvasTexture(c)
 }
 
-/** the floor: a dark disc with a faint grid that fades out at the edge */
-export function floorMesh(): Mesh {
+/** the floor: a dark disc with a faint grid in the theme's colour that fades out at the edge */
+export function floorMesh(accent = '#c8f03c'): Mesh {
   const c = document.createElement('canvas')
   c.width = c.height = 512
   const g = c.getContext('2d')!
   const fade = g.createRadialGradient(256, 256, 40, 256, 256, 256)
   fade.addColorStop(0, 'rgba(255,255,255,1)')
   fade.addColorStop(1, 'rgba(255,255,255,0)')
-  g.strokeStyle = 'rgba(200,240,60,0.16)'
+  g.strokeStyle = accent
+  g.globalAlpha = 0.16
   g.lineWidth = 1
   for (let i = 0; i <= 512; i += 32) {
     g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 512); g.stroke()
     g.beginPath(); g.moveTo(0, i); g.lineTo(512, i); g.stroke()
   }
+  g.globalAlpha = 1
   g.globalCompositeOperation = 'destination-in'
   g.fillStyle = fade
   g.fillRect(0, 0, 512, 512)
