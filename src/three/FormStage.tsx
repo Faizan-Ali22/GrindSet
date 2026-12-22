@@ -2,7 +2,7 @@
 // draws while it's on screen and the tab is visible, to save battery.
 import { cssColor } from '../lib/themes'
 import { useEffect, useRef } from 'react'
-import { AmbientLight, DirectionalLight, Group, HemisphereLight, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Scene, Vector3, WebGLRenderer } from 'three'
+import { AmbientLight, DirectionalLight, Group, HemisphereLight, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Scene, Vector3, WebGLRenderer, ACESFilmicToneMapping } from 'three'
 import { buildFigure, buildKit, blobTexture, floorMesh, materials } from './rig'
 import { place, poseAt, specFor, type Spec } from './anims'
 import { add, points, scale, type V3 } from './skeleton'
@@ -72,21 +72,27 @@ export default function FormStage({ anim, cam, playing, speed, quality, onFrame,
 
     const scene = new Scene()
     const camera = new PerspectiveCamera(30, 1, 0.1, 50)
-    scene.add(new HemisphereLight('#dfe6ee', '#15181c', 1.1))
-    scene.add(new AmbientLight('#ffffff', 0.15))
-    const key = new DirectionalLight('#ffffff', 1.6)
-    key.position.set(2.5, 4, 3)
+    // studio lighting: a warm key from above front, a cool fill, sky and floor bounce, and a rim in the theme's colour
+    renderer.toneMapping = ACESFilmicToneMapping
+    renderer.toneMappingExposure = 1.15
+    scene.add(new HemisphereLight('#e8eef6', '#1a1c20', 0.9))
+    scene.add(new AmbientLight('#ffffff', 0.12))
+    const key = new DirectionalLight('#fff4e8', 2.1)
+    key.position.set(2.2, 4.2, 3)
     scene.add(key)
+    const fill = new DirectionalLight('#cfe0ff', 0.55)
+    fill.position.set(-3, 1.5, 2.5)
+    scene.add(fill)
     const accent = cssColor('--color-volt') || '#c8f03c'
-    const rim = new DirectionalLight(accent, 0.9)
-    rim.position.set(-3, 2.2, -2.5)
+    const rim = new DirectionalLight(accent, 1.2)
+    rim.position.set(-2.5, 2.6, -3)
     scene.add(rim)
 
     const spec = specFor(anim)
     const mats = materials(accent)
     const figure = buildFigure(mats, spec.hi)
     const kit = buildKit(spec, mats)
-    const floor = floorMesh()
+    const floor = floorMesh(accent)
     const blobTex = blobTexture()
     const blob = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false }))
     blob.rotation.x = -Math.PI / 2
@@ -222,7 +228,7 @@ export default function FormStage({ anim, cam, playing, speed, quality, onFrame,
 
         const { pose, rep } = poseAt(spec, t, s.speed)
         const j = place(spec, pose)
-        figure.update(j, spec.kind === 'rep' ? (rep.phase === 'squeeze' ? 1 : rep.pos * 0.7) : 0.5 + 0.3 * Math.sin(t * 3))
+        figure.update(j, spec.kind === 'rep' ? (rep.phase === 'squeeze' ? 1 : rep.pos * 0.7) : 0.5 + 0.3 * Math.sin(t * 3), (Math.sin(now / 640) + 1) / 2)
         kit.update(j)
         blob.position.x = j.pelvis[0]
         blob.position.z = (j.side.L.ankle[2] + j.side.R.ankle[2] + j.pelvis[2] * 2) / 4
