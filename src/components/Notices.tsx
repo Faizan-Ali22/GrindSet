@@ -35,10 +35,10 @@ export function BackupNudge() {
       </p>
       <button
         type="button"
-        onClick={() => {
-          downloadBackup(store.data)
+        onClick={async () => {
+          if (!(await downloadBackup(store.data))) return
           store.setSettings({ lastBackup: isoDay() })
-          toast('Backup saved to your downloads')
+          toast('Backup saved')
         }}
         className="btn flex h-11 items-center gap-1.5 rounded-control border border-line-2 px-3 font-mono text-[13px] font-semibold uppercase"
       >

@@ -72,3 +72,6 @@ List of entries: `grep "^## \[" wiki/log.md`
 - Themes: OLED (true black, neon mint), Phoenix (fire orange and gold on black), Crimson (red on black), Abyss (cyan on deep blue), Electric (violet with a cyan spark), Midnight (hot pink on indigo). Matcha and Sakura are dimmer, so they glare less.
 - Styles: Tactile (rubbery controls that squash and spring back), Bento (rounded tiles in alternating shades, pill labels), Neubrutalism (colour-filled cards, chunky outlines, hard shadows), Memphis (80s pattern backdrop, lopsided corners, two-colour shadows, slanted headings), Gen Z chaos (tilted sticker cards, doubled headings, sticker labels), Motion (cards rise in one after another, spring presses, a slow drifting glow).
 - All movement is transform and opacity. Motion's glow is a transform on the fixed backdrop layer, so it never repaints.
+
+## [2026-12-22] update | The Android app updates from the live site
+- The APK now opens the live site instead of holding a copy, so pushes to `main` show the Update banner in it too. The backup share sheet moved from the workflow into `src/lib/backup.ts`, and a cancelled share no longer counts as a backup.
