@@ -89,7 +89,7 @@ export function Today({ date, onOpen }: { date: string; onOpen: (list: Exercise[
         </div>
         <Blocks value={reqDone} total={req.length} className="mt-2" />
         {cleared ? (
-          <p className="mt-4 flex items-center gap-2 rounded-control border border-volt/60 px-3 py-2.5 font-mono text-[13px] font-semibold text-volt">
+          <p className="cleared mt-4 flex items-center gap-2 rounded-control border border-volt/60 px-3 py-2.5 font-mono text-[13px] font-semibold text-volt">
             <Check size={16} strokeWidth={3} /> QUEST CLEARED · +{day.id === 'rest' ? 40 : 100} XP BONUS
           </p>
         ) : (

@@ -275,6 +275,155 @@
     box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-ink) 60%, transparent), 0 6px 18px var(--color-volt-tint); }
   }
 }
+/* ---------- Clay: soft puffy shapes with no outlines, lit from the top left; buttons squish when pressed ---------- */
+[data-style="clay"] {
+  --radius-control: 16px;
+  --radius-panel: 24px;
+  --radius-chip: 999px;
+  --radius-bar: 999px;
+  --color-line: transparent;
+  --color-line-2: var(--theme-line-2);
+}
+@layer components {
+  @scope ([data-style="clay"]) to ([data-style]) {
+    .hud-ticks::before { display: none; }
+  }
+  @scope ([data-style="clay"]) to ([data-style]) {
+    .hud-ticks::after { display: none; }
+  }
+  @scope ([data-style="clay"]) to ([data-style]) {
+    .display { text-transform: none; letter-spacing: 0; }
+  }
+  @scope ([data-style="clay"]) to ([data-style]) {
+    .label { font-family: var(--font-sans); font-weight: 700; text-transform: none; letter-spacing: 0.01em; font-size: 12px; }
+  }
+}
+@layer styles {
+  @scope ([data-style="clay"]) to ([data-style]) {
+    .hud { background: var(--color-panel); box-shadow: 8px 10px 22px var(--color-shade), -5px -5px 14px color-mix(in srgb, var(--color-ink) 5%, transparent), inset 2px 2px 0 color-mix(in srgb, var(--color-ink) 7%, transparent), inset -3px -3px 8px var(--color-shade); }
+  }
+  @scope ([data-style="clay"]) to ([data-style]) {
+    .btn, .field, .seg { border-color: transparent; box-shadow: 4px 5px 12px var(--color-shade), inset 2px 2px 0 color-mix(in srgb, var(--color-ink) 12%, transparent), inset -3px -3px 7px var(--color-shade); transition: scale 160ms cubic-bezier(0.3, 1.6, 0.5, 1), box-shadow 160ms; }
+  }
+  @scope ([data-style="clay"]) to ([data-style]) {
+    .btn:active { scale: 0.95; box-shadow: inset 3px 3px 8px var(--color-shade); }
+  }
+}
+
+/* ---------- Paper: a printed training log; ink outlines, a misprinted accent shadow, dotted rules ---------- */
+[data-style="paper"] {
+  --radius-control: 2px;
+  --radius-panel: 3px;
+  --radius-chip: 2px;
+  --radius-bar: 0px;
+  --color-line: color-mix(in srgb, var(--color-ink) 55%, transparent);
+  --color-line-2: var(--theme-line-2);
+}
+@layer components {
+  @scope ([data-style="paper"]) to ([data-style]) {
+    .hud-ticks::before { display: none; }
+  }
+  @scope ([data-style="paper"]) to ([data-style]) {
+    .hud-ticks::after { display: none; }
+  }
+  @scope ([data-style="paper"]) to ([data-style]) {
+    .display { letter-spacing: 0.02em; font-weight: 900; }
+  }
+  @scope ([data-style="paper"]) to ([data-style]) {
+    .label { color: var(--color-ink); text-decoration: underline dotted; text-underline-offset: 3px; }
+  }
+}
+@layer styles {
+  @scope ([data-style="paper"]) to ([data-style]) {
+    .hud { border-width: 1.5px; box-shadow: 4px 4px 0 color-mix(in srgb, var(--color-volt) 45%, transparent); }
+  }
+  @scope ([data-style="paper"]) to ([data-style]) {
+    .btn, .field, .seg { border-width: 1.5px; border-color: color-mix(in srgb, var(--color-ink) 70%, transparent); }
+  }
+  @scope ([data-style="paper"]) to ([data-style]) {
+    .btn:active { translate: 1px 1px; }
+  }
+  @scope ([data-style="paper"]) to ([data-style]) {
+    .bar { background: var(--color-bg); }
+  }
+  @scope ([data-style="paper"]) to ([data-style]) {
+    .bar-top { border-bottom: 1.5px dashed color-mix(in srgb, var(--color-ink) 55%, transparent); }
+  }
+  @scope ([data-style="paper"]) to ([data-style]) {
+    .bar-bottom { border-top: 1.5px dashed color-mix(in srgb, var(--color-ink) 55%, transparent); }
+  }
+}
+
+/* ---------- Terminal: a green-screen log; mono everywhere, dashed frames, a prompt and a blinking cursor ---------- */
+[data-style="terminal"] {
+  --radius-control: 0px;
+  --radius-panel: 0px;
+  --radius-chip: 0px;
+  --radius-bar: 0px;
+  --color-line: color-mix(in srgb, var(--color-volt) 38%, transparent);
+  --color-line-2: var(--theme-line-2);
+}
+@layer components {
+  @scope ([data-style="terminal"]) to ([data-style]) {
+    .hud-ticks::before { display: none; }
+  }
+  @scope ([data-style="terminal"]) to ([data-style]) {
+    .hud-ticks::after { display: none; }
+  }
+  @scope ([data-style="terminal"]) to ([data-style]) {
+    .display { font-family: var(--font-mono); font-weight: 700; letter-spacing: 0; }
+  }
+  @scope ([data-style="terminal"]) to ([data-style]) {
+    h1.display::before { content: "> "; color: var(--color-volt); }
+  }
+  @scope ([data-style="terminal"]) to ([data-style]) {
+    h1.display::after { content: "_"; color: var(--color-volt); animation: caret 1.1s steps(1) infinite; }
+  }
+  @scope ([data-style="terminal"]) to ([data-style]) {
+    .label { color: var(--color-volt-dim); }
+  }
+}
+@keyframes caret { 50% { opacity: 0; } }
+@layer styles {
+  @scope ([data-style="terminal"]) to ([data-style]) {
+    .hud { border-style: dashed; }
+  }
+  @scope ([data-style="terminal"]) to ([data-style]) {
+    .btn, .seg, .field { border-style: dashed; }
+  }
+}
+
+/* ---------- Pixel: an 8-bit arcade cabinet; stepped corners, bevelled blocks, buttons that click down ---------- */
+[data-style="pixel"] {
+  --radius-control: 0px;
+  --radius-panel: 0px;
+  --radius-chip: 0px;
+  --radius-bar: 0px;
+  --step: 6px;
+}
+@layer components {
+  @scope ([data-style="pixel"]) to ([data-style]) {
+    .hud-ticks::before { display: none; }
+  }
+  @scope ([data-style="pixel"]) to ([data-style]) {
+    .hud-ticks::after { display: none; }
+  }
+  @scope ([data-style="pixel"]) to ([data-style]) {
+    .display { font-family: var(--font-mono); font-weight: 800; letter-spacing: 0.04em; }
+  }
+}
+@layer styles {
+  @scope ([data-style="pixel"]) to ([data-style]) {
+    .hud { clip-path: polygon(0 var(--step), var(--step) var(--step), var(--step) 0, calc(100% - var(--step)) 0, calc(100% - var(--step)) var(--step), 100% var(--step), 100% calc(100% - var(--step)), calc(100% - var(--step)) calc(100% - var(--step)), calc(100% - var(--step)) 100%, var(--step) 100%, var(--step) calc(100% - var(--step)), 0 calc(100% - var(--step))); box-shadow: inset 4px 4px 0 color-mix(in srgb, var(--color-ink) 8%, transparent), inset -4px -4px 0 var(--color-shade); }
+  }
+  @scope ([data-style="pixel"]) to ([data-style]) {
+    .btn { --step: 4px; clip-path: polygon(0 var(--step), var(--step) var(--step), var(--step) 0, calc(100% - var(--step)) 0, calc(100% - var(--step)) var(--step), 100% var(--step), 100% calc(100% - var(--step)), calc(100% - var(--step)) calc(100% - var(--step)), calc(100% - var(--step)) 100%, var(--step) 100%, var(--step) calc(100% - var(--step)), 0 calc(100% - var(--step))); box-shadow: inset 3px 3px 0 color-mix(in srgb, var(--color-ink) 18%, transparent), inset -3px -3px 0 var(--color-shade); }
+  }
+  @scope ([data-style="pixel"]) to ([data-style]) {
+    .btn:active { translate: 0 2px; box-shadow: inset 3px 3px 0 var(--color-shade); }
+  }
+}
+
 /* no blur support, or the phone asks for less see-through: solid panels */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   @layer styles {
@@ -327,3 +476,16 @@
     radial-gradient(60% 40% at 20% 100%, color-mix(in srgb, var(--color-volt-dim) 22%, transparent), transparent 70%);
   background-size: 100% 100%;
 }
+[data-style="paper"] body::before {
+  background-image:
+    repeating-linear-gradient(0deg, var(--color-dot) 0 1px, transparent 1px 28px),
+    radial-gradient(120% 60% at 50% -10%, var(--color-volt-wash), transparent 60%);
+  background-size: 100% 28px, 100% 100%;
+}
+[data-style="terminal"] body { font-family: var(--font-mono); }
+[data-style="terminal"] body::before {
+  background-image: repeating-linear-gradient(to bottom, var(--color-dot) 0 1px, transparent 1px 4px);
+  background-size: 100% 100%;
+}
+[data-style="pixel"] body::before { background-size: 100% 100%, 16px 16px; }
+[data-style="clay"] body::before { background-image: radial-gradient(120% 60% at 50% -10%, var(--color-volt-wash), transparent 60%); }

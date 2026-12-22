@@ -1,6 +1,6 @@
 // The colour themes. Their palettes live in src/styles/tokens.css as [data-theme="…"] blocks; this list names them.
 
-export type ThemeId = 'volt' | 'oxblood' | 'forge' | 'steel' | 'chalk'
+export type ThemeId = 'volt' | 'oxblood' | 'forge' | 'steel' | 'chalk' | 'dusk' | 'lagoon' | 'mono' | 'matcha' | 'sakura'
 
 export const THEMES: { id: ThemeId; name: string; blurb: string }[] = [
   { id: 'volt', name: 'Volt', blurb: 'Lime on black' },
@@ -8,9 +8,14 @@ export const THEMES: { id: ThemeId; name: string; blurb: string }[] = [
   { id: 'forge', name: 'Forge', blurb: 'Molten orange on charcoal' },
   { id: 'steel', name: 'Steel', blurb: 'Electric blue on navy' },
   { id: 'chalk', name: 'Chalk', blurb: 'Plate red on chalk white, light' },
+  { id: 'dusk', name: 'Dusk', blurb: 'Coral sunset on plum night' },
+  { id: 'lagoon', name: 'Lagoon', blurb: 'Clear teal on deep water' },
+  { id: 'mono', name: 'Mono', blurb: 'Black and white, one red spark' },
+  { id: 'matcha', name: 'Matcha', blurb: 'Tea green on cream, light' },
+  { id: 'sakura', name: 'Sakura', blurb: 'Cherry pink on blossom white, light' },
 ]
 
-export type StyleId = 'hud' | 'brutal' | 'liquid' | 'cyber' | 'cartoon' | 'glass' | 'minimal'
+export type StyleId = 'hud' | 'brutal' | 'liquid' | 'cyber' | 'cartoon' | 'glass' | 'minimal' | 'clay' | 'paper' | 'terminal' | 'pixel'
 
 /** the styles: shapes, borders, shadows and type feel, defined in src/styles/styles.css */
 export const STYLES: { id: StyleId; name: string; blurb: string }[] = [
@@ -21,6 +26,10 @@ export const STYLES: { id: StyleId; name: string; blurb: string }[] = [
   { id: 'cartoon', name: 'Cartoon', blurb: 'Chunky, rounded, sticker shadows' },
   { id: 'glass', name: 'Glass', blurb: 'Frosted panels over soft colour' },
   { id: 'minimal', name: 'Minimal', blurb: 'No lines, quiet type, lots of calm' },
+  { id: 'clay', name: 'Clay', blurb: 'Soft puffy shapes that squish' },
+  { id: 'paper', name: 'Paper', blurb: 'A printed log with ink lines' },
+  { id: 'terminal', name: 'Terminal', blurb: 'Code-screen type, blinking cursor' },
+  { id: 'pixel', name: 'Pixel', blurb: 'Arcade blocks with stepped corners' },
 ]
 
 export const isStyle = (v: unknown): v is StyleId => STYLES.some((s) => s.id === v)
@@ -29,6 +38,9 @@ export const isStyle = (v: unknown): v is StyleId => STYLES.some((s) => s.id ===
 export function applyStyle(id: StyleId) {
   document.documentElement.dataset.style = id
 }
+
+/** the light themes */
+export const LIGHT = new Set<ThemeId>(['chalk', 'matcha', 'sakura'])
 
 export const isTheme = (v: unknown): v is ThemeId => THEMES.some((t) => t.id === v)
 
@@ -44,5 +56,5 @@ export function applyTheme(id: ThemeId) {
   const bg = cssColor('--color-bg')
   if (bg) root.style.background = bg
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bg)
-  document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', id === 'chalk' ? 'light' : 'dark')
+  document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', LIGHT.has(id) ? 'light' : 'dark')
 }

@@ -130,11 +130,13 @@ function SetRows({ ex, date }: { ex: Exercise; date: string }) {
   const s = data.settings
   const ghosts = ghostsFor(sets, plan.sets)
 
+  const [popped, setPopped] = useState<number | null>(null)
   const tick = (i: number) => {
     unlockAudio()
     const ghost = ghosts[i]
     const nowDone = store.toggleSet(date, ex.id, i, ghost)
     if (!nowDone) return
+    setPopped(i)
     if (s.haptics) buzz(25)
     if (s.sound) beep('tick')
     const logged = { w: sets[i].w ?? ghost?.w ?? null, r: sets[i].r ?? ghost?.r ?? null, done: true }
@@ -187,9 +189,10 @@ function SetRows({ ex, date }: { ex: Exercise; date: string }) {
                 animate={set.done ? { scale: [1, 1.18, 1] } : { scale: 1 }}
                 transition={{ duration: 0.28 }}
                 whileTap={{ scale: 0.9 }}
-                className={cx('grid h-12 w-12 place-items-center rounded-control border-2', set.done ? 'border-volt bg-volt text-bg' : 'border-line-2 text-faint')}
+                className={cx('relative grid h-12 w-12 place-items-center rounded-control border-2', set.done ? 'border-volt bg-volt text-bg' : 'border-line-2 text-faint')}
               >
                 <Check size={22} strokeWidth={3} />
+                {set.done && popped === i && <span className="tick-ring" aria-hidden onAnimationEnd={() => setPopped(null)} />}
               </m.button>
             </li>
           )

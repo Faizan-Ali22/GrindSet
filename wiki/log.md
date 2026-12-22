@@ -57,3 +57,8 @@ List of entries: `grep "^## \[" wiki/log.md`
 
 ## [2026-12-22] update | Android APK workflow
 - `.github/workflows/apk.yml` builds a personal APK with Capacitor, by hand from the Actions tab. See `offline-and-deploy`.
+
+## [2026-12-22] update | Five more themes, four more styles, feedback
+- Themes: Dusk (coral on plum), Lagoon (teal on deep water), Mono (black and white, one red spark), Matcha (light, tea green on cream), Sakura (light, cherry pink on blossom white). The boot script in `index.html` knows each one's background.
+- Styles: Clay (puffy, no outlines, squishes when pressed), Paper (ink outlines, misprinted accent shadow, ruled backdrop), Terminal (mono type, dashed frames, `>` prompt and blinking cursor on headings), Pixel (stepped corners, bevels, presses down a pixel).
+- Settings shows themes and styles as a two-column grid. A ticked set sends a ring out of its button, progress blocks grow in, and the quest-cleared line sweeps once.
