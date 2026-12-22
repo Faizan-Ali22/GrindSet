@@ -29,7 +29,7 @@ export const STYLES: { id: StyleId; name: string; blurb: string }[] = [
   { id: 'clay', name: 'Clay', blurb: 'Soft puffy shapes that squish' },
   { id: 'paper', name: 'Paper', blurb: 'A printed log with ink lines' },
   { id: 'terminal', name: 'Terminal', blurb: 'Code-screen type, blinking cursor' },
-  { id: 'pixel', name: 'Pixel', blurb: 'Arcade blocks with stepped corners' },
+  { id: 'pixel', name: 'Pixel', blurb: 'Arcade blocks with notched corners' },
 ]
 
 export const isStyle = (v: unknown): v is StyleId => STYLES.some((s) => s.id === v)
