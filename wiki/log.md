@@ -67,3 +67,8 @@ List of entries: `grep "^## \[" wiki/log.md`
 - Movement: minimum-jerk easing for every phase, arms trailing the trunk slightly in lifts where the trunk moves, slow breathing between reps.
 - Look: filmic tone mapping, warm key light, rim light in the theme's colour, a floor grid in the theme's colour.
 - Speed: matte parts use Lambert shading, only two directional lights, and the resolution steps down when a phone can't keep up. `scripts/perf.mjs` now measures the coach doing reps on a press, with proof it was drawn and moving.
+
+## [2026-12-22] update | Six dark themes, six more styles
+- Themes: OLED (true black, neon mint), Phoenix (fire orange and gold on black), Crimson (red on black), Abyss (cyan on deep blue), Electric (violet with a cyan spark), Midnight (hot pink on indigo). Matcha and Sakura are dimmer, so they glare less.
+- Styles: Tactile (rubbery controls that squash and spring back), Bento (rounded tiles in alternating shades, pill labels), Neubrutalism (colour-filled cards, chunky outlines, hard shadows), Memphis (80s pattern backdrop, lopsided corners, two-colour shadows, slanted headings), Gen Z chaos (tilted sticker cards, doubled headings, sticker labels), Motion (cards rise in one after another, spring presses, a slow drifting glow).
+- All movement is transform and opacity. Motion's glow is a transform on the fixed backdrop layer, so it never repaints.

@@ -274,11 +274,167 @@
   --theme-line: #2a2a2a;
   --theme-line-2: #3b3b3b;
 }
+[data-theme="oled"] {
+  color-scheme: dark;
+  --color-bg: #000000;
+  --color-panel: #0a0a0a;
+  --color-panel-2: #131313;
+  --color-line: #1d1d1d;
+  --color-line-2: #2c2c2c;
+  --color-ink: #f5f5f5;
+  --color-muted: #a8a8a8;
+  --color-faint: #848484;
+  --color-volt: #5cffb0;
+  --color-volt-dim: #36c785;
+  --color-ember: #ffcf5c;
+  --color-bad: #ff5c6c;
+  --color-volt-wash: rgb(92 255 176 / 0.07);
+  --color-volt-tint: rgb(92 255 176 / 0.12);
+  --color-volt-deep: #062618;
+  --color-bad-deep: #2a1416;
+  --color-bad-ink: #ffd2d2;
+  --color-dot: rgb(255 255 255 / 0.04);
+  --color-select: rgb(92 255 176 / 0.35);
+  --color-shade: rgb(0 0 0 / 0.3);
+  /* the theme's own lines, so a style preview can put them back (src/styles/styles.css) */
+  --theme-line: #1d1d1d;
+  --theme-line-2: #2c2c2c;
+}
+[data-theme="phoenix"] {
+  color-scheme: dark;
+  --color-bg: #0a0604;
+  --color-panel: #140c08;
+  --color-panel-2: #1d120c;
+  --color-line: #2c1b12;
+  --color-line-2: #42291b;
+  --color-ink: #fff1e6;
+  --color-muted: #cba893;
+  --color-faint: #a3846f;
+  --color-volt: #ff7a1a;
+  --color-volt-dim: #c45a0e;
+  --color-ember: #ffd23f;
+  --color-bad: #ff5a5a;
+  --color-volt-wash: rgb(255 122 26 / 0.07);
+  --color-volt-tint: rgb(255 122 26 / 0.12);
+  --color-volt-deep: #2a1305;
+  --color-bad-deep: #2a1416;
+  --color-bad-ink: #ffd2d2;
+  --color-dot: rgb(255 170 90 / 0.05);
+  --color-select: rgb(255 122 26 / 0.35);
+  --color-shade: rgb(0 0 0 / 0.3);
+  /* the theme's own lines, so a style preview can put them back (src/styles/styles.css) */
+  --theme-line: #2c1b12;
+  --theme-line-2: #42291b;
+}
+[data-theme="crimson"] {
+  color-scheme: dark;
+  --color-bg: #070304;
+  --color-panel: #110709;
+  --color-panel-2: #1a0b0e;
+  --color-line: #2a1216;
+  --color-line-2: #3f1b21;
+  --color-ink: #fbeaec;
+  --color-muted: #c69ca2;
+  --color-faint: #a07d83;
+  --color-volt: #ff2e4d;
+  --color-volt-dim: #c21f39;
+  --color-ember: #ffb547;
+  --color-bad: #ff9f43;
+  --color-volt-wash: rgb(255 46 77 / 0.07);
+  --color-volt-tint: rgb(255 46 77 / 0.12);
+  --color-volt-deep: #2b0a10;
+  --color-bad-deep: #2a1416;
+  --color-bad-ink: #ffd2d2;
+  --color-dot: rgb(255 80 100 / 0.045);
+  --color-select: rgb(255 46 77 / 0.35);
+  --color-shade: rgb(0 0 0 / 0.3);
+  /* the theme's own lines, so a style preview can put them back (src/styles/styles.css) */
+  --theme-line: #2a1216;
+  --theme-line-2: #3f1b21;
+}
+[data-theme="abyss"] {
+  color-scheme: dark;
+  --color-bg: #02070d;
+  --color-panel: #07111c;
+  --color-panel-2: #0c1a28;
+  --color-line: #132638;
+  --color-line-2: #1f3b55;
+  --color-ink: #e6f4ff;
+  --color-muted: #96b5cd;
+  --color-faint: #7592aa;
+  --color-volt: #22d3ee;
+  --color-volt-dim: #1597ab;
+  --color-ember: #ff9e5e;
+  --color-bad: #ff6b6b;
+  --color-volt-wash: rgb(34 211 238 / 0.07);
+  --color-volt-tint: rgb(34 211 238 / 0.12);
+  --color-volt-deep: #04202a;
+  --color-bad-deep: #2a1416;
+  --color-bad-ink: #ffd2d2;
+  --color-dot: rgb(120 200 255 / 0.05);
+  --color-select: rgb(34 211 238 / 0.35);
+  --color-shade: rgb(0 0 0 / 0.3);
+  /* the theme's own lines, so a style preview can put them back (src/styles/styles.css) */
+  --theme-line: #132638;
+  --theme-line-2: #1f3b55;
+}
+[data-theme="electric"] {
+  color-scheme: dark;
+  --color-bg: #07050f;
+  --color-panel: #0f0b1c;
+  --color-panel-2: #171129;
+  --color-line: #231a3d;
+  --color-line-2: #352758;
+  --color-ink: #f0ecff;
+  --color-muted: #ada3d2;
+  --color-faint: #8a81b0;
+  --color-volt: #a36bff;
+  --color-volt-dim: #7a49d1;
+  --color-ember: #2ef2ff;
+  --color-bad: #ff5c8a;
+  --color-volt-wash: rgb(163 107 255 / 0.07);
+  --color-volt-tint: rgb(163 107 255 / 0.12);
+  --color-volt-deep: #1b0f38;
+  --color-bad-deep: #2a1416;
+  --color-bad-ink: #ffd2d2;
+  --color-dot: rgb(170 130 255 / 0.05);
+  --color-select: rgb(163 107 255 / 0.35);
+  --color-shade: rgb(0 0 0 / 0.3);
+  /* the theme's own lines, so a style preview can put them back (src/styles/styles.css) */
+  --theme-line: #231a3d;
+  --theme-line-2: #352758;
+}
+[data-theme="midnight"] {
+  color-scheme: dark;
+  --color-bg: #05060f;
+  --color-panel: #0b0d1c;
+  --color-panel-2: #11142a;
+  --color-line: #1b1f3c;
+  --color-line-2: #292f56;
+  --color-ink: #eceeff;
+  --color-muted: #a5abd2;
+  --color-faint: #8389b0;
+  --color-volt: #ff5fa2;
+  --color-volt-dim: #c9437c;
+  --color-ember: #7aa2ff;
+  --color-bad: #ff7b5c;
+  --color-volt-wash: rgb(255 95 162 / 0.07);
+  --color-volt-tint: rgb(255 95 162 / 0.12);
+  --color-volt-deep: #2a0b1c;
+  --color-bad-deep: #2a1416;
+  --color-bad-ink: #ffd2d2;
+  --color-dot: rgb(140 150 255 / 0.045);
+  --color-select: rgb(255 95 162 / 0.35);
+  --color-shade: rgb(0 0 0 / 0.3);
+  /* the theme's own lines, so a style preview can put them back (src/styles/styles.css) */
+  --theme-line: #1b1f3c;
+  --theme-line-2: #292f56;
+}
 [data-theme="matcha"] {
   color-scheme: light;
-  --color-bg: #eef0e6;
-  --color-panel: #fafbf5;
-  --color-panel-2: #e4e8d9;
+  --color-bg: #e2e5d8;
+  --color-panel: #eceee4;
+  --color-panel-2: #d8ddcb;
   --color-line: #d5dbc6;
   --color-line-2: #bcc5a9;
   --color-ink: #1b2418;
@@ -302,9 +458,9 @@
 }
 [data-theme="sakura"] {
   color-scheme: light;
-  --color-bg: #f6eeee;
-  --color-panel: #fffafa;
-  --color-panel-2: #f0e2e3;
+  --color-bg: #ebe0e1;
+  --color-panel: #f4ebec;
+  --color-panel-2: #e3d2d4;
   --color-line: #e6d3d5;
   --color-line-2: #d4b9bc;
   --color-ink: #2a1a1e;

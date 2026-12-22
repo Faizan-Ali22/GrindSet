@@ -434,6 +434,288 @@
   }
 }
 
+/* ---------- Tactile: soft rubbery shapes that stretch and squash under your thumb, then spring back ---------- */
+[data-style="tactile"] {
+  --radius-control: 16px;
+  --radius-panel: 22px;
+  --radius-chip: 999px;
+  --radius-bar: 999px;
+  --color-line: transparent;
+  --color-line-2: var(--theme-line-2);
+}
+@layer components {
+  @scope ([data-style="tactile"]) to ([data-style]) {
+    .hud-ticks::before { display: none; }
+  }
+  @scope ([data-style="tactile"]) to ([data-style]) {
+    .hud-ticks::after { display: none; }
+  }
+  @scope ([data-style="tactile"]) to ([data-style]) {
+    .display { text-transform: none; letter-spacing: 0; }
+  }
+  @scope ([data-style="tactile"]) to ([data-style]) {
+    .label { font-family: var(--font-sans); font-weight: 700; text-transform: none; letter-spacing: 0.01em; font-size: 12px; }
+  }
+}
+@layer styles {
+  @scope ([data-style="tactile"]) to ([data-style]) {
+    .hud { background: var(--color-panel); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-ink) 9%, transparent), 0 6px 16px var(--color-shade); transition: scale 260ms cubic-bezier(0.3, 1.8, 0.5, 1); }
+  }
+  @scope ([data-style="tactile"]) to ([data-style]) {
+    .hud:active { scale: 0.97 1.01; transition-duration: 90ms; }
+  }
+  @scope ([data-style="tactile"]) to ([data-style]) {
+    .btn, .seg { border-color: transparent; background-color: var(--color-panel-2); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-ink) 12%, transparent), inset 0 -3px 0 var(--color-shade); transition: scale 300ms cubic-bezier(0.3, 1.8, 0.5, 1); }
+  }
+  @scope ([data-style="tactile"]) to ([data-style]) {
+    .btn-volt { background-color: var(--color-volt); }
+  }
+  @scope ([data-style="tactile"]) to ([data-style]) {
+    .btn:active { scale: 1.08 0.88; transition-duration: 80ms; }
+  }
+  @scope ([data-style="tactile"]) to ([data-style]) {
+    .field { border-color: transparent; background-color: var(--color-bg); box-shadow: inset 0 2px 5px var(--color-shade); }
+  }
+}
+
+/* ---------- Bento: clean rounded tiles in a calm grid, each a slightly different shade, labels as pills ---------- */
+[data-style="bento"] {
+  --radius-control: 14px;
+  --radius-panel: 26px;
+  --radius-chip: 999px;
+  --radius-bar: 999px;
+  --color-line: transparent;
+  --color-line-2: var(--theme-line-2);
+}
+@layer components {
+  @scope ([data-style="bento"]) to ([data-style]) {
+    .hud-ticks::before { display: none; }
+  }
+  @scope ([data-style="bento"]) to ([data-style]) {
+    .hud-ticks::after { display: none; }
+  }
+  @scope ([data-style="bento"]) to ([data-style]) {
+    .display { text-transform: none; letter-spacing: -0.01em; }
+  }
+  @scope ([data-style="bento"]) to ([data-style]) {
+    .label { display: inline-block; font-family: var(--font-sans); font-weight: 600; text-transform: none; letter-spacing: 0; font-size: 12px; padding: 3px 10px; border-radius: 999px; background: var(--color-panel-2); color: var(--color-muted); }
+  }
+}
+@layer styles {
+  @scope ([data-style="bento"]) to ([data-style]) {
+    .hud { background: var(--color-panel-2); }
+  }
+  @scope ([data-style="bento"]) to ([data-style]) {
+    .hud:nth-child(3n + 2) { background: color-mix(in srgb, var(--color-panel), var(--color-volt) 11%); }
+  }
+  @scope ([data-style="bento"]) to ([data-style]) {
+    .hud:nth-child(3n) { background: color-mix(in srgb, var(--color-panel), var(--color-ember) 9%); }
+  }
+  @scope ([data-style="bento"]) to ([data-style]) {
+    .btn, .field, .seg { border-color: transparent; background-color: var(--color-bg); }
+  }
+  @scope ([data-style="bento"]) to ([data-style]) {
+    .btn-volt { background-color: var(--color-volt); }
+  }
+  @scope ([data-style="bento"]) to ([data-style]) {
+    .bar { border-color: transparent; background: var(--color-bg); }
+  }
+}
+
+/* ---------- Neubrutalism: colour-filled cards, chunky outlines, hard shadows, rounded just enough ---------- */
+[data-style="neubrutal"] {
+  --radius-control: 10px;
+  --radius-panel: 14px;
+  --radius-chip: 8px;
+  --radius-bar: 6px;
+  --color-line: var(--color-ink);
+  --color-line-2: var(--theme-line-2);
+}
+@layer components {
+  @scope ([data-style="neubrutal"]) to ([data-style]) {
+    .hud-ticks::before { display: none; }
+  }
+  @scope ([data-style="neubrutal"]) to ([data-style]) {
+    .hud-ticks::after { display: none; }
+  }
+  @scope ([data-style="neubrutal"]) to ([data-style]) {
+    .display { font-weight: 900; letter-spacing: 0; }
+  }
+  @scope ([data-style="neubrutal"]) to ([data-style]) {
+    .label { display: inline-block; background: var(--color-ember); padding: 2px 7px; border: 2px solid var(--color-ink); border-radius: 6px; font-weight: 800; }
+  }
+}
+@layer styles {
+  @scope ([data-style="neubrutal"]) to ([data-style]) {
+    .label { color: var(--color-bg); }
+  }
+  @scope ([data-style="neubrutal"]) to ([data-style]) {
+    .hud { border-width: 2.5px; background: color-mix(in srgb, var(--color-panel), var(--color-volt) 9%); box-shadow: 5px 5px 0 var(--color-ink); }
+  }
+  @scope ([data-style="neubrutal"]) to ([data-style]) {
+    .hud:nth-child(even) { background: color-mix(in srgb, var(--color-panel), var(--color-ember) 9%); }
+  }
+  @scope ([data-style="neubrutal"]) to ([data-style]) {
+    .btn, .field, .seg { border-width: 2.5px; border-color: var(--color-ink); box-shadow: 3px 3px 0 var(--color-ink); }
+  }
+  @scope ([data-style="neubrutal"]) to ([data-style]) {
+    .btn:active { translate: 3px 3px; box-shadow: 0 0 0 var(--color-ink); }
+  }
+  @scope ([data-style="neubrutal"]) to ([data-style]) {
+    .bar { background: var(--color-bg); }
+  }
+  @scope ([data-style="neubrutal"]) to ([data-style]) {
+    .bar-top { border-bottom: 2.5px solid var(--color-ink); }
+  }
+  @scope ([data-style="neubrutal"]) to ([data-style]) {
+    .bar-bottom { border-top: 2.5px solid var(--color-ink); }
+  }
+}
+
+/* ---------- Memphis: 80s pattern, lopsided corners, shadows in two colours, slanted headings ---------- */
+[data-style="memphis"] {
+  --radius-control: 14px 4px 14px 4px;
+  --radius-panel: 24px 6px 24px 6px;
+  --radius-chip: 999px;
+  --radius-bar: 999px;
+  --color-line: var(--color-ink);
+  --color-line-2: var(--theme-line-2);
+}
+@layer components {
+  @scope ([data-style="memphis"]) to ([data-style]) {
+    .hud-ticks::before { display: none; }
+  }
+  @scope ([data-style="memphis"]) to ([data-style]) {
+    .hud-ticks::after { display: none; }
+  }
+  @scope ([data-style="memphis"]) to ([data-style]) {
+    h1.display, h2.display { transform: skewX(-8deg); transform-origin: left bottom; }
+  }
+  @scope ([data-style="memphis"]) to ([data-style]) {
+    .label { color: var(--color-ember); text-decoration: underline wavy var(--color-volt); text-underline-offset: 4px; }
+  }
+}
+@layer styles {
+  @scope ([data-style="memphis"]) to ([data-style]) {
+    .hud { border-width: 2px; box-shadow: 6px 6px 0 var(--color-ember), 10px 10px 0 color-mix(in srgb, var(--color-volt) 55%, transparent); }
+  }
+  @scope ([data-style="memphis"]) to ([data-style]) {
+    .btn, .field, .seg { border-width: 2px; border-color: var(--color-ink); box-shadow: 3px 3px 0 var(--color-ember); }
+  }
+  @scope ([data-style="memphis"]) to ([data-style]) {
+    .btn:active { translate: 2px 2px; box-shadow: 1px 1px 0 var(--color-ember); }
+  }
+}
+
+/* ---------- Gen Z chaos: tilted sticker cards, glitchy doubled headings, loud labels, nothing quite straight ---------- */
+[data-style="genz"] {
+  --radius-control: 12px;
+  --radius-panel: 18px;
+  --radius-chip: 999px;
+  --radius-bar: 999px;
+  --color-line: color-mix(in srgb, var(--color-ink) 35%, transparent);
+  --color-line-2: var(--theme-line-2);
+}
+@layer components {
+  @scope ([data-style="genz"]) to ([data-style]) {
+    .hud-ticks::before { display: none; }
+  }
+  @scope ([data-style="genz"]) to ([data-style]) {
+    .hud-ticks::after { display: none; }
+  }
+  @scope ([data-style="genz"]) to ([data-style]) {
+    h1.display { text-shadow: 2px 0 0 color-mix(in srgb, var(--color-ember) 80%, transparent), -2px 0 0 color-mix(in srgb, var(--color-volt) 70%, transparent); }
+  }
+  @scope ([data-style="genz"]) to ([data-style]) {
+    .label { display: inline-block; rotate: -2deg; padding: 2px 8px; border-radius: 999px; background: var(--color-volt); font-weight: 800; }
+  }
+}
+@layer styles {
+  @scope ([data-style="genz"]) to ([data-style]) {
+    .label { color: var(--color-bg); }
+  }
+  @scope ([data-style="genz"]) to ([data-style]) {
+    .hud { border-width: 2px; box-shadow: 4px 5px 0 var(--color-shade); }
+  }
+  @scope ([data-style="genz"]) to ([data-style]) {
+    .hud:nth-child(odd) { rotate: -0.6deg; }
+  }
+  @scope ([data-style="genz"]) to ([data-style]) {
+    .hud:nth-child(even) { rotate: 0.5deg; }
+  }
+  @scope ([data-style="genz"]) to ([data-style]) {
+    .btn-volt { rotate: -1deg; box-shadow: 3px 3px 0 var(--color-ember); }
+  }
+  @scope ([data-style="genz"]) to ([data-style]) {
+    .btn { transition: rotate 200ms cubic-bezier(0.3, 1.8, 0.5, 1), scale 200ms cubic-bezier(0.3, 1.8, 0.5, 1); }
+  }
+  @scope ([data-style="genz"]) to ([data-style]) {
+    .btn:active { rotate: 2deg; scale: 0.94; }
+  }
+}
+
+/* ---------- Motion: everything glides in, staggered, and answers every press with a spring ---------- */
+[data-style="motion"] {
+  --radius-control: 12px;
+  --radius-panel: 18px;
+  --radius-chip: 999px;
+  --radius-bar: 999px;
+  --color-line-2: var(--theme-line-2);
+}
+@layer components {
+  @scope ([data-style="motion"]) to ([data-style]) {
+    .display { text-transform: none; letter-spacing: -0.005em; }
+  }
+  @scope ([data-style="motion"]) to ([data-style]) {
+    .label { font-family: var(--font-sans); font-weight: 700; text-transform: none; letter-spacing: 0.01em; font-size: 12px; }
+  }
+  @scope ([data-style="motion"]) to ([data-style]) {
+    h1.display { animation: motion-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  }
+}
+@layer styles {
+  @scope ([data-style="motion"]) to ([data-style]) {
+    .hud { animation: motion-rise 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  }
+  @scope ([data-style="motion"]) to ([data-style]) {
+    .hud:nth-child(2) { animation-delay: 50ms; }
+  }
+  @scope ([data-style="motion"]) to ([data-style]) {
+    .hud:nth-child(3) { animation-delay: 100ms; }
+  }
+  @scope ([data-style="motion"]) to ([data-style]) {
+    .hud:nth-child(4) { animation-delay: 150ms; }
+  }
+  @scope ([data-style="motion"]) to ([data-style]) {
+    .hud:nth-child(5) { animation-delay: 200ms; }
+  }
+  @scope ([data-style="motion"]) to ([data-style]) {
+    .hud:nth-child(n + 6) { animation-delay: 240ms; }
+  }
+  @scope ([data-style="motion"]) to ([data-style]) {
+    .btn { transition: scale 320ms cubic-bezier(0.3, 1.8, 0.5, 1), translate 320ms cubic-bezier(0.3, 1.8, 0.5, 1); }
+  }
+  @scope ([data-style="motion"]) to ([data-style]) {
+    .btn:active { scale: 0.92; transition-duration: 70ms; }
+  }
+  @scope ([data-style="motion"]) to ([data-style]) {
+    .btn-volt { box-shadow: 0 6px 20px color-mix(in srgb, var(--color-volt) 28%, transparent); }
+  }
+}
+
+@keyframes motion-rise {
+  from { opacity: 0; transform: translateY(14px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes motion-in {
+  from { opacity: 0; transform: translateX(-12px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes motion-drift {
+  from { transform: translate3d(-6%, -3%, 0); }
+  to { transform: translate3d(6%, 4%, 0); }
+}
+
 /* no blur support, or the phone asks for less see-through: solid panels */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   @layer styles {
@@ -499,3 +781,37 @@
 }
 [data-style="pixel"] body::before { background-size: 100% 100%, 16px 16px; }
 [data-style="clay"] body::before { background-image: radial-gradient(120% 60% at 50% -10%, var(--color-volt-wash), transparent 60%); }
+[data-style="tactile"] body::before { background-image: radial-gradient(120% 60% at 50% -10%, var(--color-volt-wash), transparent 60%); }
+[data-style="bento"] body::before { background-image: none; }
+[data-style="neubrutal"] body::before { background-size: 100% 100%, 22px 22px; }
+[data-style="memphis"] body::before {
+  background-image:
+    radial-gradient(circle at 3px 3px, color-mix(in srgb, var(--color-ember) 30%, transparent) 2px, transparent 2.5px),
+    linear-gradient(135deg, transparent 46%, color-mix(in srgb, var(--color-volt) 16%, transparent) 46% 54%, transparent 54%),
+    linear-gradient(45deg, transparent 46%, color-mix(in srgb, var(--color-volt) 10%, transparent) 46% 54%, transparent 54%);
+  background-size: 34px 34px, 90px 90px, 90px 90px;
+  background-position: 0 0, 0 0, 45px 45px;
+}
+[data-style="genz"] body::before {
+  background-image:
+    radial-gradient(40% 30% at 85% 10%, color-mix(in srgb, var(--color-ember) 18%, transparent), transparent 70%),
+    radial-gradient(45% 30% at 10% 70%, color-mix(in srgb, var(--color-volt) 16%, transparent), transparent 70%),
+    radial-gradient(circle at 2px 2px, var(--color-dot) 1.5px, transparent 2px);
+  background-size: 100% 100%, 100% 100%, 14px 14px;
+}
+/* a slow glow that drifts behind everything; transform only, on its own layer, so it never costs a repaint */
+[data-style="motion"] body::before {
+  inset: -10%;
+  background-image:
+    radial-gradient(45% 35% at 25% 15%, color-mix(in srgb, var(--color-volt) 16%, transparent), transparent 70%),
+    radial-gradient(40% 30% at 80% 70%, color-mix(in srgb, var(--color-ember) 12%, transparent), transparent 70%);
+  background-size: 100% 100%;
+  animation: motion-drift 18s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+/* infinite animations stop outright when the phone asks for less motion (the global rule only shortens them, which would flicker) */
+@media (prefers-reduced-motion: reduce) {
+  [data-style="motion"] body::before { animation: none; }
+  [data-style="terminal"] h1.display::after { animation: none; }
+}
