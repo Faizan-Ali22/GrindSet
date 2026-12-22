@@ -503,13 +503,13 @@
 }
 @layer styles {
   @scope ([data-style="bento"]) to ([data-style]) {
-    .hud { background: var(--color-panel); }
+    .hud { background: var(--color-panel-2); }
   }
   @scope ([data-style="bento"]) to ([data-style]) {
-    .hud:nth-child(3n + 2) { background: color-mix(in srgb, var(--color-panel), var(--color-volt) 6%); }
+    .hud:nth-child(3n + 2) { background: color-mix(in srgb, var(--color-panel), var(--color-volt) 11%); }
   }
   @scope ([data-style="bento"]) to ([data-style]) {
-    .hud:nth-child(3n) { background: color-mix(in srgb, var(--color-panel), var(--color-ember) 5%); }
+    .hud:nth-child(3n) { background: color-mix(in srgb, var(--color-panel), var(--color-ember) 9%); }
   }
   @scope ([data-style="bento"]) to ([data-style]) {
     .btn, .field, .seg { border-color: transparent; background-color: var(--color-panel-2); }
@@ -542,10 +542,13 @@
     .display { font-weight: 900; letter-spacing: 0; }
   }
   @scope ([data-style="neubrutal"]) to ([data-style]) {
-    .label { display: inline-block; color: var(--color-bg); background: var(--color-ember); padding: 2px 7px; border: 2px solid var(--color-ink); border-radius: 6px; font-weight: 800; }
+    .label { display: inline-block; background: var(--color-ember); padding: 2px 7px; border: 2px solid var(--color-ink); border-radius: 6px; font-weight: 800; }
   }
 }
 @layer styles {
+  @scope ([data-style="neubrutal"]) to ([data-style]) {
+    .label { color: var(--color-bg); }
+  }
   @scope ([data-style="neubrutal"]) to ([data-style]) {
     .hud { border-width: 2.5px; background: color-mix(in srgb, var(--color-panel), var(--color-volt) 9%); box-shadow: 5px 5px 0 var(--color-ink); }
   }
@@ -621,13 +624,16 @@
     .hud-ticks::after { display: none; }
   }
   @scope ([data-style="genz"]) to ([data-style]) {
-    .display { text-shadow: 2px 0 0 color-mix(in srgb, var(--color-ember) 80%, transparent), -2px 0 0 color-mix(in srgb, var(--color-volt) 70%, transparent); }
+    h1.display { text-shadow: 2px 0 0 color-mix(in srgb, var(--color-ember) 80%, transparent), -2px 0 0 color-mix(in srgb, var(--color-volt) 70%, transparent); }
   }
   @scope ([data-style="genz"]) to ([data-style]) {
-    .label { display: inline-block; rotate: -2deg; padding: 2px 8px; border-radius: 999px; background: var(--color-volt); color: var(--color-bg); font-weight: 800; }
+    .label { display: inline-block; rotate: -2deg; padding: 2px 8px; border-radius: 999px; background: var(--color-volt); font-weight: 800; }
   }
 }
 @layer styles {
+  @scope ([data-style="genz"]) to ([data-style]) {
+    .label { color: var(--color-bg); }
+  }
   @scope ([data-style="genz"]) to ([data-style]) {
     .hud { border-width: 2px; box-shadow: 4px 5px 0 var(--color-shade); }
   }
