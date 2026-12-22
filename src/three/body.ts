@@ -11,7 +11,7 @@ export type Profile = [number, number][]
  * A smooth limb along +y, from the near joint at -len/2 to the far joint at +len/2, with rounded ends.
  * Meant to be placed with span(), which points +y from the near joint to the far one.
  */
-export function limb(length: number, prof: Profile, radial = 14, capRows = 4): BufferGeometry {
+export function limb(length: number, prof: Profile, radial = 12, capRows = 3): BufferGeometry {
   const pts: Vector2[] = []
   const r0 = prof[0][1], r1 = prof[prof.length - 1][1]
   for (let i = 0; i <= capRows; i++) {
@@ -27,7 +27,7 @@ export function limb(length: number, prof: Profile, radial = 14, capRows = 4): B
 }
 
 /** a body of revolution in its own frame: [height, radius] from bottom to top, squashed to an oval */
-function shell(prof: [number, number][], sx: number, sz: number, radial = 22): BufferGeometry {
+function shell(prof: [number, number][], sx: number, sz: number, radial = 18): BufferGeometry {
   const g = new LatheGeometry(prof.map(([y, r]) => new Vector2(r, y)), radial)
   g.scale(sx, 1, sz)
   return g
@@ -46,10 +46,10 @@ export function bodyShapes() {
   return {
     upperArm: limb(BODY.upperArm, UPPER_ARM),
     forearm: limb(BODY.forearm, FOREARM),
-    thigh: limb(BODY.thigh, THIGH, 16),
+    thigh: limb(BODY.thigh, THIGH, 14),
     shin: limb(BODY.shin, SHIN),
-    hand: limb(0.085, HAND, 10, 3),
-    neck: limb(0.09, NECK, 12, 2),
+    hand: limb(0.085, HAND, 8, 2),
+    neck: limb(0.09, NECK, 10, 2),
     // chest frame: y from the pelvis up the spine; wide ribcage, narrower waist, sloping into the shoulders
     torso: shell(
       [
@@ -82,24 +82,24 @@ export function bodyShapes() {
       1.34,
       0.86,
     ),
-    glute: new SphereGeometry(0.072, 14, 10),
-    pec: new SphereGeometry(0.068, 14, 10),
-    delt: new SphereGeometry(0.07, 14, 10),
-    trap: new SphereGeometry(0.06, 12, 8),
-    knee: new SphereGeometry(0.056, 12, 8),
-    elbow: new SphereGeometry(0.04, 10, 8),
-    head: new SphereGeometry(BODY.headR, 20, 16),
-    jaw: new SphereGeometry(0.06, 14, 10),
+    glute: new SphereGeometry(0.072, 12, 8),
+    pec: new SphereGeometry(0.068, 12, 8),
+    delt: new SphereGeometry(0.07, 12, 8),
+    trap: new SphereGeometry(0.06, 10, 6),
+    knee: new SphereGeometry(0.056, 10, 6),
+    elbow: new SphereGeometry(0.04, 8, 6),
+    head: new SphereGeometry(BODY.headR, 18, 12),
+    jaw: new SphereGeometry(0.06, 12, 8),
     nose: new SphereGeometry(0.014, 8, 6),
     // a trainer: a flattened capsule lying heel to toe
     shoe: (() => {
-      const g = new CapsuleGeometry(0.045, BODY.toe + BODY.heel - 0.04, 4, 12)
+      const g = new CapsuleGeometry(0.045, BODY.toe + BODY.heel - 0.04, 3, 10)
       g.rotateX(Math.PI / 2)
       g.scale(0.95, 0.62, 1)
       return g
     })(),
     sole: (() => {
-      const g = new CapsuleGeometry(0.047, BODY.toe + BODY.heel - 0.035, 3, 12)
+      const g = new CapsuleGeometry(0.047, BODY.toe + BODY.heel - 0.035, 2, 10)
       g.rotateX(Math.PI / 2)
       g.scale(1, 0.25, 1.02)
       return g

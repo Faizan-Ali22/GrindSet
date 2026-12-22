@@ -122,8 +122,8 @@ export function buildFigure(mats: Mats, hi: Part[]): Rig {
   hair.position.set(0, 0.022, -0.012)
 
   // a short sleeve and a shorts leg: the clothed top of the arm and thigh, slightly wider than the limb
-  const sleeve = limb(BODY.upperArm * 0.36, [[0, 0.064], [1, 0.061]], 14, 2)
-  const shortsLeg = limb(BODY.thigh * 0.42, [[0, 0.103], [1, 0.095]], 16, 2)
+  const sleeve = limb(BODY.upperArm * 0.36, [[0, 0.064], [1, 0.061]], 12, 2)
+  const shortsLeg = limb(BODY.thigh * 0.42, [[0, 0.103], [1, 0.095]], 14, 2)
   geos.push(sleeve, shortsLeg)
 
   const side = (s: 'L' | 'R') => ({

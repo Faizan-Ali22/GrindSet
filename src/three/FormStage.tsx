@@ -218,7 +218,7 @@ export default function FormStage({ anim, cam, playing, speed, quality, onFrame,
       prev = now
       if (gap > 0 && gap < 200) {
         avg += (gap - avg) * 0.05
-        if (++since > 45 && avg > 24 && dpr > 0.75 && !minGap) {
+        if (++since > 45 && avg > 21 && dpr > 0.75 && !minGap) {
           dpr = Math.max(0.75, dpr - 0.25)
           renderer.setPixelRatio(dpr)
           resize()
