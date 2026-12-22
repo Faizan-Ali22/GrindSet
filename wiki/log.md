@@ -54,3 +54,6 @@ List of entries: `grep "^## \[" wiki/log.md`
 
 ## [2026-12-21] fix | Solid top bar and dock
 - Without the blur, the 95% see-through bars let text scrolling underneath show through (very visible with the light Chalk row). They are solid again outside the glass styles, which set their own see-through fill and blur.
+
+## [2026-12-22] update | Android APK workflow
+- `.github/workflows/apk.yml` builds a personal APK with Capacitor, by hand from the Actions tab. See `offline-and-deploy`.
