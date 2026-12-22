@@ -33,7 +33,7 @@ async function busy(cdp, act) {
 }
 
 /** frames drawn and the slowest gap while `act` runs, from inside the page, plus main-thread time */
-async function frames(page, act) {
+async function frames(page, act, retry = true) {
   const cdp = page.__cdp
   await page.evaluate(() => {
     window.__f = []
@@ -47,6 +47,12 @@ async function frames(page, act) {
   const main = await busy(cdp, act)
   const ms = Date.now() - t0
   const f = await page.evaluate(() => (cancelAnimationFrame(window.__raf), window.__f))
+  // the page reloaded underneath us (a service worker taking over): settle and measure again
+  if (!f) {
+    if (!retry) return null
+    await page.waitForTimeout(1500)
+    return frames(page, act, false)
+  }
   const gaps = f.slice(1).map((t, i) => t - f[i])
   return { fps: Math.round((f.length / ms) * 1000), worstFrameMs: Math.round(Math.max(0, ...gaps)), jankyFrames: gaps.filter((g) => g > 50).length, ...main }
 }
