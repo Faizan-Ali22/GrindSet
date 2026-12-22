@@ -87,10 +87,10 @@ export function buildFigure(mats: Mats, hi: Part[]): Rig {
   const torso = mesh(shapes.torso, mats.shirt, shirtLit, chest)
   for (const k of [1, -1]) {
     const pec = mesh(shapes.pec, mats.shirt, on('chest') || shirtLit, chest)
-    pec.position.set(k * 0.062, 0.375, 0.068)
-    pec.scale.set(1.15, 0.78, 0.5)
+    pec.position.set(k * 0.066, 0.385, 0.058)
+    pec.scale.set(1.45, 0.72, 0.42)
     const trap = mesh(shapes.trap, mats.shirt, on('back', 'shoulders'), chest)
-    trap.position.set(k * 0.075, 0.485, -0.025)
+    trap.position.set(k * 0.08, 0.485, -0.025)
     trap.scale.set(1.25, 0.62, 0.85)
   }
 
@@ -120,8 +120,8 @@ export function buildFigure(mats: Mats, hi: Part[]): Rig {
   hair.position.set(0, 0.022, -0.012)
 
   // a short sleeve and a shorts leg: the clothed top of the arm and thigh, slightly wider than the limb
-  const sleeve = limb(BODY.upperArm * 0.36, [[0, 0.058], [1, 0.054]], 14, 2)
-  const shortsLeg = limb(BODY.thigh * 0.42, [[0, 0.094], [1, 0.087]], 16, 2)
+  const sleeve = limb(BODY.upperArm * 0.36, [[0, 0.064], [1, 0.061]], 14, 2)
+  const shortsLeg = limb(BODY.thigh * 0.42, [[0, 0.103], [1, 0.095]], 16, 2)
   geos.push(sleeve, shortsLeg)
 
   const side = (s: 'L' | 'R') => ({
@@ -183,7 +183,7 @@ export function buildFigure(mats: Mats, hi: Part[]): Rig {
       const mid = scale(add(d.toe, d.heel), 0.5)
       x.shoe.position.set(mid[0], mid[1] + 0.035, mid[2])
       x.shoe.quaternion.setFromUnitVectors(new Vector3(0, 0, 1), tmpV.set(...foot).normalize())
-      x.sole.position.set(mid[0], mid[1] + 0.012, mid[2])
+      x.sole.position.set(mid[0], mid[1] + 0.016, mid[2])
       x.sole.quaternion.copy(x.shoe.quaternion)
     }
     mats.hi.emissiveIntensity = 0.12 + 0.38 * glow

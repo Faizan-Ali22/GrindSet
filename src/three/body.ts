@@ -34,10 +34,10 @@ function shell(prof: [number, number][], sx: number, sz: number, radial = 22): B
 }
 
 // Muscle shapes, as radius profiles. Bellies sit where the real muscle is thickest.
-const UPPER_ARM: Profile = [[0, 0.05], [0.2, 0.051], [0.45, 0.049], [0.7, 0.043], [1, 0.037]]
-const FOREARM: Profile = [[0, 0.04], [0.18, 0.044], [0.45, 0.039], [0.8, 0.03], [1, 0.027]]
-const THIGH: Profile = [[0, 0.086], [0.15, 0.087], [0.45, 0.078], [0.75, 0.062], [1, 0.051]]
-const SHIN: Profile = [[0, 0.05], [0.18, 0.054], [0.35, 0.05], [0.65, 0.037], [1, 0.03]]
+const UPPER_ARM: Profile = [[0, 0.056], [0.2, 0.058], [0.45, 0.056], [0.7, 0.047], [1, 0.039]]
+const FOREARM: Profile = [[0, 0.043], [0.18, 0.049], [0.45, 0.042], [0.8, 0.032], [1, 0.028]]
+const THIGH: Profile = [[0, 0.094], [0.15, 0.097], [0.45, 0.087], [0.75, 0.069], [1, 0.055]]
+const SHIN: Profile = [[0, 0.053], [0.18, 0.061], [0.35, 0.056], [0.65, 0.04], [1, 0.031]]
 const HAND: Profile = [[0, 0.026], [0.35, 0.031], [0.75, 0.029], [1, 0.022]]
 const NECK: Profile = [[0, 0.05], [0.5, 0.044], [1, 0.042]]
 
@@ -57,16 +57,16 @@ export function bodyShapes() {
         [0.05, 0.07],
         [0.09, 0.097],
         [0.16, 0.094],
-        [0.25, 0.103],
-        [0.33, 0.118],
-        [0.4, 0.124],
-        [0.45, 0.115],
-        [0.49, 0.088],
+        [0.25, 0.108],
+        [0.33, 0.124],
+        [0.4, 0.131],
+        [0.45, 0.124],
+        [0.49, 0.094],
         [0.515, 0.05],
         [0.525, 0],
       ],
-      1.42,
-      0.76,
+      1.5,
+      0.74,
     ),
     // pelvis frame: hips and lower belly around the pelvis point
     pelvis: shell(
@@ -84,10 +84,10 @@ export function bodyShapes() {
     ),
     glute: new SphereGeometry(0.072, 14, 10),
     pec: new SphereGeometry(0.068, 14, 10),
-    delt: new SphereGeometry(0.062, 14, 10),
+    delt: new SphereGeometry(0.07, 14, 10),
     trap: new SphereGeometry(0.06, 12, 8),
-    knee: new SphereGeometry(0.05, 12, 8),
-    elbow: new SphereGeometry(0.036, 10, 8),
+    knee: new SphereGeometry(0.056, 12, 8),
+    elbow: new SphereGeometry(0.04, 10, 8),
     head: new SphereGeometry(BODY.headR, 20, 16),
     jaw: new SphereGeometry(0.06, 14, 10),
     nose: new SphereGeometry(0.014, 8, 6),
