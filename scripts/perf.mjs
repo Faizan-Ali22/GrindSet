@@ -8,7 +8,7 @@ const STYLES = ['hud', 'brutal', 'liquid', 'cyber', 'cartoon', 'glass', 'minimal
 
 const pad = (n) => String(n).padStart(2, '0')
 const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
-function demo(style = 'hud', theme = 'volt') {
+function demo(style = 'hud', theme = 'volt', stage = 'off', startDay = 1) {
   const sessions = {}
   const DAY = ['rest', 'day1', 'day2', 'day3', 'day4', 'day5', 'rest']
   for (let n = 60; n >= 1; n--) {
@@ -19,7 +19,7 @@ function demo(style = 'hud', theme = 'volt') {
     const k = day.replace('day', 'd')
     sessions[iso(d)] = { day, warmup: true, finisher: true, sets: Object.fromEntries([1, 2, 3, 4].map((i) => [`${k}_${i}`, [1, 2, 3].map(() => ({ w: 40 + i, r: 10, done: true }))])) }
   }
-  return { v: 1, sessions, weights: [], settings: { weakerSide: 'left', sound: false, haptics: false, keepAwake: false, stage: 'off', theme, style, startDay: 1 } }
+  return { v: 1, sessions, weights: [], settings: { weakerSide: 'left', sound: false, haptics: false, keepAwake: false, stage, theme, style, startDay } }
 }
 
 /** main-thread time (ms) the page spent on tasks, script, layout and style while `act` runs */
@@ -77,9 +77,9 @@ async function clickToPaint(page, locator) {
 const browser = await chromium.launch()
 for (const url of urls) {
   const out = { url }
-  const run = async (style, fn) => {
+  const run = async (style, fn, stage = 'off', startDay = 1) => {
     const ctx = await browser.newContext({ viewport: { width: 393, height: 810 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true })
-    await ctx.addInitScript((d) => localStorage.setItem('grindset:v1', JSON.stringify(d)), demo(style))
+    await ctx.addInitScript((d) => localStorage.setItem('grindset:v1', JSON.stringify(d)), demo(style, 'volt', stage, startDay))
     const page = await ctx.newPage()
     const cdp = await ctx.newCDPSession(page)
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 })
@@ -110,17 +110,6 @@ for (const url of urls) {
       const openSheet = await clickToPaint(page, page.locator('ol button').nth(1))
       await page.waitForSelector('[role=dialog]')
       await page.waitForTimeout(500)
-      // the 3D coach doing reps for three seconds: frames drawn, slowest gap and main-thread time
-      await page.waitForFunction(() => !document.body.innerText.includes('LOADING 3D'), null, { timeout: 15000 }).catch(() => {})
-      await page.waitForTimeout(500)
-      const canvas = page.locator('[role=dialog] canvas').first()
-      const drawn = (await canvas.count()) > 0
-      const a = drawn ? await canvas.screenshot() : null
-      const coach = await frames(page, () => page.waitForTimeout(3000))
-      const b = drawn ? await canvas.screenshot() : null
-      // proof the coach was really on screen and moving while we measured
-      coach.drawn = drawn
-      coach.moving = !!a && !!b && !a.equals(b)
       const tick = await clickToPaint(page, page.getByRole('button', { name: 'Set 1 not done' }))
       // the rest timer is now counting: how smooth is scrolling the sheet while it runs
       const scrollWhileResting = await frames(page, async () => {
@@ -131,8 +120,32 @@ for (const url of urls) {
       })
       // three quiet seconds with the rest timer counting: how much work the page does on its own
       const idleWhileResting = await busy(page.__cdp, () => page.waitForTimeout(3000))
-      return { coach, idleWhileResting, readyMs: ready, firstPaintMs: paint['first-contentful-paint'], jsKB: js, scrollToday, tabMs: tabs, openSheetMs: openSheet, tickMs: tick, scrollWhileResting }
+      return { idleWhileResting, readyMs: ready, firstPaintMs: paint['first-contentful-paint'], jsKB: js, scrollToday, tabMs: tabs, openSheetMs: openSheet, tickMs: tick, scrollWhileResting }
     }),
+  )
+
+  // the 3D coach doing reps for three seconds: frames drawn, slowest gap and main-thread time,
+  // with a check that it was really on screen and moving while measured
+  out.coach = await run(
+    'hud',
+    async (page) => {
+      await page.goto(url, { waitUntil: 'load' })
+      await page.waitForSelector('text=Daily quest')
+      await page.waitForTimeout(800)
+      // today is the Push day, so this opens the first press (after the warm-up)
+      await page.locator('ol button').nth(1).click()
+      await page.waitForSelector('[role=dialog]')
+      await page.waitForFunction(() => !document.body.innerText.includes('LOADING 3D'), null, { timeout: 20000 }).catch(() => {})
+      await page.waitForTimeout(800)
+      const canvas = page.locator('[role=dialog] canvas').first()
+      const drawn = (await canvas.count()) > 0
+      const a = drawn ? await canvas.screenshot() : null
+      const res = await frames(page, () => page.waitForTimeout(3000))
+      const b = drawn ? await canvas.screenshot() : null
+      return { ...res, drawn, moving: !!a && !!b && !a.equals(b) }
+    },
+    'auto',
+    new Date().getDay(),
   )
 
   // scrolling cost of each style
