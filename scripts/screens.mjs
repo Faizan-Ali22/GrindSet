@@ -149,7 +149,6 @@ try {
         await fits(name)
         swaps++
         if (name === 'Smith Machine Incline Press') {
-          await page.waitForTimeout(3500) // let the "Swapped to" message go
           await shot('15-alternative-picked')
           await toggle.click()
           await fits('picked')

@@ -4,7 +4,6 @@ import type { Exercise } from '../lib/types'
 import { useData } from '../lib/store'
 import { altsFor, fatLossOf, gearOf, swapped } from '../lib/swaps'
 import { FAT_LOSS_RULE, FIT, type Alt, type Fit } from '../data/alternatives'
-import { useToast } from '../lib/toasts'
 import { Btn, Toggle, cx } from './ui'
 
 const FIT_CLS: Record<Fit, string> = {
@@ -41,7 +40,6 @@ function Impact({ alt }: { alt: Alt }) {
 /** "Can't do this one?": the stand-ins for a plan exercise, what each does for you, and the one in use */
 export function SwapPanel({ slot, ex, date }: { slot: Exercise; ex: Exercise; date: string }) {
   const store = useData()
-  const toast = useToast()
   const [open, setOpen] = useState(false)
   const listId = useId()
   const alts = altsFor(slot)
@@ -55,7 +53,6 @@ export function SwapPanel({ slot, ex, date }: { slot: Exercise; ex: Exercise; da
   const pick = (key: string | null) => {
     store.swap(date, slot, key)
     setOpen(false)
-    toast(key ? `Swapped to ${swapped(slot, key).name}` : `Back to ${slotName}`)
   }
 
   return (
