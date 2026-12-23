@@ -36,12 +36,17 @@ jobs:
       - name: Type check and build
         run: npm run build
 
-  # Phone-sized screenshots of every screen and every 3D form demo, uploaded as "screens" on the run's
+  # Phone-sized screenshots of every screen and every 3D form demo, uploaded as "screens-…" on the run's
   # page. The job fails if the page shows an error or a 3D demo doesn't load.
   screens:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [plan, swaps, looks]
     env:
       BASE_PATH: /
+      SCREENS_PART: ${{ matrix.part }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -57,7 +62,7 @@ jobs:
           for i in $(seq 1 30); do curl -sf http://localhost:4173/ > /dev/null && break; sleep 1; done
           node scripts/screens.mjs
       - name: Speed on a throttled phone
-        if: always() && inputs.perf
+        if: always() && inputs.perf && matrix.part == 'plan'
         # the screenshot step's preview server is still running on port 4173
         run: node scripts/perf.mjs https://faizan-ali22.github.io/GrindSet/ http://localhost:4173/
       - name: Print screenshots into the log
@@ -66,6 +71,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: screens
+          name: screens-${{ matrix.part }}
           path: screens/
           retention-days: 14

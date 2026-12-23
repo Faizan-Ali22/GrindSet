@@ -1,5 +1,5 @@
 // Takes phone-sized screenshots of the built app, including every 3D form demo, and fails on any
-// error in the page. Runs in .github/workflows/check.yml, which uploads the pictures for review.
+// error in the page. SCREENS_PART=plan, swaps or looks takes only that part (the workflow runs the three side by side). Runs in .github/workflows/check.yml, which uploads the pictures for review.
 // Locally: npm run build -- --base=/ && npx vite preview --port 4173 --strictPort & then node scripts/screens.mjs
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { chromium } from 'playwright'
@@ -67,9 +67,11 @@ try {
   await page.waitForTimeout(600)
   await shot('01-today')
 
+  const part = (p) => !process.env.SCREENS_PART || process.env.SCREENS_PART === p
+
   // every exercise of every day, the 3D stage only
   const days = ['Push', 'Pull', 'Legs', 'Upper', 'Lower', 'Rest']
-  for (const [di, label] of days.entries()) {
+  for (const [di, label] of part('plan') ? days.entries() : []) {
     await page.getByRole('radio', { name: new RegExp(`^${label}`) }).first().click()
     await page.locator('ol button').first().click()
     await page.waitForSelector('[data-stage]')
@@ -114,7 +116,7 @@ try {
   }
   const seen = new Set()
   let swaps = 0
-  for (const [di, label] of days.entries()) {
+  for (const [di, label] of part('swaps') ? days.entries() : []) {
     await page.getByRole('radio', { name: new RegExp(`^${label}`) }).first().click()
     await page.locator('ol button').first().click()
     await page.waitForSelector('[data-stage]')
@@ -173,6 +175,7 @@ try {
     await page.waitForSelector('[role=dialog]', { state: 'detached', timeout: 5000 }).catch(() => errors.push(`${label}: exercise screen didn't close`))
     if (di === 0) await shot('17-today-with-swaps')
   }
+  if (part('swaps')) {
   console.log(`tried ${swaps} alternatives`)
 
   // offline: with the service worker in place and the network cut, a swap and its 3D demo still work
@@ -191,8 +194,9 @@ try {
   await page.getByRole('button', { name: 'Close', exact: true }).click()
   await page.waitForSelector('[role=dialog]', { state: 'detached', timeout: 5000 }).catch(() => {})
   await ctx.setOffline(false)
+  }
 
-  for (const [i, tab] of ['Week', 'Progress', 'Settings'].entries()) {
+  for (const [i, tab] of part('plan') ? ['Week', 'Progress', 'Settings'].entries() : []) {
     await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: tab }).click()
     await page.waitForTimeout(500)
     await shot(`0${i + 4}-${tab.toLowerCase()}`)
@@ -200,7 +204,7 @@ try {
 
   // every theme: the picker, Today and one 3D demo, so a palette that reads badly shows up here
   const nav = page.getByRole('navigation', { name: 'Main' })
-  for (const theme of ['Oxblood', 'Forge', 'Steel', 'Chalk', 'Dusk', 'Lagoon', 'Mono', 'Matcha', 'Sakura', 'OLED', 'Phoenix', 'Crimson', 'Abyss', 'Electric', 'Midnight', 'Volt']) {
+  for (const theme of !part('looks') ? [] : ['Oxblood', 'Forge', 'Steel', 'Chalk', 'Dusk', 'Lagoon', 'Mono', 'Matcha', 'Sakura', 'OLED', 'Phoenix', 'Crimson', 'Abyss', 'Electric', 'Midnight', 'Volt']) {
     await nav.getByRole('button', { name: 'Settings' }).click()
     await page.getByRole('radio', { name: new RegExp(`^${theme}`) }).click()
     await page.waitForTimeout(300)
@@ -222,9 +226,11 @@ try {
   }
 
   // every style on the Volt theme: Today, Progress and an exercise
-  await nav.getByRole('button', { name: 'Settings' }).click()
-  await page.getByRole('radiogroup', { name: 'Style' }).screenshot({ path: `${OUT}/11-style-picker.png` })
-  for (const style of ['Brutal', 'Liquid glass', 'Cyber', 'Cartoon', 'Glass', 'Minimal', 'Clay', 'Paper', 'Terminal', 'Pixel', 'Tactile', 'Bento', 'Neubrutalism', 'Memphis', 'Gen Z chaos', 'Motion', 'HUD']) {
+  if (part('looks')) {
+    await nav.getByRole('button', { name: 'Settings' }).click()
+    await page.getByRole('radiogroup', { name: 'Style' }).screenshot({ path: `${OUT}/11-style-picker.png` })
+  }
+  for (const style of !part('looks') ? [] : ['Brutal', 'Liquid glass', 'Cyber', 'Cartoon', 'Glass', 'Minimal', 'Clay', 'Paper', 'Terminal', 'Pixel', 'Tactile', 'Bento', 'Neubrutalism', 'Memphis', 'Gen Z chaos', 'Motion', 'HUD']) {
     const slug = style.toLowerCase().replace(/ /g, '-')
     await nav.getByRole('button', { name: 'Settings' }).click()
     await page.getByRole('radio', { name: new RegExp(`^${style}`) }).click()

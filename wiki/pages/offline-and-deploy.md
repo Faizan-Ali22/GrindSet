@@ -12,7 +12,7 @@ updated: 2026-12-22
 
 # Offline and deploy
 
-- **Pull requests**: `.github/workflows/check.yml` runs the tests and the build, and a second job takes phone-sized screenshots of every screen and every 3D demo with Playwright (`scripts/screens.mjs`), failing on any page error. The pictures are the run's "screens" download.
+- **Pull requests**: `.github/workflows/check.yml` runs the tests and the build, and a second job takes phone-sized screenshots of every screen and every 3D demo with Playwright (`scripts/screens.mjs`), failing on any page error. The pictures are the run's three "screens" downloads (the plan, the alternatives, and every theme and style, taken side by side; set `SCREENS_PART` to take one).
 - **Wiki**: `.github/workflows/wiki.yml` runs `npm run check:wiki` on pull requests and pushes to `main`.
 - **Deploy**: `.github/workflows/deploy.yml` builds with `BASE_PATH=/GrindSet/` on every push to `main` and publishes `dist/` to GitHub Pages. The repository's Pages source must be "GitHub Actions" (Settings, Pages).
 - **Offline**: the `serviceWorker` plugin in `vite.config.ts` writes `dist/sw.js` from `sw/sw.js` with the list of every built file, the three.js chunk and the `.woff2` fonts included (the `.woff` fallbacks are left out). Pages are network first with a 4 second timeout; hashed files are cache first.

@@ -23,4 +23,4 @@ updated: 2026-12-23
 
 ## Adding a demo
 
-Add a `Spec` to `ANIMS` with the key used in the plan's `anim` field. Run `npm test` (feet on the floor, nothing below it, finite joints). For a visual check, open the run of the Check workflow on the pull request: its "screens" download has a picture of every demo.
+Add a `Spec` to `ANIMS` with the key used in the plan's `anim` field. Run `npm test` (feet on the floor, nothing below it, finite joints). For a visual check, open the run of the Check workflow on the pull request: its "screens" downloads have a picture of every demo.
