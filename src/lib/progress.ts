@@ -112,8 +112,9 @@ export function weekStatus(data: AppData, today = isoDay()): { date: string; lab
   const first = weekStart(today, data.settings.startDay)
   return Array.from({ length: 7 }, (_, i) => {
     const date = addDays(first, i)
-    const day = dayFor(date, data.settings.startDay)
     const s = data.sessions[date]
+    // the workout actually done (or picked for today), which isn't always the planned one
+    const day = s && (trained(s) || date === today) ? dayById(s.day) : dayFor(date, data.settings.startDay)
     let status: DayStatus
     if (s && isTrainingDay(day) && isCleared(s)) status = 'cleared'
     else if (trained(s)) status = 'partial'

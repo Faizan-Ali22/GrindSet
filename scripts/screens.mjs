@@ -194,6 +194,24 @@ try {
   await page.getByRole('button', { name: 'Close', exact: true }).click()
   await page.waitForSelector('[role=dialog]', { state: 'detached', timeout: 5000 }).catch(() => {})
   await ctx.setOffline(false)
+
+  // a swap kept for every week shows on the Week screen, and the strip names the workout picked for today
+  const main = page.getByRole('navigation', { name: 'Main' })
+  await page.getByRole('radio', { name: /^Push/ }).first().click()
+  await page.locator('ol button').nth(1).click()
+  const kept = await page.locator('[role=dialog] h2').innerText()
+  await toggle.click()
+  await panel.getByText('Use this every week').click()
+  await page.getByRole('button', { name: 'Close', exact: true }).click()
+  await page.waitForSelector('[role=dialog]', { state: 'detached', timeout: 5000 }).catch(() => {})
+  await main.getByRole('button', { name: 'Week' }).click()
+  const push = page.getByRole('button', { name: /Chest, Shoulders/ })
+  if ((await push.getAttribute('aria-expanded')) !== 'true') await push.click()
+  await page.waitForTimeout(400)
+  const list = await push.locator('xpath=..').innerText()
+  if (!list.toLowerCase().includes(kept.toLowerCase()) || !list.includes('Instead of Incline Press')) errors.push(`Week doesn't show the weekly swap ${kept}`)
+  if (!(await page.getByTitle('Today', { exact: true }).innerText()).includes('Push')) errors.push('Week strip: today is not named Push')
+  await shot('20-week-with-swap')
   }
 
   for (const [i, tab] of part('plan') ? ['Week', 'Progress', 'Settings'].entries() : []) {

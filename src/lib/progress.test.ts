@@ -87,6 +87,19 @@ describe('week', () => {
     expect(w.map((d) => d.status)).toEqual(['cleared', 'partial', 'today', 'upcoming', 'upcoming', 'rest', 'rest'])
   })
 
+  it('names the workout that was done, not the planned one', () => {
+    // Push on the Wednesday that is planned as Legs, and on the Saturday that is planned as rest
+    const w = weekStatus(data(session('2026-12-23', 'day1', { d1_1: [set(40, 10)] }), fullPush('2026-12-26')), '2026-12-27')
+    expect(w.map((d) => d.label)).toEqual(['Push', 'Pull', 'Push', 'Upper', 'Lower', 'Push', 'Rest'])
+    expect(w.map((d) => d.status)).toEqual(['missed', 'missed', 'partial', 'missed', 'missed', 'cleared', 'today'])
+  })
+
+  it('names the workout picked for today, and keeps the plan for a past day where nothing was logged', () => {
+    const w = weekStatus(data(session('2026-12-22', 'day1'), session('2026-12-23', 'day1')), '2026-12-23')
+    expect(w[1]).toMatchObject({ label: 'Pull', status: 'missed' })
+    expect(w[2]).toMatchObject({ label: 'Push', status: 'today' })
+  })
+
   it('starts the week on the chosen Push day', () => {
     const d = data(session('2026-12-23', 'day1', { d1_1: [set(40, 10)] }))
     d.settings.startDay = 3

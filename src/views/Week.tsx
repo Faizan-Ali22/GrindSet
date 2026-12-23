@@ -6,6 +6,7 @@ import { useData } from '../lib/store'
 import { weekStatus, type DayStatus } from '../lib/progress'
 import { isoDay, parseDay } from '../lib/dates'
 import { dayFor, weekdaysOf } from '../lib/schedule'
+import { active } from '../lib/swaps'
 import { Btn, Panel, cx } from '../components/ui'
 
 const STATUS: Record<DayStatus, { text: string; cls: string }> = {
@@ -59,15 +60,20 @@ export function Week({ onTrain }: { onTrain: () => void }) {
               {isOpen && (
                 <div className="border-t border-line px-3 pt-2 pb-3">
                   <ol className="divide-y divide-line">
-                    {d.exercises.map((e) => (
-                      <li key={e.id} className="flex items-baseline gap-3 py-2">
-                        <span className="min-w-0 flex-1 text-[14px] text-ink">
-                          {e.name}
-                          {e.badge && <span className="ml-2 font-mono text-[10px] text-ember uppercase">{e.badge}</span>}
-                        </span>
-                        <span className="shrink-0 font-mono text-[12px] text-muted">{e.scheme}</span>
-                      </li>
-                    ))}
+                    {d.exercises.map((slot) => {
+                      // the week shows swaps kept for every week; one picked for a single day shows on Today only
+                      const e = active(slot, undefined, store.data.settings)
+                      return (
+                        <li key={slot.id} className="flex items-baseline gap-3 py-2">
+                          <span className="min-w-0 flex-1 text-[14px] text-ink">
+                            {e.name}
+                            {e.badge && <span className="ml-2 font-mono text-[10px] text-ember uppercase">{e.badge}</span>}
+                            {e !== slot && <span className="mt-0.5 block text-[12px] text-volt">Instead of {slot.name}</span>}
+                          </span>
+                          <span className="shrink-0 font-mono text-[12px] text-muted">{e.scheme}</span>
+                        </li>
+                      )
+                    })}
                   </ol>
                   <Btn
                     tone="volt"
