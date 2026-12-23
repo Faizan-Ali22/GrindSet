@@ -2,8 +2,12 @@
 //
 // A 'rep' blends from pose `a` (the stretched end, where the 3-second lowering finishes) to pose `b`
 // (the contracted end). A 'loop' (cycling, walking) and a 'hold' (plank) are driven by time instead.
-import { BODY, mix, plant, shift, solve, type Joints, type Pose, type V3 } from './skeleton'
+import { BODY, add, mix, plant, scale, shift, solve, sub, type Joints, type Pose, type V3 } from './skeleton'
 import { repAt } from '../lib/tempo'
+import { benchLegs, legTo, lying, seated } from './ik'
+import { ALT_ANIMS } from './alt-anims'
+
+export { legTo }
 
 /** what the figure holds; drawn at the hands (or on the back, or at the hips) */
 export type Grip =
@@ -20,6 +24,15 @@ export type Grip =
   | 'back-bar'
   | 'hip-bar'
   | 'tbar'
+  // the ones below are used by the alternatives
+  | 'ez'
+  | 'pull-bar'
+  | 'handle-r'
+  | 'lever'
+  | 'band'
+  | 'trap'
+  | 'hip-db'
+  | 'ankle-r'
   | 'none'
 
 /** fixed equipment around the figure */
@@ -31,14 +44,36 @@ export type Prop =
   | { t: 'mat' }
   | { t: 'step' }
   | { t: 'tower'; at: V3 }
-  | { t: 'smith' }
-  | { t: 'sled'; deg: number }
+  /** `rail` pins the uprights to the bar's path in a press or a row; without it they stand behind the neck, as in a squat */
+  | { t: 'smith'; rail?: boolean }
+  /** `toes`: only the balls of the feet are on the plate, and it stays still while the heels move (calf raise) */
+  | { t: 'sled'; deg: number; toes?: boolean }
   | { t: 'roller'; at: 'shin' | 'heel' }
   | { t: 'knee-pad' }
   | { t: 'bike' }
   | { t: 'treadmill' }
   | { t: 'anchor'; at: V3 }
   | { t: 'footplate'; z: number }
+  /** a slanted pad under the chest, for lying face down on an incline */
+  | { t: 'front-pad' }
+  /** an upright pad against the chest */
+  | { t: 'chest-pad' }
+  /** the slanted pad under the upper arms on a preacher bench */
+  | { t: 'preacher' }
+  /** a pad that slides with the back (hack squat) */
+  | { t: 'back-pad' }
+  /** a plain box: a step-up box, blocks under the plates, a wedge under the heels */
+  | { t: 'box'; w: number; h: number; d: number; at: V3 }
+  /** a stability ball under the heels */
+  | { t: 'ball'; r: number }
+  /** the knee support of an assisted pull-up machine */
+  | { t: 'assist' }
+  /** the pad on the thighs of a seated calf machine */
+  | { t: 'thigh-pad' }
+  /** pedals that follow the feet, for a cross-trainer or a stair climber */
+  | { t: 'pedals'; post: number }
+  /** a rowing machine's rail and seat */
+  | { t: 'rail' }
 
 /** body parts lit up as the target muscles */
 export type Part = 'chest' | 'back' | 'shoulders' | 'arms' | 'forearms' | 'core' | 'hips' | 'thighs' | 'calves'
@@ -47,8 +82,9 @@ export interface Spec {
   kind: 'rep' | 'loop' | 'hold'
   a: Pose
   b: Pose
-  /** 'feet': stands on the floor; 'toes': stands on the toes (calf raise on a step); 'fixed': pelvis where the pose says */
-  ground: 'feet' | 'toes' | 'fixed'
+  /** 'feet': stands on the floor; 'toes': stands on the toes (calf raise on a step); 'fixed': pelvis where the pose says; 'hands': hangs from `at`; 'knees': kneels at `at` */
+  ground: 'feet' | 'toes' | 'fixed' | 'hands' | 'knees'
+  at?: V3
   floor?: number
   footZ?: number
   grip: Grip
@@ -60,21 +96,12 @@ export interface Spec {
   cam: 'side' | 'front' | 'hero'
   /** for loops: custom pose at phase 0..1 */
   loop?: (phase: number) => Pose
-}
-
-const D = 180 / Math.PI
-
-/** two-bone leg IK in the side plane: hip flexion and knee flexion that put the ankle on `target` */
-export function legTo(hip: V3, target: V3, pitch: number): { hf: number; kn: number; an: number } {
-  const A = BODY.thigh, B = BODY.shin
-  const dy = target[1] - hip[1], dz = target[2] - hip[2]
-  const d = Math.min(Math.hypot(dy, dz), A + B - 1e-4)
-  const toTarget = Math.atan2(-dz, -dy) * D
-  const atHip = Math.acos((A * A + d * d - B * B) / (2 * A * d)) * D
-  const atKnee = Math.acos((A * A + B * B - d * d) / (2 * A * B)) * D
-  const thigh = toTarget - atHip
-  const kn = 180 - atKnee
-  return { hf: pitch - thigh, kn, an: -(thigh + kn) }
+  /** seconds for one round of the loop */
+  cycle?: number
+  /** the exact pose at 0 (stretched) … 1 (squeezed), for moves where hands or feet must stay put; `a` and `b` are its ends */
+  path?: (pos: number) => Pose
+  /** where a machine's lever turns, on the figure's left (mirrored on the right) */
+  pivot?: V3
 }
 
 const TAU = Math.PI * 2
@@ -110,9 +137,6 @@ function pedal(phase: number): Pose {
   return { ...base, legL: l, legR: r }
 }
 
-const lying = (y: number, z = 0): Pose => ({ pitch: -90, y, z })
-const benchLegs = { hf: -15, kn: 75 }
-const seated = { hf: 90, kn: 90 }
 
 export const ANIMS: Record<string, Spec> = {
   // ---------- daily bookends ----------
@@ -244,14 +268,14 @@ export const ANIMS: Record<string, Spec> = {
   },
   leg_press_mid: {
     kind: 'rep', ground: 'fixed', grip: 'none',
-    a: { pitch: -58, y: 0.5, arm: { sf: -10, sa: 18, el: 30 }, leg: { hf: 132, kn: 104, an: -6, ha: 8 } },
+    a: { pitch: -58, y: 0.5, arm: { sf: -10, sa: 18, el: 30 }, leg: { hf: 132, kn: 104, an: -28, ha: 8 } },
     b: { pitch: -58, y: 0.5, arm: { sf: -10, sa: 18, el: 30 }, leg: { hf: 80, kn: 6, an: -6, ha: 8 } },
     props: [{ t: 'incline', deg: 32, seatY: 0.42 }, { t: 'sled', deg: 45 }], hi: ['thighs'], cam: 'side',
   },
   leg_press_high: {
     kind: 'rep', ground: 'fixed', grip: 'none',
-    a: { pitch: -58, y: 0.5, arm: { sf: -10, sa: 18, el: 30 }, leg: { hf: 140, kn: 96, an: -22, ha: 16 } },
-    b: { pitch: -58, y: 0.5, arm: { sf: -10, sa: 18, el: 30 }, leg: { hf: 86, kn: 4, an: -22, ha: 16 } },
+    a: { pitch: -58, y: 0.5, arm: { sf: -10, sa: 18, el: 30 }, leg: { hf: 140, kn: 96, an: -38, ha: 16 } },
+    b: { pitch: -58, y: 0.5, arm: { sf: -10, sa: 18, el: 30 }, leg: { hf: 86, kn: 4, an: -4, ha: 16 } },
     props: [{ t: 'incline', deg: 32, seatY: 0.42 }, { t: 'sled', deg: 45 }], hi: ['hips', 'thighs'], cam: 'side',
   },
   leg_extension: {
@@ -298,6 +322,17 @@ export const ANIMS: Record<string, Spec> = {
     b: { pitch: 80, y: 0.31, z: 0, head: -10, arm: { sf: 80, sa: 6, el: 90 }, leg: { an: 72 } },
     props: [{ t: 'mat' }], hi: ['core'], cam: 'side',
   },
+
+  ...ALT_ANIMS,
+  // the easy walk and the bike reuse the plan's own demos
+  easy_treadmill: {
+    kind: 'loop', a: walk(0, 4), b: walk(0, 4), ground: 'feet', floor: 0.16, grip: 'none', loop: (p) => walk(p, 4),
+    props: [{ t: 'treadmill' }], hi: ['thighs', 'calves'], cam: 'side',
+  },
+  exercise_bike: {
+    kind: 'loop', a: pedal(0), b: pedal(0), ground: 'fixed', grip: 'none', loop: pedal,
+    props: [{ t: 'bike' }], hi: ['thighs', 'calves'], cam: 'side',
+  },
 }
 
 /** the spec for a key, falling back to a standing figure so a new exercise never breaks the stage */
@@ -322,8 +357,9 @@ function movesTrunk(spec: Spec): boolean {
 
 export function poseAt(spec: Spec, t: number, speed = 1): { pose: Pose; rep: ReturnType<typeof repAt> } {
   const rep = repAt(t * speed)
-  if (spec.kind === 'loop' && spec.loop) return { pose: spec.loop((t * speed * (spec.ground === 'fixed' ? 1.1 : 0.85)) % 1), rep }
+  if (spec.kind === 'loop' && spec.loop) return { pose: spec.loop((t * speed * (spec.cycle ? 1 / spec.cycle : spec.ground === 'fixed' ? 1.1 : 0.85)) % 1), rep }
   if (spec.kind === 'hold') return { pose: mix(spec.a, spec.b, (Math.sin(t * 1.4) + 1) / 2), rep }
+  if (spec.path) return { pose: spec.path(rep.pos), rep }
   const pose = mix(spec.a, spec.b, rep.pos)
   if (movesTrunk(spec)) {
     // the arms follow the trunk a moment later, so a big lift reads as one chain, not a puppet
@@ -345,5 +381,7 @@ export function place(spec: Spec, pose: Pose): Joints {
     const midZ = (j.side.L.ankle[2] + j.side.R.ankle[2]) / 2
     return shift(j, [-midX, (spec.floor ?? 0) - low, (spec.footZ ?? 0) - midZ])
   }
+  if (spec.ground === 'hands') return shift(j, sub(spec.at ?? [0, 2.15, 0], scale(add(j.side.L.hand, j.side.R.hand), 0.5)))
+  if (spec.ground === 'knees') return shift(j, sub(spec.at ?? [0, 0.07, 0], scale(add(j.side.L.knee, j.side.R.knee), 0.5)))
   return j
 }

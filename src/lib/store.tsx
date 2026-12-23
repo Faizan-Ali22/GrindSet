@@ -1,20 +1,23 @@
 // The one place app data changes. Components read it with useData() and change it with the actions here;
 // every change is saved to localStorage right away.
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import type { AppData, DayId, Session, SetLog, Settings } from './types'
+import type { AppData, DayId, Exercise, Session, SetLog, Settings } from './types'
 import { load, save } from './storage'
 import { emptyData } from './defaults'
-import { EXERCISES, dayFor } from './schedule'
+import { dayFor } from './schedule'
+import { chosen, exerciseById, PLAN, slotDone } from './swaps'
 
 export function blankSession(date: string, day: DayId): Session {
   return { date, day, sets: {}, warmup: false, finisher: false }
 }
 
-/** the sets for an exercise in a session, padded to the plan's set count */
+/** the sets for an exercise in a session, padded to the plan's set count (less any already done with another version of it) */
 export function setsOf(session: Session | undefined, exId: string): SetLog[] {
-  const e = EXERCISES[exId]
+  const e = exerciseById(exId)
   const saved = session?.sets[exId] ?? []
-  const n = Math.max(saved.length, e?.sets ?? 1)
+  const slot = e?.slot ?? exId
+  const elsewhere = slotDone(session, slot).length - saved.filter((s) => s.done).length
+  const n = Math.max(saved.length, (e?.sets ?? 1) - elsewhere, 1)
   return Array.from({ length: n }, (_, i) => saved[i] ?? { w: null, r: null, done: false })
 }
 
@@ -32,6 +35,8 @@ interface Store {
   addSet: (date: string, exId: string) => void
   removeSet: (date: string, exId: string) => void
   toggleBookend: (date: string, which: 'warmup' | 'finisher') => void
+  /** picks a stand-in for a plan exercise on one day (null: the plan's own); `always` keeps or drops the choice for every week */
+  swap: (date: string, slot: Exercise, key: string | null, always?: boolean) => void
   setSettings: (patch: Partial<Settings>) => void
   logWeight: (date: string, kg: number) => void
   removeWeight: (date: string) => void
@@ -93,6 +98,22 @@ export function DataProvider({ children, initial }: { children: ReactNode; initi
       addSet: (date, exId) => editSets(date, exId, (sets) => [...sets, { w: sets[sets.length - 1]?.w ?? null, r: null, done: false }].slice(0, 12)),
       removeSet: (date, exId) => editSets(date, exId, (sets) => (sets.length > 1 ? sets.slice(0, -1) : sets)),
       toggleBookend: (date, which) => editSession(date, (s) => ({ ...s, [which]: !s[which] })),
+      swap: (date, slot, key, always) =>
+        setData((d) => {
+          const settings = { ...d.settings, swaps: { ...d.settings.swaps } }
+          if (always === true && key) settings.swaps[slot.anim] = key
+          if (always === false) delete settings.swaps[slot.anim]
+          const s = d.sessions[date] ?? blankSession(date, dayFor(date, settings.startDay).id)
+          const { swaps: old, ...bare } = s
+          const swaps = { ...old }
+          delete swaps[slot.id]
+          // write today's choice only where it differs from what the weekly choice already gives
+          if (key !== chosen(slot, undefined, settings)) swaps[slot.id] = key ?? PLAN
+          const session: Session = Object.keys(swaps).length ? { ...bare, swaps } : bare
+          // a day with nothing in it doesn't get an empty session
+          const keep = d.sessions[date] || session.swaps
+          return { ...d, sessions: keep ? { ...d.sessions, [date]: session } : d.sessions, settings }
+        }),
       setSettings: (patch) => setData((d) => ({ ...d, settings: { ...d.settings, ...patch } })),
       logWeight: (date, kg) =>
         setData((d) => ({

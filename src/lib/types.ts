@@ -28,6 +28,10 @@ export interface Exercise {
   unit?: Unit
   cues: string[]
   note?: string
+  /** a stand-in for one of the plan's exercises: the id of the exercise it replaces (see src/lib/swaps.ts) */
+  slot?: string
+  /** done with body weight, so the logger asks for reps only */
+  body?: boolean
 }
 
 export type DayId = 'day1' | 'day2' | 'day3' | 'day4' | 'day5' | 'rest'
@@ -56,6 +60,8 @@ export interface Session {
   sets: Record<string, SetLog[]>
   warmup: boolean
   finisher: boolean
+  /** swaps picked for this day: plan exercise id -> the stand-in's key, or 'plan' to undo a weekly swap for the day */
+  swaps?: Record<string, string>
 }
 
 export interface Settings {
@@ -75,6 +81,8 @@ export interface Settings {
   startDay: number
   /** the day the last backup file was saved, or null if never */
   lastBackup: string | null
+  /** swaps kept for every week: a plan lift's `anim` -> the stand-in's key */
+  swaps: Record<string, string>
 }
 
 /** a body weight check-in in kg */

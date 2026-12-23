@@ -14,6 +14,7 @@ import {
   MeshStandardMaterial,
   PlaneGeometry,
   Quaternion,
+  SphereGeometry,
   TorusGeometry,
   Vector3,
   type Material,
@@ -24,6 +25,7 @@ import { place, type Part, type Spec } from './anims'
 import { bodyShapes, limb } from './body'
 
 const UP = new Vector3(0, 1, 0)
+const FWD = new Vector3(0, 0, 1)
 const tmpV = new Vector3()
 const tmpQ = new Quaternion()
 
@@ -293,11 +295,18 @@ export function buildKit(spec: Spec, mats: Mats): Kit {
       box(0.6, 0.1, 0.22, [0, 0.05, 0.1], mats.dark)
     } else if (p.t === 'tower') {
       const [x, y, z] = p.at
-      box(0.12, y + 0.25, 0.12, [x, (y + 0.25) / 2, z + 0.16], mats.dark)
-      box(0.12, 0.12, 0.2, [x, y, z + 0.08], mats.dark)
+      // the post stands on the far side of the pulley, away from the figure
+      const away = z < -0.3 ? -1 : 1
+      box(0.12, y + 0.25, 0.12, [x, (y + 0.25) / 2, z + 0.16 * away], mats.dark)
+      box(0.12, 0.12, 0.2, [x, y, z + 0.08 * away], mats.dark)
       add3(new TorusGeometry(0.05, 0.012, 6, 16), mats.steel, [x, y, z]).rotation.y = Math.PI / 2
     } else if (p.t === 'smith') {
-      const z = place(spec, spec.b).neck[2] - 0.1
+      const end = place(spec, spec.b)
+      const z = !p.rail
+        ? end.neck[2] - 0.1
+        : spec.grip === 'hip-bar'
+          ? end.pelvis[2]
+          : (rest.side.L.hand[2] + end.side.L.hand[2]) / 2
       for (const x of [-0.78, 0.78]) box(0.07, 2.2, 0.07, [x, 1.1, z], mats.dark)
       box(1.7, 0.06, 0.07, [0, 2.2, z], mats.dark)
     } else if (p.t === 'sled') {
@@ -332,6 +341,36 @@ export function buildKit(spec: Spec, mats: Mats): Kit {
       box(0.76, 0.18, 0.08, [0, 1.15, 0.78], mats.dark)
     } else if (p.t === 'anchor') {
       box(0.12, 0.06, 0.12, p.at, mats.dark)
+    } else if (p.t === 'box') {
+      box(p.w, p.h, p.d, p.at, mats.dark)
+    } else if (p.t === 'chest-pad') {
+      const at = add(rest.pelvis, apply(rest.chestFrame, [0, 0.3, 0.17]))
+      const pad = box(0.26, 0.34, 0.07, at)
+      pad.quaternion.copy(frameQuat(rest.chestFrame))
+      box(0.06, at[1], 0.06, [0, at[1] / 2, at[2] + 0.08], mats.dark)
+    } else if (p.t === 'front-pad') {
+      const at = add(rest.pelvis, apply(rest.chestFrame, [0, 0.2, 0.165]))
+      const pad = box(0.28, 0.72, 0.08, at)
+      pad.quaternion.copy(frameQuat(rest.chestFrame))
+      box(0.06, at[1] - 0.05, 0.06, [0, (at[1] - 0.05) / 2, at[2] + 0.04], mats.dark)
+      box(0.44, 0.05, 0.06, [0, 0.025, at[2] + 0.04], mats.dark)
+    } else if (p.t === 'preacher') {
+      const s = rest.side.L
+      const d = sub(s.elbow, s.shoulder)
+      const mid = scale(add(s.elbow, s.shoulder), 0.5)
+      const l = len(d) || 1
+      const n: V3 = [0, d[2] / l, -d[1] / l]
+      const at: V3 = [0, mid[1] - Math.abs(n[1]) * 0.09 + (d[1] / l) * 0.06, mid[2] - n[2] * 0.09 + (d[2] / l) * 0.06]
+      const pad = box(0.56, 0.36, 0.07, at)
+      pad.rotation.x = Math.atan2(-d[2], -d[1])
+      box(0.07, at[1] - 0.05, 0.07, [0, (at[1] - 0.05) / 2, at[2] + 0.06], mats.dark)
+    } else if (p.t === 'rail') {
+      box(0.09, 0.05, 1.5, [0, 0.27, 0.12], mats.dark)
+      box(0.4, 0.05, 0.07, [0, 0.03, -0.58], mats.dark)
+      box(0.06, 0.25, 0.06, [0, 0.14, -0.58], mats.dark)
+      box(0.3, 0.42, 0.3, [0, 0.36, 1.05], mats.dark)
+      const board = box(0.36, 0.3, 0.03, [0, 0.2, 0.62], mats.dark)
+      board.rotation.x = 0.7
     } else if (p.t === 'footplate') {
       box(0.5, 0.36, 0.04, [0, 0.2, p.z], mats.dark).rotation.x = -0.25
     }
@@ -387,6 +426,93 @@ export function buildKit(spec: Spec, mats: Mats): Kit {
     case 'barbell': {
       const b = bar(1.7, spec.props.length ? 2 : 1, spec.ground === 'feet' && spec.a.pitch ? 0.2 : 0.17)
       parts.push((j) => b.position.set(...mid(j)))
+      break
+    }
+    case 'ez': {
+      const b = bar(1.1, 1, 0.11)
+      parts.push((j) => b.position.set(...mid(j)))
+      break
+    }
+    case 'pull-bar': {
+      const b = rod(0.018)
+      parts.push((j) => {
+        const m = mid(j)
+        span(b, [m[0] - 0.62, m[1], m[2]], [m[0] + 0.62, m[1], m[2]], true)
+      })
+      const at = mid(rest)
+      for (const x of [-0.62, 0.62]) box(0.06, at[1] + 0.04, 0.06, [x, (at[1] + 0.04) / 2, at[2]], mats.dark)
+      break
+    }
+    case 'handle-r': {
+      const h = rod(0.018, mats.dark)
+      parts.push((j) => {
+        const p = j.side.R.hand
+        span(h, [p[0] - 0.06, p[1], p[2]], [p[0] + 0.06, p[1], p[2]], true)
+      })
+      if (spec.pulley) cable(() => lastJ.side.R.hand, spec.pulley)
+      break
+    }
+    case 'ankle-r': {
+      const cuff = add3(new CylinderGeometry(0.056, 0.056, 0.06, 12), mats.dark)
+      parts.push((j) => {
+        const s = j.side.R
+        span(cuff, add(s.ankle, scale(sub(s.knee, s.ankle), 0.1)), add(s.ankle, scale(sub(s.knee, s.ankle), 0.2)))
+      })
+      if (spec.pulley) cable(() => lastJ.side.R.ankle, spec.pulley)
+      break
+    }
+    case 'band': {
+      const b = rod(0.012, mats.hi)
+      parts.push((j) => span(b, j.side.L.hand, j.side.R.hand, true))
+      break
+    }
+    case 'lever': {
+      const v = spec.pivot ?? [0.4, 1.2, -0.4]
+      for (const s of ['L', 'R'] as const) {
+        const k = s === 'L' ? 1 : -1
+        const from: V3 = [k * v[0], v[1], v[2]]
+        const arm = rod(0.022, mats.dark)
+        const handle = rod(0.022, mats.pad)
+        const hub = add3(new CylinderGeometry(0.05, 0.05, 0.09, 14), mats.steel, from)
+        hub.rotation.z = Math.PI / 2
+        parts.push((j) => {
+          const h = j.side[s].hand
+          span(arm, from, h, true)
+          span(handle, add(h, [0, -0.06, 0]), add(h, [0, 0.06, 0]), true)
+        })
+      }
+      // the frame the levers hang from
+      box(v[0] * 2 + 0.1, 0.06, 0.06, [0, v[1], v[2]], mats.dark)
+      if (v[1] > 0.3) box(0.1, v[1], 0.1, [0, v[1] / 2, Math.min(v[2], -0.42)], mats.dark)
+      if (v[1] > 0.3 && v[2] > -0.42) box(0.08, 0.06, v[2] + 0.42, [0, v[1], (v[2] - 0.42) / 2], mats.dark)
+      break
+    }
+    case 'trap': {
+      const g = new Group()
+      const piece = (geo: BufferGeometry, m: Material, at: V3, turn?: 'x' | 'z') => {
+        geos.push(geo)
+        const me = new Mesh(geo, m)
+        me.position.set(...at)
+        if (turn === 'x') me.rotation.x = Math.PI / 2
+        if (turn === 'z') me.rotation.z = Math.PI / 2
+        g.add(me)
+      }
+      const w = Math.abs(rest.side.L.hand[0])
+      for (const k of [1, -1]) {
+        piece(new CylinderGeometry(0.014, 0.014, 0.62, 8), mats.steel, [k * w, 0, 0], 'x')
+        piece(new CylinderGeometry(0.014, 0.014, w * 2, 8), mats.steel, [0, 0, k * 0.31], 'z')
+        piece(new CylinderGeometry(0.02, 0.02, 0.36, 8), mats.steel, [k * (w + 0.2), 0, 0], 'z')
+        piece(new CylinderGeometry(0.2, 0.2, 0.05, 24), mats.plate, [k * (w + 0.24), 0, 0], 'z')
+      }
+      root.add(g)
+      parts.push((j) => g.position.set(...mid(j)))
+      break
+    }
+    case 'hip-db': {
+      const d = dumbbell()
+      d.scale.setScalar(1.35)
+      d.quaternion.setFromUnitVectors(UP, new Vector3(1, 0, 0))
+      parts.push((j) => d.position.set(...add(j.pelvis, apply(j.pelvisFrame, [0, -0.03, 0.17]))))
       break
     }
     case 'back-bar': {
@@ -478,12 +604,82 @@ export function buildKit(spec: Spec, mats: Mats): Kit {
   for (const p of spec.props) {
     if (p.t === 'sled') {
       const plate = box(0.62, 0.04, 0.42, [0, 0, 0], mats.dark)
-      const rad = (p.deg * Math.PI) / 180
+      const both = (j: Joints, k: 'toe' | 'heel') => scale(add(j.side.L[k], j.side.R[k]), 0.5)
+      const flat = (a: V3, b: V3): V3 => {
+        const d: V3 = [0, b[1] - a[1], b[2] - a[2]]
+        return scale(d, 1 / (len(d) || 1))
+      }
+      const end = place(spec, spec.b)
+      // the plate lies against the soles; `out` points away from the body
+      const mean = add(flat(both(rest, 'heel'), both(rest, 'toe')), flat(both(end, 'heel'), both(end, 'toe')))
+      const still = scale(mean, 1 / (len(mean) || 1))
       parts.push((j) => {
-        const f = scale(add(add(j.side.L.toe, j.side.R.toe), add(j.side.L.heel, j.side.R.heel)), 0.25)
-        plate.position.set(f[0], f[1] - 0.03 * Math.cos(rad), f[2] + 0.03 * Math.sin(rad))
-        plate.rotation.x = -rad
+        const toe = both(j, 'toe'), heel = both(j, 'heel')
+        const d = p.toes ? still : flat(heel, toe)
+        const out: V3 = [0, -d[2], d[1]]
+        const c = p.toes ? add(toe, scale(d, 0.15)) : scale(add(toe, heel), 0.5)
+        plate.position.set(...add([0, c[1], c[2]], scale(out, 0.025)))
+        plate.quaternion.setFromUnitVectors(FWD, tmpV.set(...d))
       })
+    } else if (p.t === 'ball') {
+      const b = add3(new SphereGeometry(p.r, 24, 16), mats.pad)
+      // the ball rolls half as far as the heels on top of it
+      const from = rest.side.L.ankle[2]
+      parts.push((j) => {
+        const z = j.side.L.ankle[2]
+        b.position.set(0, p.r, (from + z) / 2 + (z - from) / 2)
+        b.rotation.x = z / p.r
+      })
+    } else if (p.t === 'back-pad') {
+      const pad = box(0.36, 0.86, 0.08, [0, 0, 0])
+      const stops = [1, -1].map((k) => ({ k, m: box(0.1, 0.08, 0.2, [0, 0, 0]) }))
+      const rail = rod(0.028, mats.dark)
+      const at = (j: Joints, v: V3) => add(j.pelvis, apply(j.chestFrame, v))
+      const up = apply(rest.chestFrame, [0, 1, 0])
+      const base = at(rest, [0, -0.15, -0.2])
+      span(rail, add(base, scale(up, -base[1] / (up[1] || 1))), add(base, scale(up, 1.5)), true)
+      parts.push((j) => {
+        pad.position.set(...at(j, [0, 0.28, -0.155]))
+        pad.quaternion.copy(frameQuat(j.chestFrame))
+        for (const { k, m } of stops) {
+          m.position.set(...at(j, [k * 0.13, 0.56, -0.02]))
+          m.quaternion.copy(pad.quaternion)
+        }
+      })
+    } else if (p.t === 'assist') {
+      const pad = box(0.42, 0.07, 0.34, [0, 0, 0])
+      const arm = rod(0.025, mats.dark)
+      parts.push((j) => {
+        const k = scale(add(j.side.L.knee, j.side.R.knee), 0.5)
+        pad.position.set(0, k[1] - 0.1, k[2] - 0.06)
+        span(arm, [0, k[1] - 0.13, k[2] - 0.1], [0, 0.05, 0.75], true)
+      })
+    } else if (p.t === 'thigh-pad') {
+      const pad = add3(new CylinderGeometry(0.06, 0.06, 0.46, 14), mats.pad)
+      pad.rotation.z = Math.PI / 2
+      const arm = rod(0.022, mats.dark)
+      parts.push((j) => {
+        const k = j.side.L.knee
+        pad.position.set(0, k[1] + 0.125, k[2] - 0.07)
+        span(arm, [0, k[1] + 0.12, k[2] - 0.02], [0, 0.35, 0.86], true)
+      })
+    } else if (p.t === 'pedals') {
+      box(0.12, 0.05, 1.3, [0, 0.03, 0.1], mats.dark)
+      const post = rod(0.03, mats.dark)
+      span(post, [0, 0.03, p.post], [0, 1.45, p.post], true)
+      box(0.28, 0.16, 0.05, [0, 1.48, p.post], mats.dark)
+      for (const s of ['L', 'R'] as const) {
+        const plate = box(0.13, 0.03, 0.34, [0, 0, 0], mats.dark)
+        const link = rod(0.018, mats.dark)
+        const pole = rod(0.016)
+        parts.push((j) => {
+          const f = scale(add(j.side[s].toe, j.side[s].heel), 0.5)
+          plate.position.set(f[0], f[1] - 0.02, f[2])
+          span(link, [f[0], f[1] - 0.03, f[2]], [f[0], 0.12, p.post], true)
+          const h = j.side[s].hand
+          span(pole, add(h, [0, 0.08, 0.01]), [h[0], 0.3, p.post], true)
+        })
+      }
     } else if (p.t === 'roller') {
       const r = add3(new CylinderGeometry(0.055, 0.055, 0.42, 14), mats.pad)
       r.rotation.z = Math.PI / 2

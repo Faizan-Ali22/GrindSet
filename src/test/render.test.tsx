@@ -12,6 +12,7 @@ import { Week } from '../views/Week'
 import { Progress } from '../views/Progress'
 import { Settings } from '../views/Settings'
 import { ExerciseSheet } from '../components/ExerciseSheet'
+import { altsFor, swapped } from '../lib/swaps'
 import { BackupNudge } from '../components/Notices'
 import { data, fullPush, session, set } from './fixtures'
 
@@ -37,11 +38,11 @@ d.weights = [
   { date: '2026-12-21', kg: 82.6 },
 ]
 
-const wrap = (node: ReactNode) =>
+const wrap = (node: ReactNode, use = d) =>
   renderToString(
     <LazyMotion features={domMax}>
       <ToastProvider>
-        <DataProvider initial={d}>
+        <DataProvider initial={use}>
           <TimerProvider sound haptics>
             {node}
           </TimerProvider>
@@ -75,6 +76,31 @@ describe('screens render', () => {
         expect(html, e.name).toContain(e.cues[0].slice(0, 20).replace(/&/g, '&amp;').replace(/'/g, '&#x27;'))
       })
     }
+  })
+
+  it('every alternative of every exercise, with what it replaces', () => {
+    for (const day of DAYS) {
+      const list = dayList(day)
+      list.forEach((slot, i) => {
+        for (const a of altsFor(slot)) {
+          const picked = { ...d, settings: { ...d.settings, swaps: { [slot.anim]: a.key } } }
+          const html = wrap(<ExerciseSheet list={list} index={i} date="2026-12-28" onIndex={() => {}} onClose={() => {}} />, picked)
+          expect(html, a.key).toContain(swapped(slot, a.key).name)
+          expect(html, a.key).toContain('Instead of')
+          expect(html, a.key).toContain('Every week')
+        }
+      })
+    }
+  })
+
+  it('shows the way to the alternatives on every exercise', () => {
+    for (const day of DAYS)
+      dayList(day).forEach((_, i, list) => expect(wrap(<ExerciseSheet list={list} index={i} date="2026-12-28" onIndex={() => {}} onClose={() => {}} />)).toContain('do this one?'))
+  })
+
+  it('logged stand-ins on the Progress screen', () => {
+    const used = data(session('2026-12-21', 'day1', { d1_1__smith_incline_press: [set(40, 10)] }))
+    expect(wrap(<Progress />, used)).toContain('Smith Machine Incline Press')
   })
 
   it('suggests 2.5 kg more on incline press after a full set at the top of the range', () => {

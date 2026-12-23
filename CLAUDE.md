@@ -16,7 +16,8 @@ Offline workout app for Faizan's 5-day split: a 3D form coach for every exercise
 - This repository is public. Never commit personal body, health or workout data (weight, measurements, progress photos, logs), backups or secrets, in code, tests, fixtures or the wiki.
 - Do not add "Co-Authored-By: Claude" or any other Claude attribution to commits, pushes or pull requests.
 - A push to `main` deploys the live site, so work on a branch and open a pull request.
-- Keep the plan in `src/data/plan.ts` as Faizan wrote it. Never rename an exercise `id`: saved logs point at it.
+- Keep the plan in `src/data/plan.ts` as Faizan wrote it. Never rename an exercise `id`, or a key in `src/data/moves.ts`: saved logs point at them.
+- The impact lines in `src/data/alternatives.ts` say only what the studies in `wiki/pages/alternatives.md` support: no percentages, no promised results, no medical claims.
 - The look and words are GrindSet's own (see `docs/adr/0004-original-look-dark-only.md`): no names, characters or styling from other works.
 
 ## Workflow Routing
