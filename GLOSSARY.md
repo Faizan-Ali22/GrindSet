@@ -11,6 +11,8 @@ The words GrindSet uses on screen and in code. Use them in issues, pull requests
 - **Scheme**: sets × reps as written in the plan ("3 × 8–12").
 - **Set** (`SetLog`): one logged set: weight (`w`, kg), reps or seconds (`r`) and whether it's ticked (`done`). Only ticked sets count.
 - **Session** (`Session`): everything logged on one calendar day.
+- **Alternative / Swap** (`Alt`, `Move`): what to do when a plan exercise isn't possible. The plan's exercise is the **slot**; the **stand-in** does its sets under its own id (`d1_1__smith_incline_press`), so the two never share weights or records.
+- **Fit** (`Fit`): how close a swap is: Full swap, Close swap, Partial swap or Upgrade.
 - **Warm-up / Finisher**: the 5 min cycling before and 15 min incline treadmill after every training day.
 - **Weaker side**: the side that goes first on one-arm and one-leg exercises (Settings).
 

@@ -9,6 +9,7 @@ export const unitLabel = (e: Exercise) => (e.unit === 'sec' ? 'sec' : e.unit ===
 export function setText(s: Pick<SetLog, 'w' | 'r'>, e: Exercise): string {
   const r = s.r ?? '–'
   if (e.unit === 'sec') return `${r} s`
+  if (e.unit === 'min') return `${r} min`
   if (s.w && s.w > 0) return `${kg(s.w)} × ${r}`
   return `${r}`
 }

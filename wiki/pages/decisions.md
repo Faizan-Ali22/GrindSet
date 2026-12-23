@@ -6,7 +6,7 @@ sources:
   - docs/adr/ (2026-12-21)
 related:
   - architecture-overview
-updated: 2026-12-21
+updated: 2026-12-23
 ---
 
 # Decisions
@@ -18,3 +18,4 @@ updated: 2026-12-21
 - [0005](../../docs/adr/0005-ui-rules-for-the-gym.md): UI rules for a phone used between sets.
 - [0006](../../docs/adr/0006-switchable-themes-and-fonts.md): five switchable colour themes (Volt default, Chalk light) and new fonts (Big Shoulders Display, Archivo).
 - [0007](../../docs/adr/0007-switchable-styles.md): seven switchable styles (HUD, Brutal, Liquid glass, Cyber, Cartoon, Glass, Minimal) in CSS only.
+- [0008](../../docs/adr/0008-alternatives-log-under-their-own-id.md): a swap fills the plan exercise's slot but logs under its own id, so weights and records never mix.

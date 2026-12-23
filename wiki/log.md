@@ -72,3 +72,9 @@ List of entries: `grep "^## \[" wiki/log.md`
 - Themes: OLED (true black, neon mint), Phoenix (fire orange and gold on black), Crimson (red on black), Abyss (cyan on deep blue), Electric (violet with a cyan spark), Midnight (hot pink on indigo). Matcha and Sakura are dimmer, so they glare less.
 - Styles: Tactile (rubbery controls that squash and spring back), Bento (rounded tiles in alternating shades, pill labels), Neubrutalism (colour-filled cards, chunky outlines, hard shadows), Memphis (80s pattern backdrop, lopsided corners, two-colour shadows, slanted headings), Gen Z chaos (tilted sticker cards, doubled headings, sticker labels), Motion (cards rise in one after another, spring presses, a slow drifting glow).
 - All movement is transform and opacity. Motion's glow is a transform on the fixed backdrop layer, so it never repaints.
+
+## [2026-12-23] update | Alternatives for every exercise
+- "Can't do this one?" under each 3D demo: at least three stand-ins per exercise with what each does for muscle and fat loss, for today or every week. 74 new movements, each with cues and its own 3D demo. See `alternatives` and ADR 0008.
+- Stand-ins log under their own id, so weights, records and suggestions stay apart; sets from either version finish the exercise.
+- 3D: arm and leg IK for moves with fixed hands or feet, new equipment, and the leg press plate now lies against the soles instead of cutting through the shins.
+- `scripts/screens.mjs` tries every stand-in, checks the list fits in every theme and style, and swaps an exercise with the network cut. `scripts/perf.mjs` times opening the list and picking one.

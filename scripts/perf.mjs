@@ -110,6 +110,17 @@ for (const url of urls) {
       const openSheet = await clickToPaint(page, page.locator('ol button').nth(1))
       await page.waitForSelector('[role=dialog]')
       await page.waitForTimeout(500)
+      // the alternatives, on builds that have them: opening the list and picking one
+      const swapBtn = page.getByRole('button', { name: /do this one/ })
+      let openSwapsMs = null, pickSwapMs = null
+      if (await swapBtn.count()) {
+        openSwapsMs = await clickToPaint(page, swapBtn)
+        const use = page.getByRole('button', { name: /^Use .* today$/ }).first()
+        await use.scrollIntoViewIfNeeded()
+        pickSwapMs = await clickToPaint(page, use)
+        await page.waitForTimeout(400)
+        await page.getByRole('button', { name: 'Set 1 not done' }).scrollIntoViewIfNeeded()
+      }
       const tick = await clickToPaint(page, page.getByRole('button', { name: 'Set 1 not done' }))
       // the rest timer is now counting: how smooth is scrolling the sheet while it runs
       const scrollWhileResting = await frames(page, async () => {
@@ -120,7 +131,7 @@ for (const url of urls) {
       })
       // three quiet seconds with the rest timer counting: how much work the page does on its own
       const idleWhileResting = await busy(page.__cdp, () => page.waitForTimeout(3000))
-      return { idleWhileResting, readyMs: ready, firstPaintMs: paint['first-contentful-paint'], jsKB: js, scrollToday, tabMs: tabs, openSheetMs: openSheet, tickMs: tick, scrollWhileResting }
+      return { idleWhileResting, readyMs: ready, firstPaintMs: paint['first-contentful-paint'], jsKB: js, scrollToday, tabMs: tabs, openSheetMs: openSheet, openSwapsMs, pickSwapMs, tickMs: tick, scrollWhileResting }
     }),
   )
 

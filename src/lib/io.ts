@@ -3,6 +3,7 @@ import { isStyle, isTheme } from './themes'
 // Anything that doesn't fit the model is dropped, so a bad file can never break the app.
 import type { AppData, DayId, Session, SetLog, Settings, WeighIn } from './types'
 import { defaultSettings, emptyData } from './defaults'
+import { cleanSwaps } from './swaps'
 
 const DAY_IDS: DayId[] = ['day1', 'day2', 'day3', 'day4', 'day5', 'rest']
 const DATE = /^\d{4}-\d{2}-\d{2}$/
@@ -22,11 +23,12 @@ function session(date: string, v: unknown): Session | null {
   const sets: Record<string, SetLog[]> = {}
   if (isObj(v.sets)) {
     for (const [id, list] of Object.entries(v.sets)) {
-      if (!/^[\w-]{1,40}$/.test(id) || !Array.isArray(list)) continue
+      if (!/^[\w-]{1,60}$/.test(id) || !Array.isArray(list)) continue
       sets[id] = list.slice(0, 12).map(set).filter((s): s is SetLog => s !== null)
     }
   }
-  return { date, day, sets, warmup: v.warmup === true, finisher: v.finisher === true }
+  const swaps = cleanSwaps(v.swaps, 'session')
+  return { date, day, sets, warmup: v.warmup === true, finisher: v.finisher === true, ...(Object.keys(swaps).length ? { swaps } : {}) }
 }
 
 function settings(v: unknown): Settings {
@@ -42,6 +44,7 @@ function settings(v: unknown): Settings {
     style: isStyle(v.style) ? v.style : d.style,
     startDay: Number.isInteger(v.startDay) && (v.startDay as number) >= 0 && (v.startDay as number) <= 6 ? (v.startDay as number) : d.startDay,
     lastBackup: typeof v.lastBackup === 'string' && DATE.test(v.lastBackup) ? v.lastBackup : null,
+    swaps: cleanSwaps(v.swaps, 'settings'),
   }
 }
 

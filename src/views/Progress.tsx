@@ -5,12 +5,13 @@ import { useData } from '../lib/store'
 import { history, levelFloor, levelOf, records, setScore, streak, tierOf, totalXp, TIERS, trained, weightTrend } from '../lib/progress'
 import { isoDay, shortDate, weekStart } from '../lib/dates'
 import { kg, setText } from '../lib/format'
-import type { Exercise } from '../lib/types'
+import type { AppData, Exercise } from '../lib/types'
+import { exerciseById } from '../lib/swaps'
 import { Btn, Panel, Stepper, cx } from '../components/ui'
 import { Spark } from '../components/Spark'
 import { useToast } from '../lib/toasts'
 
-/** one row per lift, using the first exercise in the plan for each movement */
+/** one row per lift in the plan, using the first exercise for each movement */
 const LIFTS: Exercise[] = (() => {
   const seen = new Set<string>()
   return DAYS.flatMap((d) => d.exercises).filter((e) => e.unit !== 'steps' && !seen.has(e.anim) && seen.add(e.anim))
@@ -70,6 +71,15 @@ function Weight() {
   )
 }
 
+/** the stand-ins that have been logged, one row each, after the plan's lifts */
+function standIns(data: AppData): Exercise[] {
+  const seen = new Set(LIFTS.map((e) => e.anim))
+  return Object.values(data.sessions)
+    .flatMap((s) => Object.keys(s.sets))
+    .map(exerciseById)
+    .filter((e): e is Exercise => !!e?.slot && e.unit !== 'min' && !seen.has(e.anim) && !!seen.add(e.anim))
+}
+
 export function Progress() {
   const { data } = useData()
   const [open, setOpen] = useState<string | null>(null)
@@ -127,7 +137,7 @@ export function Progress() {
       <section>
         <h2 className="label mb-2">Lifts</h2>
         <ul className="space-y-2">
-          {LIFTS.filter((e) => history(data, e.anim).length > 0).map((e) => {
+          {[...LIFTS, ...standIns(data)].filter((e) => history(data, e.anim).length > 0).map((e) => {
             const h = history(data, e.anim)
             const best = h.flatMap((x) => x.sets).reduce<(typeof h)[0]['sets'][0] | null>((b, s) => (!b || setScore(s) > setScore(b) ? s : b), null)
             const isOpen = open === e.anim

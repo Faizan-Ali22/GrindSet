@@ -3,8 +3,9 @@ import { Check, ChevronRight, Play } from 'lucide-react'
 import { DAYS, FINISHER, WARMUP } from '../data/plan'
 import type { Day, Exercise } from '../lib/types'
 import { setsOf, useData } from '../lib/store'
+import { active, slotDone } from '../lib/swaps'
 import { dayById, dayFor, minSets, required } from '../lib/schedule'
-import { doneSets, isCleared, lastTime, records, sessionXp } from '../lib/progress'
+import { isCleared, lastTime, records, sessionXp } from '../lib/progress'
 import { shortDate } from '../lib/dates'
 import { setText } from '../lib/format'
 import { Blocks, Panel, cx } from '../components/ui'
@@ -37,14 +38,16 @@ export function Today({ date, onOpen }: { date: string; onOpen: (list: Exercise[
   const list = dayList(day)
   const req = required(day)
   const isDone = (e: Exercise) =>
-    e.id === WARMUP.id ? !!session?.warmup : e.id === FINISHER.id ? !!session?.finisher : doneSets(setsOf(session, e.id)).length >= minSets(e)
+    e.id === WARMUP.id ? !!session?.warmup : e.id === FINISHER.id ? !!session?.finisher : slotDone(session, e.id).length >= minSets(e)
   const cleared = session ? isCleared(session) : false
   const xpToday = useMemo(() => (session ? sessionXp(session, records(data).get(date)?.size ?? 0) : 0), [session, data, date])
   const reqDone = req.filter(isDone).length
-  const setsDone = day.exercises.reduce((n, e) => n + doneSets(setsOf(session, e.id)).length, 0)
+  const setsDone = day.exercises.reduce((n, e) => n + slotDone(session, e.id).length, 0)
   const setsPlanned = day.exercises.reduce((n, e) => n + (e.optional ? 0 : e.sets), 0)
-  const next = pickNext(list, (e) => (isDone(e) ? 'done' : doneSets(setsOf(session, e.id)).length > 0 ? 'partial' : 'none'))
-  const nextLast = next >= 0 && !list[next].id.startsWith('daily_') ? lastTime(data, list[next].anim, date) : null
+  const next = pickNext(list, (e) => (isDone(e) ? 'done' : slotDone(session, e.id).length > 0 ? 'partial' : 'none'))
+  // what each place in the day is done with today: the plan's exercise or the stand-in picked for it
+  const doing = list.map((e) => active(e, session, data.settings))
+  const nextLast = next >= 0 && !list[next].id.startsWith('daily_') ? lastTime(data, doing[next].anim, date) : null
 
   return (
     <div className="space-y-4">
@@ -101,10 +104,10 @@ export function Today({ date, onOpen }: { date: string; onOpen: (list: Exercise[
             >
               <span className="min-w-0 flex-1">
                 <span className="block font-mono text-[11px] font-semibold tracking-[0.12em] opacity-70">{reqDone === 0 && !session ? 'START WITH' : 'UP NEXT'}</span>
-                <span className="display block text-[24px]">{list[next].name}</span>
+                <span className="display block text-[24px]">{doing[next].name}</span>
                 <span className="block font-mono text-[12px] opacity-75">
-                  {list[next].scheme}
-                  {nextLast && ` · last ${setText(nextLast.sets[0], list[next])}`}
+                  {doing[next].scheme}
+                  {nextLast && ` · last ${setText(nextLast.sets[0], doing[next])}`}
                 </span>
               </span>
               <Play size={22} className="shrink-0" fill="currentColor" />
@@ -114,20 +117,22 @@ export function Today({ date, onOpen }: { date: string; onOpen: (list: Exercise[
       </Panel>
 
       <ol className="space-y-2">
-        {list.map((e, i) => {
-          const done = isDone(e)
-          const sets = setsOf(session, e.id)
-          const last = e.id.startsWith('daily_') ? null : lastTime(data, e.anim, date)
-          const bookend = e.id === WARMUP.id || e.id === FINISHER.id
+        {list.map((slot, i) => {
+          const e = doing[i]
+          const done = isDone(slot)
+          const setsIn = slotDone(session, slot.id).length
+          const setsOut = setsIn + setsOf(session, e.id).filter((s) => !s.done).length
+          const last = slot.id.startsWith('daily_') ? null : lastTime(data, e.anim, date)
+          const bookend = slot.id === WARMUP.id || slot.id === FINISHER.id
           return (
-            <li key={e.id}>
+            <li key={slot.id}>
               <button
                 type="button"
                 onClick={() => onOpen(list, i)}
                 className={cx('hud flex w-full items-center gap-3 p-3 text-left transition active:scale-[0.99]', done && 'border-volt/40', i === next && !done && 'border-ink/40')}
               >
                 <span className={cx('grid h-10 w-10 shrink-0 place-items-center rounded-chip font-mono text-[14px] font-bold', done ? 'bg-volt text-bg' : 'border border-line-2 text-muted')}>
-                  {done ? <Check size={18} strokeWidth={3} /> : bookend ? (e.id === WARMUP.id ? 'W' : 'F') : String(list[0] === WARMUP ? i : i + 1).padStart(2, '0')}
+                  {done ? <Check size={18} strokeWidth={3} /> : bookend ? (slot.id === WARMUP.id ? 'W' : 'F') : String(list[0] === WARMUP ? i : i + 1).padStart(2, '0')}
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-2">
@@ -138,11 +143,12 @@ export function Today({ date, onOpen }: { date: string; onOpen: (list: Exercise[
                     {e.scheme} · rest {e.rest}
                     {last && ` · last ${setText(last.sets[0], e)}`}
                   </span>
-                  {!bookend && e.unit !== 'steps' && (
+                  {e !== slot && <span className="mt-0.5 block text-[12px] text-volt">Instead of {slot.name.replace(/^(Warm-Up|Finisher): /, '')}</span>}
+                  {!bookend && e.unit !== 'steps' && e.unit !== 'min' && (
                     <span className="mt-2 flex items-center gap-2">
-                      <Blocks value={doneSets(sets).length} total={sets.length} className="max-w-32 flex-1" />
+                      <Blocks value={setsIn} total={setsOut} className="max-w-32 flex-1" />
                       <span className="font-mono text-[11px] text-muted tnum">
-                        {doneSets(sets).length}/{sets.length}
+                        {setsIn}/{setsOut}
                       </span>
                     </span>
                   )}
