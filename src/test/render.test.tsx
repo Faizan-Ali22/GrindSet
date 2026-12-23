@@ -1,5 +1,5 @@
 // Renders every screen and every exercise once (to HTML, no browser) so a crash in any of them fails the build.
-import { beforeAll, describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { renderToString } from 'react-dom/server'
 import { LazyMotion, domMax } from 'framer-motion'
 import type { ReactNode } from 'react'
@@ -66,6 +66,19 @@ describe('screens render', () => {
     expect(wrap(<Week onTrain={() => {}} />)).toContain('Every session')
     expect(wrap(<Progress />)).toContain('82.6')
     expect(wrap(<Settings />)).toContain('Weaker side')
+  })
+
+  it('Week lists a swap kept for every week in place of the original, on the day it belongs to', () => {
+    vi.useFakeTimers({ now: new Date('2026-12-21T12:00:00') })
+    try {
+      const week = (use = d) => wrap(<Week onTrain={() => {}} />, use)
+      expect(week()).not.toContain('Instead of')
+      const html = week({ ...d, settings: { ...d.settings, swaps: { incline_press: 'smith_incline_press' } } })
+      expect(html).toContain('Smith Machine Incline Press')
+      expect(html.replace(/<!-- -->/g, '')).toContain('Instead of Incline Press')
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('every exercise of every day', () => {

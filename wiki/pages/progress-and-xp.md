@@ -21,6 +21,7 @@ All in `src/lib/progress.ts`, recomputed from `sessions` every time (see [decisi
 - **Level** (`levelOf`): level n starts at 50 × n × (n − 1) XP, so each level needs 100 more than the last. A full training day is about 300 XP.
 - **Tier** (`tierOf`): Rookie 1, Iron 5, Steel 10, Titan 20, Apex 35.
 - **Record** (`records`): a session whose best set beats every earlier set of that lift. Weighted sets compare by estimated one-rep max (Epley: weight × (1 + reps ÷ 30)); unweighted ones by reps or seconds. The first time a lift is logged is never a record.
+- **Week strip** (`weekStatus`): each day is named by the workout done, or picked for today; days with nothing logged show the planned one.
 - **Streak** (`streak`): training days in a row with anything ticked. Weekends neither count nor break it, and today counts only once something is logged.
 - **Progressive overload** (`suggest`): if every set last time reached the top of the rep range, add 2.5 kg and drop to the bottom of the range; otherwise keep the weight and add a rep (or 5 seconds on the plank). The suggestion fills empty fields as faint numbers and is used when a set is ticked with fields left empty.
 - **Faint numbers while logging** (`ghostsFor`): a weight typed on one set carries down to the sets after it; reps come from the suggestion. On an empty field, + starts from `startWeight` (20 kg for barbell lifts, 5 kg for light dumbbell lifts, 40 kg on the leg press, 10 kg otherwise).

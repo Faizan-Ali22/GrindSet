@@ -81,3 +81,7 @@ List of entries: `grep "^## \[" wiki/log.md`
 - Stand-ins log under their own id, so weights, records and suggestions stay apart; sets from either version finish the exercise.
 - 3D: arm and leg IK for moves with fixed hands or feet, new equipment, and the leg press plate now lies against the soles instead of cutting through the shins.
 - `scripts/screens.mjs` tries every stand-in, checks the list fits in every theme and style, and swaps an exercise with the network cut. `scripts/perf.mjs` times opening the list and picking one.
+
+## [2026-12-23] update | Week screen names what you do
+- A swap kept for every week now shows in the Week lists, with what it replaces.
+- The day strip names the workout that was done, or picked for today, instead of always the planned one. See `progress-and-xp`.
