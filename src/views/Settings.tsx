@@ -22,9 +22,8 @@ export function Settings() {
   const [confirm, setConfirm] = useState(false)
   const [error, setError] = useState('')
 
-  const download = () => {
-    downloadBackup(store.data)
-    store.setSettings({ lastBackup: isoDay() })
+  const download = async () => {
+    if (await downloadBackup(store.data)) store.setSettings({ lastBackup: isoDay() })
   }
 
   return (

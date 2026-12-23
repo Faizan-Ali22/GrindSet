@@ -1,6 +1,7 @@
 name: Build APK
 
-# Builds an Android app of GrindSet for personal use. Run it by hand from the Actions tab.
+# Builds an Android app for personal use that opens the live site, so a push to main reaches it through
+# the same Update banner as the browser. Run it by hand, only when this file or the app icon changes.
 on:
   workflow_dispatch:
 
@@ -21,48 +22,33 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - run: npm ci
-      - run: npm test
-      - name: Build the web app
-        run: npm run build
-        env:
-          BASE_PATH: ./
-
-      - name: Adapt the web app for Android
+      # shown only if the very first start has no internet; after that the site's service worker covers offline
+      - name: Page for a first start with no internet
         run: |
-          # the APK already holds every file, so the offline service worker is not needed
-          rm dist/sw.js
-          # Android apps can't save browser downloads: send the backup file to the share sheet instead
-          cat > dist/android-backup.js <<'JS'
-          (function () {
-            var click = HTMLAnchorElement.prototype.click
-            HTMLAnchorElement.prototype.click = function () {
-              var cap = window.Capacitor
-              if (!this.download || this.href.indexOf('blob:') !== 0 || !cap || !cap.nativePromise) return click.call(this)
-              var name = this.download
-              fetch(this.href)
-                .then(function (r) { return r.text() })
-                .then(function (text) {
-                  return cap.nativePromise('Filesystem', 'writeFile', { path: name, data: text, directory: 'CACHE', encoding: 'utf8' })
-                })
-                .then(function (file) { return cap.nativePromise('Share', 'share', { title: name, files: [file.uri] }) })
-                .catch(function (e) {
-                  if (!/cancel/i.test(String(e && e.message))) alert('Backup failed: ' + ((e && e.message) || e))
-                })
-            }
-          })()
-          JS
-          sed -i 's|<head>|<head><script src="./android-backup.js"></script>|' dist/index.html
-          grep -q android-backup.js dist/index.html
+          mkdir www
+          cat > www/index.html <<'HTML'
+          <!doctype html>
+          <meta name="viewport" content="width=device-width, initial-scale=1">
+          <title>GrindSet</title>
+          <body style="background:#0b0c0e;color:#eee;font:18px sans-serif;text-align:center;padding:30vh 24px 0">
+          <p>GrindSet couldn't load. Connect to the internet and try again.</p>
+          <button style="font:inherit;padding:14px 24px" onclick="location.replace('https://faizan-ali22.github.io/GrindSet/')">Try again</button>
+          HTML
 
       - name: Create the Android project
         run: |
+          npm ci
           npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/filesystem@7 @capacitor/share@7
           cat > capacitor.config.json <<'JSON'
           {
             "appId": "com.faizan.grindset",
             "appName": "GrindSet",
-            "webDir": "dist",
+            "webDir": "www",
+            "server": {
+              "url": "https://faizan-ali22.github.io",
+              "appStartPath": "/GrindSet/",
+              "errorPath": "index.html"
+            },
             "backgroundColor": "#0b0c0e",
             "android": { "adjustMarginsForEdgeToEdge": "auto" }
           }
