@@ -8,7 +8,8 @@ sources:
 related:
   - progress-and-xp
   - form-demo-3d
-updated: 2026-12-21
+  - alternatives
+updated: 2026-12-23
 ---
 
 # Plan data
@@ -26,5 +27,7 @@ updated: 2026-12-21
 - `unit`: `sec` for the plank, `min` for cardio, `steps` for the rest-day walk; reps otherwise.
 
 ## Changing the plan
+
+A new lift also needs alternatives: `src/lib/swaps.test.tsx` fails until its `anim` has at least three in `src/data/alternatives.ts` (see [alternatives](alternatives.md)).
 
 Edit the data, then run `npm test`: `src/lib/schedule.test.ts` checks ids are unique, every exercise has a 3D demo and the Push day still reads as written. Update that test on purpose when the plan changes.

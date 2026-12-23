@@ -9,7 +9,7 @@ if (process.argv.includes('--print')) {
   const browser = await chromium.launch()
   const page = await browser.newPage({ viewport: { width: 640, height: 900 } })
   for (const f of readdirSync('screens').filter((f) => f.endsWith('.png')).sort()) {
-    await page.setContent(`<body style="margin:0;background:#000"><img id="i" style="max-width:${f.startsWith('stage-') ? 640 : 400}px" src="data:image/png;base64,${readFileSync(`screens/${f}`).toString('base64')}"></body>`)
+    await page.setContent(`<body style="margin:0;background:#000"><img id="i" style="max-width:${/^(stage|swap)-/.test(f) ? 640 : 400}px" src="data:image/png;base64,${readFileSync(`screens/${f}`).toString('base64')}"></body>`)
     const jpg = await page.locator('#i').screenshot({ type: 'jpeg', quality: 55 })
     console.log(`=== ${f} ${jpg.toString('base64')}`)
   }
@@ -93,6 +93,92 @@ try {
     await page.waitForSelector('[role=dialog]', { state: 'detached', timeout: 5000 }).catch(() => errors.push(`${label}: exercise screen didn't close`))
   }
 
+  // the alternatives: open the list, then try every stand-in once and take its 3D demo
+  const load = (what) => page.waitForFunction(() => !document.body.innerText.includes('LOADING 3D'), null, { timeout: 15000 }).catch(() => errors.push(`${what}: 3D never loaded`))
+  const scrollTo = (y) => page.locator('[role=dialog] .overflow-y-auto').evaluate((el, y) => el.scrollTo(0, y), y)
+  const panel = page.getByRole('region', { name: 'Alternatives' })
+  /** nothing in the list is cut off sideways, and every button is big enough to hit */
+  const fits = async (what) => {
+    const bad = await panel.evaluate((el) => {
+      const out = []
+      if (el.scrollWidth > el.clientWidth + 1) out.push('wider than the screen')
+      for (const b of el.querySelectorAll('button')) {
+        const r = b.getBoundingClientRect()
+        if (r.height < 43.5) out.push(`"${b.innerText.slice(0, 30)}" is ${Math.round(r.height)} px tall`)
+        if (b.scrollWidth > b.clientWidth + 1) out.push(`"${b.innerText.slice(0, 30)}" is cut off`)
+      }
+      return out
+    })
+    for (const b of bad) errors.push(`${what}: ${b}`)
+  }
+  const seen = new Set()
+  let swaps = 0
+  for (const [di, label] of days.entries()) {
+    await page.getByRole('radio', { name: new RegExp(`^${label}`) }).first().click()
+    await page.locator('ol button').first().click()
+    await page.waitForSelector('[data-stage]')
+    for (let i = 0; ; i++) {
+      const original = await page.locator('[role=dialog] h2').innerText()
+      await panel.getByRole('button', { name: /do this one/ }).click()
+      const names = await panel.locator('h3').allInnerTexts()
+      if (names.length < 3) errors.push(`${label} ${original}: only ${names.length} alternatives`)
+      await fits(`${label} ${original}`)
+      if (di === 0 && i === 1) {
+        await page.waitForTimeout(300)
+        await scrollTo(330)
+        await page.waitForTimeout(200)
+        await shot('14-alternatives-open')
+      }
+      for (const [n, name] of names.entries()) {
+        if (seen.has(name)) continue
+        seen.add(name)
+        if (!(await panel.locator('h3').count())) await panel.getByRole('button', { name: /Other options|do this one/ }).click()
+        await panel.getByRole('button', { name: `Use ${name} today` }).click()
+        await page.waitForFunction((n) => document.querySelector('[role=dialog] h2')?.textContent === n, name, { timeout: 5000 })
+        await load(name)
+        await page.waitForTimeout(700)
+        await page.locator('[data-stage]').screenshot({ path: `${OUT}/swap-${pad(di + 1)}-${pad(i)}-${n + 1}-${name.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.png` })
+        await fits(name)
+        swaps++
+        if (name === 'Smith Machine Incline Press') {
+          await page.waitForTimeout(3500) // let the "Swapped to" message go
+          await shot('15-alternative-picked')
+          await page.getByRole('button', { name: 'Set 1 not done' }).click()
+          await scrollTo(600)
+          await page.waitForTimeout(400)
+          await shot('16-alternative-sets')
+          await page.getByRole('button', { name: 'Set 1 done' }).click()
+        }
+      }
+      const next = page.getByRole('button', { name: 'Next exercise' })
+      if (await next.isDisabled()) break
+      await next.click()
+      await page.waitForFunction((o) => document.querySelector('[role=dialog] h2')?.textContent !== o, original, { timeout: 5000 }).catch(() => {})
+      await page.waitForTimeout(150)
+    }
+    await page.getByRole('button', { name: 'Close', exact: true }).click()
+    await page.waitForSelector('[role=dialog]', { state: 'detached', timeout: 5000 }).catch(() => errors.push(`${label}: exercise screen didn't close`))
+    if (di === 0) await shot('17-today-with-swaps')
+  }
+  console.log(`tried ${swaps} alternatives`)
+
+  // offline: with the service worker in place and the network cut, a swap and its 3D demo still work
+  await page.evaluate(() => navigator.serviceWorker?.ready).catch(() => {})
+  await page.waitForTimeout(1500)
+  await ctx.setOffline(true)
+  await page.reload()
+  await page.waitForSelector('text=Daily quest', { timeout: 8000 }).catch(() => errors.push("offline: the app didn't open"))
+  await page.getByRole('radio', { name: /^Lower/ }).first().click()
+  await page.locator('ol button').nth(1).click()
+  await panel.getByRole('button', { name: /Other options|do this one/ }).click()
+  await panel.getByRole('button', { name: /^Use / }).first().click()
+  await load('offline swap')
+  await page.waitForTimeout(700)
+  await shot('18-offline-swap')
+  await page.getByRole('button', { name: 'Close', exact: true }).click()
+  await page.waitForSelector('[role=dialog]', { state: 'detached', timeout: 5000 }).catch(() => {})
+  await ctx.setOffline(false)
+
   for (const [i, tab] of ['Week', 'Progress', 'Settings'].entries()) {
     await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: tab }).click()
     await page.waitForTimeout(500)
@@ -114,6 +200,10 @@ try {
     await page.waitForFunction(() => !document.body.innerText.includes('LOADING 3D'), null, { timeout: 15000 }).catch(() => errors.push(`${theme}: 3D never loaded`))
     await page.waitForTimeout(900)
     await shot(`10-sheet-${theme.toLowerCase()}`)
+    await panel.getByRole('button', { name: /Other options|do this one/ }).click()
+    await scrollTo(330)
+    await page.waitForTimeout(200)
+    await shot(`19-alternatives-${theme.toLowerCase()}`)
     await page.getByRole('button', { name: 'Close', exact: true }).click()
     await page.waitForSelector('[role=dialog]', { state: 'detached', timeout: 5000 }).catch(() => errors.push(`${theme}: exercise screen didn't close`))
   }
@@ -139,6 +229,11 @@ try {
     await page.waitForFunction(() => !document.body.innerText.includes('LOADING 3D'), null, { timeout: 15000 }).catch(() => errors.push(`${style}: 3D never loaded`))
     await page.waitForTimeout(900)
     await shot(`12-style-${slug}-exercise`)
+    await panel.getByRole('button', { name: /Other options|do this one/ }).click()
+    await fits(style)
+    await scrollTo(330)
+    await page.waitForTimeout(200)
+    await shot(`20-alternatives-${slug}`)
     await page.getByRole('button', { name: 'Close', exact: true }).click()
     await page.waitForSelector('[role=dialog]', { state: 'detached', timeout: 5000 }).catch(() => errors.push(`${style}: exercise screen didn't close`))
   }

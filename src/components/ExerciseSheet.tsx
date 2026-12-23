@@ -13,6 +13,9 @@ import { Btn, IconBtn, Stepper, cx } from './ui'
 import { ErrorBoundary } from './ErrorBoundary'
 import type { CamName, FrameInfo } from '../three/FormStage'
 import { specFor } from '../three/anims'
+import { active, slotDone } from '../lib/swaps'
+import { MOVES } from '../data/moves'
+import { SwapPanel } from './SwapPanel'
 
 const FormStage = lazy(() => import('../three/FormStage'))
 
@@ -124,9 +127,11 @@ function SetRows({ ex, date }: { ex: Exercise; date: string }) {
   const plan = useMemo(() => suggest(ex, last), [ex, last])
   const best = useMemo(() => Math.max(0, ...history(data, ex.anim).filter((h) => h.date < date).flatMap((h) => h.sets.map(setScore))), [data, ex.anim, date])
   const timed = ex.unit === 'sec'
-  const weighted = !timed && ex.unit !== 'steps'
-  const step = SMALL_STEP.has(ex.anim) ? 1 : 2.5
-  const doneCount = doneSets(sets).length
+  const weighted = !timed && ex.unit !== 'steps' && ex.unit !== 'min' && !ex.body
+  const step = MOVES[ex.anim]?.step ?? (SMALL_STEP.has(ex.anim) ? 1 : 2.5)
+  // sets done today with another version of this exercise still count toward it
+  const elsewhere = slotDone(session, ex.slot ?? ex.id).length - doneSets(sets).length
+  const doneCount = doneSets(sets).length + elsewhere
   const s = data.settings
   const ghosts = ghostsFor(sets, plan.sets)
 
@@ -142,7 +147,7 @@ function SetRows({ ex, date }: { ex: Exercise; date: string }) {
     const logged = { w: sets[i].w ?? ghost?.w ?? null, r: sets[i].r ?? ghost?.r ?? null, done: true }
     const record = best > 0 && setScore(logged) > best + 1e-9
     toast(record ? `New record · +${XP.set + XP.record} XP` : `+${XP.set} XP`, 'xp')
-    if (i < sets.length - 1 || doneCount + 1 < sets.length) rest.start(ex.restSec, ex.name)
+    if (i < sets.length - 1 || doneCount + 1 < sets.length + elsewhere) rest.start(ex.restSec, ex.name)
   }
 
   return (
@@ -175,9 +180,9 @@ function SetRows({ ex, date }: { ex: Exercise; date: string }) {
                 label={unitLabel(ex)}
                 value={set.r}
                 ghost={ghost?.r}
-                start={timed ? 30 : ex.unit === 'steps' ? 8000 : 10}
+                start={timed || ex.unit === 'min' ? 30 : ex.unit === 'steps' ? 8000 : 10}
                 step={timed ? 5 : ex.unit === 'steps' ? 500 : 1}
-                max={ex.unit === 'steps' ? 100000 : timed ? 600 : 100}
+                max={ex.unit === 'steps' ? 100000 : timed || ex.unit === 'min' ? 600 : 100}
                 onChange={(v) => store.updateSet(date, ex.id, i, { r: v })}
                 dim={set.done}
               />
@@ -210,7 +215,8 @@ function SetRows({ ex, date }: { ex: Exercise; date: string }) {
         </Btn>
       </div>
       <p className="mt-2 text-[12px] text-faint">
-        {doneCount}/{sets.length} sets · plan {ex.scheme} · needs {minSets(ex)} to count
+        {doneCount}/{sets.length + elsewhere} sets · plan {ex.scheme} · needs {minSets(ex)} to count
+        {elsewhere > 0 && ` · ${elsewhere} done with another version`}
       </p>
     </div>
   )
@@ -244,15 +250,17 @@ function Bookend({ ex, date, which }: { ex: Exercise; date: string; which: 'warm
 }
 
 export function ExerciseSheet({ list, index, date, onIndex, onClose }: { list: Exercise[]; index: number; date: string; onIndex: (i: number) => void; onClose: () => void }) {
-  const ex = list[index]
+  const slot = list[index]
   const { data } = useData()
+  const session = data.sessions[date]
+  const ex = active(slot, session, data.settings)
   const side = data.settings.weakerSide
-  const bookend = ex.id === 'daily_warmup' ? 'warmup' : ex.id === 'daily_finisher' ? 'finisher' : null
+  const bookend = slot.id === 'daily_warmup' ? 'warmup' : slot.id === 'daily_finisher' ? 'finisher' : null
   const scroller = useRef<HTMLDivElement>(null)
   // braces matter: newer browsers return a promise from scrollTo, and an effect may only return a cleanup function
   useEffect(() => {
     scroller.current?.scrollTo({ top: 0 })
-  }, [index])
+  }, [index, ex.id])
 
   return (
     <m.div
@@ -286,6 +294,7 @@ export function ExerciseSheet({ list, index, date, onIndex, onClose }: { list: E
         <ErrorBoundary key={ex.id} onReset={onClose}>
           <div className="mx-auto max-w-xl space-y-3">
             <Stage ex={ex} />
+            <SwapPanel slot={slot} ex={ex} date={date} />
             <dl className="hud flex divide-x divide-line">
               {[
                 ['Plan', ex.scheme],
@@ -329,7 +338,7 @@ export function ExerciseSheet({ list, index, date, onIndex, onClose }: { list: E
             <AnimatePresence>
               {index < list.length - 1 && (
                 <Btn size="lg" tone="volt" className="w-full" onClick={() => onIndex(index + 1)}>
-                  Next: {list[index + 1].name} <ChevronRight size={18} />
+                  Next: {active(list[index + 1], session, data.settings).name} <ChevronRight size={18} />
                 </Btn>
               )}
             </AnimatePresence>

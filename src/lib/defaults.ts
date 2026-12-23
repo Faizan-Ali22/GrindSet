@@ -10,6 +10,7 @@ export const defaultSettings = (): Settings => ({
   style: 'hud',
   startDay: 1,
   lastBackup: null,
+  swaps: {},
 })
 
 export const emptyData = (): AppData => ({ v: 1, sessions: {}, weights: [], settings: defaultSettings() })

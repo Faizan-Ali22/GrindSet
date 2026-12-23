@@ -104,9 +104,10 @@ export default function FormStage({ anim, cam, playing, speed, quality, onFrame,
       const j = place(spec, poseAt(spec, t).pose)
       const extra: V3[] = []
       // a barbell sticks out well past the hands, so keep its plates in the picture
-      if (spec.grip === 'barbell' || spec.grip === 'back-bar' || spec.grip === 'hip-bar') {
-        const c = spec.grip === 'barbell' ? scale(add(j.side.L.hand, j.side.R.hand), 0.5) : spec.grip === 'back-bar' ? j.neck : j.pelvis
-        extra.push(add(c, [0.85, 0.2, 0]), add(c, [-0.85, 0.2, 0]))
+      if (spec.grip === 'barbell' || spec.grip === 'back-bar' || spec.grip === 'hip-bar' || spec.grip === 'ez' || spec.grip === 'trap') {
+        const c = !spec.grip.endsWith('-bar') ? scale(add(j.side.L.hand, j.side.R.hand), 0.5) : spec.grip === 'back-bar' ? j.neck : j.pelvis
+        const w = spec.grip === 'ez' ? 0.55 : 0.85
+        extra.push(add(c, [w, 0.2, 0]), add(c, [-w, 0.2, 0]))
       }
       if (spec.pulley) extra.push(spec.pulley)
       return [...points(j), ...extra]

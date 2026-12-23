@@ -36,6 +36,8 @@ export interface Leg {
 export interface Pose {
   pitch?: number
   yaw?: number
+  /** turn about the body's own forward axis: 90 lies on the left side */
+  roll?: number
   /** pelvis position; with ground 'feet' only y is ignored */
   x?: number
   y?: number
@@ -110,7 +112,7 @@ export interface Joints {
 
 /** joint positions for a pose, before any floor contact is applied */
 export function solve(p: Pose): Joints {
-  const root = mul(ry(p.yaw ?? 0), rx(p.pitch ?? 0))
+  const root = mul(ry(p.yaw ?? 0), mul(rz(p.roll ?? 0), rx(p.pitch ?? 0)))
   const pelvis: V3 = [p.x ?? 0, p.y ?? 0.93, p.z ?? 0]
   const chest = mul(root, rx(p.lean ?? 0))
   const neck = add(pelvis, apply(chest, [0, BODY.spine, 0]))
@@ -148,6 +150,7 @@ export function mix(a: Pose, b: Pose, t: number): Pose {
   return {
     pitch: num(a.pitch, b.pitch, t),
     yaw: num(a.yaw, b.yaw, t),
+    roll: num(a.roll, b.roll, t),
     x: num(a.x, b.x, t),
     y: num(a.y, b.y, t, 0.93),
     z: num(a.z, b.z, t),

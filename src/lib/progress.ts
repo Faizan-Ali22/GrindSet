@@ -2,7 +2,9 @@
 // so the numbers can't drift from the log and an import or a deleted set is always counted right.
 import type { AppData, Exercise, Session, SetLog } from './types'
 import { addDays, isoDay, weekStart } from './dates'
-import { EXERCISES, dayById, dayFor, isTrainingDay, minSets, required, targetRange } from './schedule'
+import { exerciseById, slotDone } from './swaps'
+import { MOVES } from '../data/moves'
+import { dayById, dayFor, isTrainingDay, minSets, required, targetRange } from './schedule'
 
 export const XP = { set: 10, warmup: 20, finisher: 30, clear: 100, restClear: 40, record: 25 } as const
 
@@ -15,10 +17,10 @@ export function setScore(s: SetLog): number {
   return r
 }
 
-/** every required exercise of the day has at least its minimum sets done */
+/** every required exercise of the day has at least its minimum sets done, with the plan's exercise or a stand-in */
 export function isCleared(session: Session): boolean {
   const day = dayById(session.day)
-  return required(day).every((e) => doneSets(session.sets[e.id]).length >= minSets(e))
+  return required(day).every((e) => slotDone(session, e.id).length >= minSets(e))
 }
 
 /** any work at all logged that day */
@@ -36,7 +38,7 @@ export function records(data: AppData): Map<string, Set<string>> {
   for (const s of byDate(data)) {
     const today = new Map<string, number>()
     for (const [id, list] of Object.entries(s.sets)) {
-      const e = EXERCISES[id]
+      const e = exerciseById(id)
       if (!e) continue
       for (const set of doneSets(list)) today.set(e.anim, Math.max(today.get(e.anim) ?? 0, setScore(set)))
     }
@@ -132,7 +134,7 @@ export function history(data: AppData, move: string): Entry[] {
   const out: Entry[] = []
   for (const s of byDate(data)) {
     const sets = Object.entries(s.sets)
-      .filter(([id]) => EXERCISES[id]?.anim === move)
+      .filter(([id]) => exerciseById(id)?.anim === move)
       .flatMap(([, l]) => doneSets(l))
     if (sets.length) out.push({ date: s.date, sets })
   }
@@ -202,6 +204,8 @@ export function ghostsFor(sets: Pick<SetLog, 'w' | 'r'>[], plan: Ghost[]): Ghost
 
 /** where the + button starts from on an empty weight: an empty barbell, a light dumbbell, or a machine's first plate */
 export function startWeight(anim: string): number {
+  const own = MOVES[anim]?.start
+  if (own) return own
   if (['incline_press', 'flat_press', 'ohp', 'deadlift', 'smith_squat', 'tbar_row', 'hip_thrust'].includes(anim)) return 20
   if (['lateral_raise', 'hammer_curl', 'hammer_curl_single', 'incline_curl', 'oh_triceps_ext', 'pec_fly'].includes(anim)) return 5
   if (['leg_press_mid', 'leg_press_high'].includes(anim)) return 40

@@ -8,7 +8,8 @@ sources:
 related:
   - plan-data
   - architecture-overview
-updated: 2026-12-21
+  - alternatives
+updated: 2026-12-23
 ---
 
 # Progress and XP
@@ -16,7 +17,7 @@ updated: 2026-12-21
 All in `src/lib/progress.ts`, recomputed from `sessions` every time (see [decisions](decisions.md)).
 
 - **XP** (`XP`): 10 a ticked set, 20 warm-up, 30 finisher, 100 for clearing a training day (40 for the rest-day walk), 25 a record.
-- **Clearing a day** (`isCleared`): every non-optional exercise has at least its minimum sets ticked.
+- **Clearing a day** (`isCleared`): every non-optional exercise has at least its minimum sets ticked. Sets done with a stand-in count too (`slotDone` in `src/lib/swaps.ts`); its weights, records and suggestions stay its own.
 - **Level** (`levelOf`): level n starts at 50 × n × (n − 1) XP, so each level needs 100 more than the last. A full training day is about 300 XP.
 - **Tier** (`tierOf`): Rookie 1, Iron 5, Steel 10, Titan 20, Apex 35.
 - **Record** (`records`): a session whose best set beats every earlier set of that lift. Weighted sets compare by estimated one-rep max (Epley: weight × (1 + reps ÷ 30)); unweighted ones by reps or seconds. The first time a lift is logged is never a record.
