@@ -87,7 +87,7 @@ describe('screens render', () => {
           const html = wrap(<ExerciseSheet list={list} index={i} date="2026-12-28" onIndex={() => {}} onClose={() => {}} />, picked)
           expect(html, a.key).toContain(swapped(slot, a.key).name)
           expect(html, a.key).toContain('Instead of')
-          expect(html, a.key).toContain('Use this every week')
+          expect(html, a.key).toContain('Every week')
         }
       })
     }

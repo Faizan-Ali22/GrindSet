@@ -97,6 +97,7 @@ try {
   const load = (what) => page.waitForFunction(() => !document.body.innerText.includes('LOADING 3D'), null, { timeout: 15000 }).catch(() => errors.push(`${what}: 3D never loaded`))
   const scrollTo = (y) => page.locator('[role=dialog] .overflow-y-auto').evaluate((el, y) => el.scrollTo(0, y), y)
   const panel = page.getByRole('region', { name: 'Alternatives' })
+  const toggle = panel.locator('button[aria-expanded]')
   /** nothing in the list is cut off sideways, and every button is big enough to hit */
   const fits = async (what) => {
     const bad = await panel.evaluate((el) => {
@@ -118,8 +119,15 @@ try {
     await page.locator('ol button').first().click()
     await page.waitForSelector('[data-stage]')
     for (let i = 0; ; i++) {
+      await toggle.click()
+      // the warm-up and finisher keep the swap picked on an earlier tab: put them back first
+      const back = panel.getByRole('button', { name: /^Back to/ })
+      if (await back.count()) {
+        await back.click()
+        await page.waitForTimeout(150)
+        await toggle.click()
+      }
       const original = await page.locator('[role=dialog] h2').innerText()
-      await panel.getByRole('button', { name: /do this one/ }).click()
       const names = await panel.locator('h3').allInnerTexts()
       if (names.length < 3) errors.push(`${label} ${original}: only ${names.length} alternatives`)
       await fits(`${label} ${original}`)
@@ -132,19 +140,25 @@ try {
       for (const [n, name] of names.entries()) {
         if (seen.has(name)) continue
         seen.add(name)
-        if (!(await panel.locator('h3').count())) await panel.getByRole('button', { name: /Other options|do this one/ }).click()
+        if (!(await panel.locator('h3').count())) await toggle.click()
         await panel.getByRole('button', { name: `Use ${name} today` }).click()
         await page.waitForFunction((n) => document.querySelector('[role=dialog] h2')?.textContent === n, name, { timeout: 5000 })
         await load(name)
-        await page.waitForTimeout(700)
+        await page.waitForTimeout(500)
         await page.locator('[data-stage]').screenshot({ path: `${OUT}/swap-${pad(di + 1)}-${pad(i)}-${n + 1}-${name.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.png` })
         await fits(name)
         swaps++
         if (name === 'Smith Machine Incline Press') {
           await page.waitForTimeout(3500) // let the "Swapped to" message go
           await shot('15-alternative-picked')
+          await toggle.click()
+          await fits('picked')
+          await scrollTo(330)
+          await page.waitForTimeout(200)
+          await shot('15b-alternative-options')
+          await toggle.click()
           await page.getByRole('button', { name: 'Set 1 not done' }).click()
-          await scrollTo(600)
+          await scrollTo(330)
           await page.waitForTimeout(400)
           await shot('16-alternative-sets')
           await page.getByRole('button', { name: 'Set 1 done' }).click()
@@ -170,7 +184,7 @@ try {
   await page.waitForSelector('text=Daily quest', { timeout: 8000 }).catch(() => errors.push("offline: the app didn't open"))
   await page.getByRole('radio', { name: /^Lower/ }).first().click()
   await page.locator('ol button').nth(1).click()
-  await panel.getByRole('button', { name: /Other options|do this one/ }).click()
+  await toggle.click()
   await panel.getByRole('button', { name: /^Use / }).first().click()
   await load('offline swap')
   await page.waitForTimeout(700)
@@ -200,7 +214,7 @@ try {
     await page.waitForFunction(() => !document.body.innerText.includes('LOADING 3D'), null, { timeout: 15000 }).catch(() => errors.push(`${theme}: 3D never loaded`))
     await page.waitForTimeout(900)
     await shot(`10-sheet-${theme.toLowerCase()}`)
-    await panel.getByRole('button', { name: /Other options|do this one/ }).click()
+    await toggle.click()
     await scrollTo(330)
     await page.waitForTimeout(200)
     await shot(`19-alternatives-${theme.toLowerCase()}`)
@@ -229,7 +243,7 @@ try {
     await page.waitForFunction(() => !document.body.innerText.includes('LOADING 3D'), null, { timeout: 15000 }).catch(() => errors.push(`${style}: 3D never loaded`))
     await page.waitForTimeout(900)
     await shot(`12-style-${slug}-exercise`)
-    await panel.getByRole('button', { name: /Other options|do this one/ }).click()
+    await toggle.click()
     await fits(style)
     await scrollTo(330)
     await page.waitForTimeout(200)

@@ -164,6 +164,12 @@ describe('swapping', () => {
     for (const id of ['d1_1__', 'd1_1__nope', '__push_up', 'x__push_up', 'constructor', 'd1_1__constructor']) expect(exerciseById(id), id).toBeUndefined()
   })
 
+  it('talks about reps or seconds, not weight, when there is no weight', () => {
+    expect(suggest(exerciseById('d1_2__push_up')!, null).tip).toBe('First time: aim for 10–20 reps with clean form.')
+    expect(suggest(plan('d5_6'), null).tip).toBe('First time: aim for 30–45 seconds with clean form.')
+    expect(suggest(exerciseById(smith)!, null).tip).toContain('pick a weight')
+  })
+
   it('starts + from a sensible weight', () => {
     expect(startWeight('smith_flat_press')).toBe(20)
     expect(startWeight('cable_lateral_raise')).toBe(2.5)

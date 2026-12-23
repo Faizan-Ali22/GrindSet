@@ -21,20 +21,18 @@ function FitChip({ fit }: { fit: Fit }) {
 /** what a swap does for each of the two goals */
 function Impact({ alt }: { alt: Alt }) {
   return (
-    <dl className="mt-2 space-y-1.5 text-[14px] leading-snug">
-      <div className="flex gap-2">
-        <dt className="mt-0.5 shrink-0 text-volt">
-          <Dumbbell size={15} aria-hidden />
-          <span className="sr-only">Muscle</span>
+    <dl className="mt-2 space-y-2 text-[14px] leading-snug">
+      <div>
+        <dt className="flex items-center gap-1.5 text-[13px] font-semibold text-volt">
+          <Dumbbell size={14} aria-hidden /> Muscle
         </dt>
-        <dd className="text-ink">{alt.muscle}</dd>
+        <dd className="mt-0.5 text-ink">{alt.muscle}</dd>
       </div>
-      <div className="flex gap-2">
-        <dt className="mt-0.5 shrink-0 text-ember">
-          <Flame size={15} aria-hidden />
-          <span className="sr-only">Fat loss</span>
+      <div>
+        <dt className="flex items-center gap-1.5 text-[13px] font-semibold text-ember">
+          <Flame size={14} aria-hidden /> Fat loss
         </dt>
-        <dd className="text-muted">{fatLossOf(alt)}</dd>
+        <dd className="mt-0.5 text-muted">{fatLossOf(alt)}</dd>
       </div>
     </dl>
   )
@@ -62,23 +60,6 @@ export function SwapPanel({ slot, ex, date }: { slot: Exercise; ex: Exercise; da
 
   return (
     <section className="hud p-3" aria-label="Alternatives">
-      {current && (
-        <div className="mb-3">
-          <div className="flex items-start justify-between gap-3">
-            <p className="text-[14px] text-muted">
-              Instead of <span className="font-semibold text-ink">{slotName}</span>
-            </p>
-            <FitChip fit={current.fit} />
-          </div>
-          <Impact alt={current} />
-          <div className="mt-1 border-t border-line">
-            <Toggle on={always} onChange={(v) => store.swap(date, slot, current.key, v)} label="Use this every week" hint={always ? `Always replaces ${slotName}` : 'Off: this swap is for today only'} />
-          </div>
-          <Btn className="w-full" onClick={() => pick(null)}>
-            <Undo2 size={15} /> Back to {slotName}
-          </Btn>
-        </div>
-      )}
       {!current && weekly && (
         <div className="mb-3 border-b border-line pb-3">
           <p className="text-[14px] text-muted">
@@ -92,15 +73,28 @@ export function SwapPanel({ slot, ex, date }: { slot: Exercise; ex: Exercise; da
       <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls={listId} className="flex min-h-11 w-full items-center gap-3 text-left">
         <Repeat2 size={18} className="shrink-0 text-volt" />
         <span className="min-w-0 flex-1">
-          <span className="block text-[15px] font-semibold text-ink">{current ? 'Other options' : 'Can’t do this one?'}</span>
+          <span className="block text-[15px] font-semibold text-ink">{current ? `Instead of ${slotName}` : 'Can’t do this one?'}</span>
           <span className="block text-[13px] text-muted">
-            {current ? `${alts.length - 1} more` : `${alts.length} alternatives`}, with what each does for you
+            {current ? `${always ? 'Every week' : 'Today only'}. See what it does, change it or go back` : `${alts.length} alternatives, with what each does for you`}
           </span>
         </span>
         <ChevronDown size={18} className={cx('shrink-0 text-faint transition', open && 'rotate-180')} />
       </button>
       {open && (
         <div id={listId}>
+          {current && (
+            <div className="mt-2 border-t border-line pt-3">
+              <div className="flex items-start justify-between gap-3">
+                <h3 className="text-[16px] leading-tight font-semibold text-ink">{ex.name}</h3>
+                <FitChip fit={current.fit} />
+              </div>
+              <Impact alt={current} />
+              <Toggle on={always} onChange={(v) => store.swap(date, slot, current.key, v)} label="Use this every week" hint={always ? `Always replaces ${slotName}` : 'Off: this swap is for today only'} />
+              <Btn className="mb-1 w-full" onClick={() => pick(null)}>
+                <Undo2 size={15} /> Back to {slotName}
+              </Btn>
+            </div>
+          )}
           <ul className="mt-2 divide-y divide-line border-t border-line">
             {alts
               .filter((a) => a.key !== now)

@@ -159,7 +159,8 @@ export function suggest(e: Exercise, last: Entry | null): { sets: { w: number | 
   const range = targetRange(e.scheme)
   if (!last || !last.sets.length) {
     const r = range ? range.min : null
-    return { sets: Array.from({ length: n }, () => ({ w: null, r })), tip: range ? `First time: pick a weight you can do ${range.min}–${range.max} times with clean form.` : 'First time: log what you do.' }
+    const own = e.unit === 'sec' || e.body
+    return { sets: Array.from({ length: n }, () => ({ w: null, r })), tip: range && own ? `First time: aim for ${range.min}–${range.max}${e.unit === 'sec' ? ' seconds' : ' reps'} with clean form.` : range ? `First time: pick a weight you can do ${range.min}–${range.max} times with clean form.` : 'First time: log what you do.' }
   }
   const lastSets = last.sets
   const top = range?.max ?? Math.max(...lastSets.map((s) => s.r ?? 0))
@@ -178,7 +179,7 @@ export function suggest(e: Exercise, last: Entry | null): { sets: { w: number | 
     allTop && weighted
       ? `You hit ${top}${unit} on every set. Add ${STEP_KG} kg today.`
       : allTop
-        ? `You hit the top of the range on every set. Go for a little more today.`
+        ? `You hit the top of the range on every set. Go for a little more today${e.body && e.unit !== 'sec' ? ', or make it harder' : ''}.`
         : `Same weight, try one more rep${e.unit === 'sec' ? ' (or 5 more seconds)' : ''} than last time.`
   return { sets, tip }
 }
