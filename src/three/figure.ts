@@ -110,11 +110,36 @@ void bend(inout vec3 p, inout vec3 n) {
 }
 `
 
+/** the joints of the body on the stage; there is one body at a time */
+const rows = Array.from({ length: 3 * MOST_JOINTS }, () => new Vector4())
+const real = Array.from({ length: MOST_JOINTS }, () => new Vector4())
+const dual = Array.from({ length: MOST_JOINTS }, () => new Vector4())
+
+// The materials are made once and never thrown away: the graphics card then builds their programs once too, which is the
+// slowest part of showing a demo on a phone.
+let flesh: MeshStandardMaterial | undefined
+function fleshMaterial(map: Texture): MeshStandardMaterial {
+  if (flesh) return flesh
+  const red = new Color(RED)
+  flesh = new MeshStandardMaterial({ map, color: FLESH, roughness: 0.6 })
+  flesh.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, { rows: { value: rows }, real: { value: real }, dual: { value: dual }, red: { value: red } })
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', `#include <common>\n${BEND}`)
+      .replace('#include <beginnormal_vertex>', `vec3 bent = position * ${UNIT};\nvec3 objectNormal = normal;\nbend(bent, objectNormal);\nvMark = mark.x;`)
+      .replace('#include <begin_vertex>', 'vec3 transformed = bent;')
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying float vMark;\nuniform vec3 red;')
+      .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, red, 0.82 * smoothstep(0.0, 1.0, vMark));')
+  }
+  return flesh
+}
+// matte shading: far cheaper per pixel than the body's, and machines look the same with it
+const metal = new MeshLambertMaterial({ vertexColors: true, side: DoubleSide })
+const paints = new Map<number, MeshLambertMaterial>()
+
 class Body {
   readonly mesh: Mesh<BufferGeometry, MeshStandardMaterial>
-  private readonly rows = Array.from({ length: 3 * MOST_JOINTS }, () => new Vector4())
-  private readonly real = Array.from({ length: MOST_JOINTS }, () => new Vector4())
-  private readonly dual = Array.from({ length: MOST_JOINTS }, () => new Vector4())
   private readonly areas: Areas
 
   constructor(
@@ -144,19 +169,7 @@ class Body {
     geometry.setAttribute('uv', new BufferAttribute(places, 2, true))
     geometry.setIndex(new BufferAttribute(index, 1))
 
-    const material = new MeshStandardMaterial({ map, color: FLESH, roughness: 0.6 })
-    const red = new Color(RED)
-    material.onBeforeCompile = (shader) => {
-      Object.assign(shader.uniforms, { rows: { value: this.rows }, real: { value: this.real }, dual: { value: this.dual }, red: { value: red } })
-      shader.vertexShader = shader.vertexShader
-        .replace('#include <common>', `#include <common>\n${BEND}`)
-        .replace('#include <beginnormal_vertex>', `vec3 bent = position * ${UNIT};\nvec3 objectNormal = normal;\nbend(bent, objectNormal);\nvMark = mark.x;`)
-        .replace('#include <begin_vertex>', 'vec3 transformed = bent;')
-      shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', '#include <common>\nvarying float vMark;\nuniform vec3 red;')
-        .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, red, 0.82 * smoothstep(0.0, 1.0, vMark));')
-    }
-    this.mesh = new Mesh(geometry, material)
+    this.mesh = new Mesh(geometry, fleshMaterial(map))
     // the points move in the shader, so three.js can't know where the body is
     this.mesh.frustumCulled = false
   }
@@ -182,7 +195,7 @@ class Body {
       for (let c = 1; c < 4; c++) if (weight[c * n + i] > weight[most * n + i]) most = c
       // a thigh turns with the squat; where its muscles are seen from goes by the hips
       const j = joint[most * n + i]
-      const r = this.real[joints[j].startsWith('thigh') ? joints.indexOf('pelvis') : j]
+      const r = real[joints[j].startsWith('thigh') ? joints.indexOf('pelvis') : j]
       sum.add(v.set(normal[i], normal[n + i], normal[2 * n + i]).applyQuaternion(q.set(r.x, r.y, r.z, r.w)))
       count++
     }
@@ -197,17 +210,16 @@ class Body {
       // from "turn about the joint's centre" to "turn about the origin, then move"
       v.fromArray(pivots[j]).applyQuaternion(q)
       const tx = at[3 * j] - v.x, ty = at[3 * j + 1] - v.y, tz = at[3 * j + 2] - v.z
-      this.rows[3 * j].set(1 - 2 * (y * y + z * z), 2 * (x * y - z * s), 2 * (x * z + y * s), tx)
-      this.rows[3 * j + 1].set(2 * (x * y + z * s), 1 - 2 * (x * x + z * z), 2 * (y * z - x * s), ty)
-      this.rows[3 * j + 2].set(2 * (x * z - y * s), 2 * (y * z + x * s), 1 - 2 * (x * x + y * y), tz)
-      this.real[j].set(x, y, z, s)
-      this.dual[j].set((tx * s + ty * z - tz * y) / 2, (ty * s + tz * x - tx * z) / 2, (tz * s + tx * y - ty * x) / 2, -(tx * x + ty * y + tz * z) / 2)
+      rows[3 * j].set(1 - 2 * (y * y + z * z), 2 * (x * y - z * s), 2 * (x * z + y * s), tx)
+      rows[3 * j + 1].set(2 * (x * y + z * s), 1 - 2 * (x * x + z * z), 2 * (y * z - x * s), ty)
+      rows[3 * j + 2].set(2 * (x * z - y * s), 2 * (y * z + x * s), 1 - 2 * (x * x + y * y), tz)
+      real[j].set(x, y, z, s)
+      dual[j].set((tx * s + ty * z - tz * y) / 2, (ty * s + tz * x - tx * z) / 2, (tz * s + tx * y - ty * x) / 2, -(tx * x + ty * y + tz * z) / 2)
     }
   }
 
   dispose() {
     this.mesh.geometry.dispose()
-    this.mesh.material.dispose()
   }
 }
 
@@ -301,8 +313,6 @@ export async function build(anim: string): Promise<Scene3> {
   const coach = new Body(common, rig as Pack<RigHead>, map)
   root.add(coach.mesh)
 
-  // matte shading: far cheaper per pixel than the body's, and machines look the same with it
-  const metal = new MeshLambertMaterial({ vertexColors: true, side: DoubleSide })
   const shapes = new Map(files.map((f, i) => [f, equipment(packs[i] as Pack<MeshHead>)]))
   const thing = (f: string) => {
     const m = new Mesh(shapes.get(f), metal)
@@ -314,7 +324,6 @@ export async function build(anim: string): Promise<Scene3> {
   const rigid = (head.rigid ?? []).map(thing)
 
   const unit = [new CylinderGeometry(0.5, 0.5, 1, 20), new BoxGeometry(), new SphereGeometry(0.5, 20, 14)]
-  const paints = new Map<number, MeshLambertMaterial>()
   const simple = ([shape, width, depth, tint]: number[]) => {
     let m = paints.get(tint)
     if (!m) paints.set(tint, (m = new MeshLambertMaterial({ color: tint })))
@@ -343,10 +352,8 @@ export async function build(anim: string): Promise<Scene3> {
     facing: (muscle) => coach.facing(muscle),
     dispose: () => {
       coach.dispose()
-      metal.dispose()
       shapes.forEach((s) => s.dispose())
       unit.forEach((g) => g.dispose())
-      paints.forEach((m) => m.dispose())
       ground.material.map?.dispose()
       ground.material.dispose()
       ground.geometry.dispose()

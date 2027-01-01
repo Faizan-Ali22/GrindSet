@@ -29,7 +29,8 @@ A grey anatomical body does every exercise, with the working muscles in red. The
 - `src/three/motion.ts`: where the joints and machine parts are at a moment. `placeAt` maps GrindSet's rep rhythm (`src/lib/tempo.ts`: 1 s drive, squeeze, 3 s lowering, stretch) onto the movement.
 - `src/three/paint.ts`: how red each point of the skin is, with soft edges between muscles.
 - `src/three/figure.ts`: the body and equipment in three.js. The skin is bent in the vertex shader, so a frame costs the processor only the joints.
-- `src/three/FormStage.tsx`: the stage. One WebGL canvas for as long as the exercise sheet is open. Draws only while visible and playing; two directional lights, no more. Pixel ratio capped at 1.5 (1 in battery saver, which also caps at 30 fps) and stepped down by 0.25 to no less than 0.75 when frames come slower than about 21 ms; a phone that still can't keep up gets the next demo without smoothed edges, which halves the work. `npm run perf` measures it. Drag to orbit, pinch or scroll to zoom.
+- `src/lib/warm.ts`: once Today has settled, loads the day's demos and draws the first one out of sight, so a tap shows it at once. Opening the list of alternatives loads theirs. Not with data saver on, or with the 3D demo off.
+- `src/three/FormStage.tsx`: the stage. One WebGL canvas, kept when the exercise sheet closes and used again for the next demo, because making it and the graphics card's programs is the slowest part. The materials in `src/three/figure.ts` are never disposed, for the same reason. Draws only while visible and playing; two directional lights, no more. Pixel ratio capped at 1.5 (1 in battery saver, which also caps at 30 fps) and stepped down by 0.25 to no less than 0.75 when frames come slower than about 21 ms; a phone that still can't keep up gets the next demo without smoothed edges, which halves the work. `npm run perf` measures it. Drag to orbit, pinch or scroll to zoom.
 
 ## Adding a demo
 

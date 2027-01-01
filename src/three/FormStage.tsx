@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react'
 import { DirectionalLight, HemisphereLight, PerspectiveCamera, Scene, Vector3, WebGLRenderer } from 'three'
 import { build, type Scene3 } from './figure'
 import { placeAt } from './motion'
+import { fetchDemo } from './coach'
 import { musclesOf, sideOf } from '../data/muscles'
 import type { Phase } from '../lib/tempo'
 
@@ -41,6 +42,12 @@ const RAD = Math.PI / 180
 let smooth = true
 
 interface Stage {
+  readonly quality: Props['quality']
+  readonly smooth: boolean
+  /** puts the picture on the page and answers to `live`; a stage that isn't on the page draws nothing */
+  enter: (el: HTMLElement, live: { current: Live }) => void
+  leave: () => void
+  lost: () => boolean
   show: (anim: string, muscle: string | null) => void
   setCam: (c: CamName) => void
   light: (muscle: string | null) => void
@@ -50,14 +57,46 @@ interface Stage {
 
 type Live = Pick<Props, 'playing' | 'speed' | 'cam' | 'onFrame' | 'onReady' | 'onFail'>
 
-function makeStage(el: HTMLElement, quality: Props['quality'], live: { current: Live }): Stage {
+/** One stage is kept while no demo is open. Making the picture and the graphics card's programs takes longer than everything
+ *  else, so the next demo takes this one and shows at once. */
+let parked: Stage | null = null
+/** whether a demo is open */
+let open = false
+function takeStage(quality: Props['quality']): Stage {
+  const kept = parked
+  parked = null
+  if (kept && kept.quality === quality && kept.smooth === smooth && !kept.lost()) return kept
+  kept?.dispose()
+  return makeStage(quality)
+}
+function park(stage: Stage) {
+  stage.leave()
+  parked?.dispose()
+  parked = stage
+}
+
+/** gets ready for the demos of the day while the app is idle: the first on a waiting stage, the files of the others */
+export async function warm(anims: string[], quality: Props['quality']) {
+  try {
+    if (!open) {
+      if (!parked) park(makeStage(quality))
+      parked!.show(anims[0], null)
+    }
+  } catch {
+    return // no WebGL
+  }
+  for (const a of anims) await fetchDemo(a)
+}
+
+function makeStage(quality: Props['quality']): Stage {
+  let live: { current: Live } | null = null
+  const sharp = smooth
   const renderer = new WebGLRenderer({ antialias: quality !== 'low' && smooth, alpha: true, powerPreference: 'low-power' })
   let dpr = quality === 'low' ? 1 : Math.min(window.devicePixelRatio || 1, 1.5)
   renderer.setPixelRatio(dpr)
   renderer.setClearColor(0x000000, 0)
   const canvas = renderer.domElement
   canvas.style.cssText = 'width:100%;height:100%;display:block;touch-action:none'
-  el.appendChild(canvas)
 
   const scene = new Scene()
   const camera = new PerspectiveCamera(FOV, 1, 1, 60)
@@ -100,7 +139,7 @@ function makeStage(el: HTMLElement, quality: Props['quality'], live: { current: 
   }
 
   const resize = () => {
-    const w = el.clientWidth || 1, h = el.clientHeight || 1
+    const w = canvas.clientWidth || 2, h = canvas.clientHeight || 2
     renderer.setSize(w, h, false)
     camera.aspect = w / h
   }
@@ -167,7 +206,7 @@ function makeStage(el: HTMLElement, quality: Props['quality'], live: { current: 
 
   function frame(time: number) {
     raf = 0
-    if (!now || !visible || document.visibilityState !== 'visible') return
+    if (!now || !live || !visible || document.visibilityState !== 'visible') return
     const gap = time - prev
     const dt = Math.min(0.1, gap / 1000)
     prev = time
@@ -214,7 +253,7 @@ function makeStage(el: HTMLElement, quality: Props['quality'], live: { current: 
     if (s.playing || moving || time - lastInput < 300) raf = requestAnimationFrame(frame)
   }
   function kick() {
-    if (!raf && !gone) {
+    if (!raf && !gone && live) {
       prev = performance.now()
       raf = requestAnimationFrame(frame)
     }
@@ -224,13 +263,13 @@ function makeStage(el: HTMLElement, quality: Props['quality'], live: { current: 
     resize()
     kick()
   })
-  ro.observe(el)
+  ro.observe(canvas)
   resize()
   const io = new IntersectionObserver(([e]) => {
     visible = e.isIntersecting
     if (visible) kick()
   })
-  io.observe(el)
+  io.observe(canvas)
   const onVis = () => document.visibilityState === 'visible' && kick()
   document.addEventListener('visibilitychange', onVis)
 
@@ -238,7 +277,7 @@ function makeStage(el: HTMLElement, quality: Props['quality'], live: { current: 
     if (!now) return
     now.scene.light(musclesOf(now.anim), muscle, sideOf(now.anim))
     // a muscle picked on the far side of the body: walk round to it
-    if (muscle) {
+    if (muscle && live) {
       setCam(live.current.cam)
       const { x, z } = now.scene.facing(muscle)
       const to = Math.atan2(x, z) / RAD
@@ -248,8 +287,31 @@ function makeStage(el: HTMLElement, quality: Props['quality'], live: { current: 
     kick()
   }
 
+  const restart = () => {
+    setCam(live?.current.cam ?? 'hero')
+    Object.assign(view, goal)
+    t = 0
+    fresh = true
+  }
+
   return {
     kick,
+    quality,
+    smooth: sharp,
+    lost: () => renderer.getContext().isContextLost(),
+    enter: (el, l) => {
+      live = l
+      open = true
+      el.appendChild(canvas)
+      resize()
+    },
+    leave: () => {
+      live = null
+      open = false
+      cancelAnimationFrame(raf)
+      raf = 0
+      canvas.remove()
+    },
     setCam: (c) => {
       setCam(c)
       kick()
@@ -257,6 +319,10 @@ function makeStage(el: HTMLElement, quality: Props['quality'], live: { current: 
     light,
     show: (anim, muscle) => {
       wanted = anim
+      if (now?.anim === anim) {
+        restart()
+        return light(muscle)
+      }
       // an empty stage while the next one loads, so the old movement never stands under the new name
       if (now && now.anim !== anim) {
         scene.remove(now.scene.root)
@@ -278,14 +344,22 @@ function makeStage(el: HTMLElement, quality: Props['quality'], live: { current: 
           home.el = Math.asin(from[1] / Math.hypot(...from)) / RAD
           ;[box.lo, box.hi] = bounds
           target.set((box.lo[0] + box.hi[0]) / 2, (box.lo[1] + box.hi[1]) / 2, (box.lo[2] + box.hi[2]) / 2)
-          setCam(live.current.cam)
-          Object.assign(view, goal)
-          t = 0
-          fresh = true
+          restart()
           scene.add(next.root)
           light(muscle)
+          // not on the page yet: have the programs built now, then draw once out of sight, which sends the body to the
+          // graphics card. Both are slow the first time, and nobody is waiting yet
+          if (!live)
+            void renderer
+              .compileAsync(scene, camera)
+              .then(() => {
+                if (live || gone || now?.anim !== anim) return
+                next.set(0)
+                renderer.render(scene, camera)
+              })
+              .catch(() => {})
         },
-        () => !gone && wanted === anim && live.current.onFail?.('files'),
+        () => !gone && wanted === anim && live?.current.onFail?.('files'),
       )
     },
     dispose: () => {
@@ -312,13 +386,14 @@ export default function FormStage({ anim, cam, muscle, playing, speed, quality, 
   // one stage for as long as the sheet is open: a new exercise only swaps what stands on it
   useEffect(() => {
     try {
-      stage.current = makeStage(host.current!, quality, live)
+      stage.current = takeStage(quality)
+      stage.current.enter(host.current!, live)
     } catch {
       live.current.onFail?.('webgl')
       return
     }
     return () => {
-      stage.current?.dispose()
+      if (stage.current) park(stage.current)
       stage.current = null
     }
   }, [quality])

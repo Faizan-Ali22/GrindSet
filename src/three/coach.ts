@@ -112,6 +112,16 @@ export function load<H extends Head>(file: string): Promise<Pack<H>> {
   return pack as Promise<Pack<H>>
 }
 
+/** fetches and unpacks all an exercise's demo needs, so it opens at once; a failure is left for when it's really opened */
+export async function fetchDemo(anim: string): Promise<void> {
+  try {
+    const clip = await load<ClipHead>(clipFile(anim))
+    await Promise.all(needs(clip.head).map((f) => load(f)))
+  } catch {
+    /* offline: the demo says so itself when it's opened */
+  }
+}
+
 /** every file an exercise's demo needs */
 export function needs(clip: ClipHead): string[] {
   return [...new Set([BODY, clip.rig, ...(clip.prop ? [clip.prop] : []), ...clip.pieces.map((p) => p[0]), ...(clip.rigid ?? [])])]
