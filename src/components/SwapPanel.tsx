@@ -1,9 +1,11 @@
-import { useId, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { Check, ChevronDown, Dumbbell, Flame, Repeat2, Undo2 } from 'lucide-react'
 import type { Exercise } from '../lib/types'
 import { useData } from '../lib/store'
 import { altsFor, fatLossOf, gearOf, swapped } from '../lib/swaps'
 import { FAT_LOSS_RULE, FIT, type Alt, type Fit } from '../data/alternatives'
+import { saveData } from '../lib/warm'
+import { fetchDemo } from '../three/coach'
 import { Btn, Toggle, cx } from './ui'
 
 const FIT_CLS: Record<Fit, string> = {
@@ -43,6 +45,11 @@ export function SwapPanel({ slot, ex, date }: { slot: Exercise; ex: Exercise; da
   const [open, setOpen] = useState(false)
   const listId = useId()
   const alts = altsFor(slot)
+  // while you read the list, get the demos in it ready
+  const demos = open && store.data.settings.stage !== 'off' && !saveData() ? alts.map((a) => a.key).join(' ') : ''
+  useEffect(() => {
+    if (demos) demos.split(' ').forEach((a) => void fetchDemo(a))
+  }, [demos])
   if (!alts.length) return null
   const now = ex.id === slot.id ? null : ex.anim
   const current = alts.find((a) => a.key === now)

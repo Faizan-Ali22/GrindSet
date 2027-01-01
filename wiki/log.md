@@ -90,3 +90,7 @@ List of entries: `grep "^## \[" wiki/log.md`
 - All 104 movements now play on a grey anatomical body with the working muscles in red, stronger where they work harder. Their names stand under the demo; tapping one shows it alone and walks the camera round if it is on the far side. Back and hamstring moves open from behind, so the lit muscle is in view.
 - 92 movements, the body and the equipment come from an open source set (MIT); 12 were made from its parts. `tools/coach/` packs them into `public/coach/`, and the skin is bent on the graphics card. See `form-demo-3d` and ADR 0009.
 - The demos are saved for offline use in the background, in a cache that updates keep. Licences: `public/licenses.txt`, linked from Settings.
+
+## [2027-01-01] update | Demos open faster
+- Faizan: smooth, but a few seconds to load. The body, the machine and the graphics card's programs were only fetched and made after the tap, and made again for every exercise.
+- Now the day's demos are got ready while Today is idle (`src/lib/warm.ts`), the canvas is kept between openings and the materials are shared. On a 4x slowed processor with a 4G connection the first demo went from 1.8 s to 0.6 s, and the next ones from about 0.7 s to 0.3 s.

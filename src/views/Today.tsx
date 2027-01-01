@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { Check, ChevronRight, Play } from 'lucide-react'
 import { DAYS, FINISHER, WARMUP } from '../data/plan'
 import type { Day, Exercise } from '../lib/types'
@@ -6,6 +6,7 @@ import { setsOf, useData } from '../lib/store'
 import { active, slotDone } from '../lib/swaps'
 import { dayById, dayFor, minSets, required } from '../lib/schedule'
 import { isCleared, lastTime, records, sessionXp } from '../lib/progress'
+import { warmDemos } from '../lib/warm'
 import { shortDate } from '../lib/dates'
 import { setText } from '../lib/format'
 import { Blocks, Panel, cx } from '../components/ui'
@@ -48,6 +49,11 @@ export function Today({ date, onOpen }: { date: string; onOpen: (list: Exercise[
   // what each place in the day is done with today: the plan's exercise or the stand-in picked for it
   const doing = list.map((e) => active(e, session, data.settings))
   const nextLast = next >= 0 && !list[next].id.startsWith('daily_') ? lastTime(data, doing[next].anim, date) : null
+
+  const stage = data.settings.stage
+  const first = Math.max(0, next)
+  const demos = [...doing.slice(first), ...doing.slice(0, first)].map((e) => e.anim).join(' ')
+  useEffect(() => warmDemos(demos.split(' '), stage), [demos, stage])
 
   return (
     <div className="space-y-4">
