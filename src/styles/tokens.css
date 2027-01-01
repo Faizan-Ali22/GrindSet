@@ -62,6 +62,11 @@
   --radius-bar: 1px;
 }
 
+/* the red of a working muscle, the same as on the 3D coach (RED in src/three/figure.ts) in every theme */
+:root {
+  --worked: #ff5a4e;
+}
+
 /* Themes. Settings > Theme sets data-theme on <html>; any element with data-theme shows that theme inside it
    (the swatches in Settings). Volt is the palette in @theme above, repeated here so a swatch can show it
    inside another theme. Keep the names in src/lib/themes.ts in step. */

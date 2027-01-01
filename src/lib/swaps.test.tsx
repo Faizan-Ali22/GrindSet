@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { ALTERNATIVES } from '../data/alternatives'
 import { MOVES } from '../data/moves'
 import { DAYS, FINISHER, WARMUP } from '../data/plan'
-import { ANIMS } from '../three/anims'
+import { hasClip } from '../three/coach'
 import { data, fullPush, session, set } from '../test/fixtures'
 import { exportJson, importJson, validate } from './io'
 import { history, isCleared, lastTime, records, startWeight, streak, suggest, totalXp } from './progress'
@@ -46,7 +46,7 @@ describe('alternatives cover the whole plan', () => {
         expect(gearOf(a.key), at).toContain(' · ')
         expect(a.muscle.length, at).toBeGreaterThan(30)
         expect(fatLossOf(a).length, at).toBeGreaterThan(20)
-        expect(ANIMS[a.key], at).toBeDefined()
+        expect(hasClip(a.key), at).toBe(true)
       }
   })
 

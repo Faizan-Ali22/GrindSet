@@ -1,11 +1,10 @@
 // The 3D form demo. Loaded on its own (React.lazy) so three.js never slows the first screen, and it only
 // draws while it's on screen and the tab is visible, to save battery.
-import { cssColor } from '../lib/themes'
 import { useEffect, useRef } from 'react'
-import { AmbientLight, DirectionalLight, Group, HemisphereLight, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Scene, Vector3, WebGLRenderer, ACESFilmicToneMapping } from 'three'
-import { buildFigure, buildKit, blobTexture, floorMesh, materials } from './rig'
-import { place, poseAt, specFor, type Spec } from './anims'
-import { add, points, scale, type V3 } from './skeleton'
+import { DirectionalLight, HemisphereLight, PerspectiveCamera, Scene, Vector3, WebGLRenderer } from 'three'
+import { build, type Scene3 } from './figure'
+import { placeAt } from './motion'
+import { musclesOf, sideOf } from '../data/muscles'
 import type { Phase } from '../lib/tempo'
 
 export type CamName = 'hero' | 'front' | 'side' | 'back' | 'top'
@@ -14,285 +13,323 @@ export interface FrameInfo {
   phase: Phase
   left: number
   progress: number
-  kind: Spec['kind']
+  kind: 'rep' | 'loop' | 'hold'
 }
 
 interface Props {
   anim: string
   cam: CamName
+  /** the muscle to show alone, or null for all */
+  muscle: string | null
   playing: boolean
   speed: number
   /** 'low' draws at 1x pixel density and 30 fps */
   quality: 'auto' | 'low'
   /** called every frame with where the rep is, for the tempo readout */
   onFrame?: (f: FrameInfo) => void
-  /** called once the first frame is drawn */
+  /** called once the first frame of an exercise is drawn */
   onReady?: () => void
-  /** called if WebGL isn't available */
-  onFail?: () => void
+  /** called if WebGL isn't available, or the exercise's files can't be loaded (no connection and not saved yet) */
+  onFail?: (why: 'webgl' | 'files') => void
 }
 
-const ANGLES: Record<CamName, { az: number; el: number }> = {
-  hero: { az: 38, el: 14 },
-  front: { az: 0, el: 6 },
-  side: { az: 90, el: 4 },
-  back: { az: 180, el: 10 },
-  top: { az: 30, el: 62 },
+/** a long lens, so arms and legs keep their proportions */
+const FOV = 12
+const RAD = Math.PI / 180
+
+/** off once a phone couldn't keep up at the lowest resolution: smoothed edges double the work, so the next demo goes without */
+let smooth = true
+
+interface Stage {
+  show: (anim: string, muscle: string | null) => void
+  setCam: (c: CamName) => void
+  light: (muscle: string | null) => void
+  kick: () => void
+  dispose: () => void
 }
 
-export default function FormStage({ anim, cam, playing, speed, quality, onFrame, onReady, onFail }: Props) {
-  const host = useRef<HTMLDivElement>(null)
-  const state = useRef({ playing, speed, cam, onFrame, onReady })
-  state.current = { playing, speed, cam, onFrame, onReady }
-  const api = useRef<{ setCam: (c: CamName) => void; kick: () => void } | null>(null)
+type Live = Pick<Props, 'playing' | 'speed' | 'cam' | 'onFrame' | 'onReady' | 'onFail'>
 
-  useEffect(() => {
-    api.current?.setCam(cam)
-    api.current?.kick()
-  }, [cam])
-  useEffect(() => {
-    api.current?.kick()
-  }, [playing, speed])
+function makeStage(el: HTMLElement, quality: Props['quality'], live: { current: Live }): Stage {
+  const renderer = new WebGLRenderer({ antialias: quality !== 'low' && smooth, alpha: true, powerPreference: 'low-power' })
+  let dpr = quality === 'low' ? 1 : Math.min(window.devicePixelRatio || 1, 1.5)
+  renderer.setPixelRatio(dpr)
+  renderer.setClearColor(0x000000, 0)
+  const canvas = renderer.domElement
+  canvas.style.cssText = 'width:100%;height:100%;display:block;touch-action:none'
+  el.appendChild(canvas)
 
-  useEffect(() => {
-    const el = host.current
-    if (!el) return
-    let renderer: WebGLRenderer
-    try {
-      renderer = new WebGLRenderer({ antialias: quality !== 'low', alpha: true, powerPreference: 'low-power' })
-    } catch {
-      onFail?.()
+  const scene = new Scene()
+  const camera = new PerspectiveCamera(FOV, 1, 1, 60)
+  // soft light from everywhere, a key from above the left shoulder and a rim from behind. Two directional lights only:
+  // each one adds work to every pixel
+  scene.add(new HemisphereLight('#ffffff', '#b4bfcc', 1.7))
+  const key = new DirectionalLight('#ffffff', 2.1)
+  key.position.set(-2.5, 5, 3.5)
+  const rim = new DirectionalLight('#ffffff', 1.1)
+  rim.position.set(2, 2, -3)
+  scene.add(key, rim)
+
+  let now: { anim: string; scene: Scene3 } | null = null
+  let wanted = ''
+  let gone = false
+  let fresh = false
+
+  // ----- camera: angles we ease toward, so preset changes glide instead of jumping -----
+  const home = { az: 38, el: 12 }
+  const view = { az: 38, el: 12, zoom: 1 }
+  const goal = { ...view }
+  const target = new Vector3()
+  const box = { lo: [-0.5, 0, -0.5], hi: [0.5, 1.8, 0.5] }
+
+  const angles = (c: CamName) =>
+    c === 'hero' ? home : c === 'front' ? { az: 0, el: 6 } : c === 'side' ? { az: home.az < 0 ? -90 : 90, el: 5 } : c === 'back' ? { az: 180 * (home.az < 0 ? -1 : 1), el: 12 } : { az: home.az, el: 62 }
+  const setCam = (c: CamName) => {
+    Object.assign(goal, angles(c), { zoom: 1 })
+    // take the short way round
+    while (goal.az - view.az > 180) goal.az -= 360
+    while (goal.az - view.az < -180) goal.az += 360
+  }
+
+  /** how far away the camera has to be to see the whole box from this direction */
+  const distance = (az: number, elv: number) => {
+    const right = [Math.cos(az), 0, -Math.sin(az)]
+    const up = [-Math.sin(az) * Math.sin(elv), Math.cos(elv), -Math.cos(az) * Math.sin(elv)]
+    const half = (d: number[]) => d.reduce((sum, x, i) => sum + Math.abs(x) * (box.hi[i] - box.lo[i]), 0) / 2
+    return (1.04 * Math.max(half(up), half(right) / camera.aspect)) / Math.tan((FOV * RAD) / 2)
+  }
+
+  const resize = () => {
+    const w = el.clientWidth || 1, h = el.clientHeight || 1
+    renderer.setSize(w, h, false)
+    camera.aspect = w / h
+  }
+
+  // ----- fingers -----
+  let lastInput = -1e9
+  const pointers = new Map<number, { x: number; y: number }>()
+  let pinch = 0
+  const zoomTo = (z: number) => (goal.zoom = Math.min(1.8, Math.max(0.4, z)))
+  const onDown = (e: PointerEvent) => {
+    canvas.setPointerCapture(e.pointerId)
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+  }
+  const onMove = (e: PointerEvent) => {
+    const p = pointers.get(e.pointerId)
+    if (!p) return
+    const gap = () => {
+      const [a, b] = [...pointers.values()]
+      return Math.hypot(a.x - b.x, a.y - b.y)
+    }
+    if (pointers.size === 2) {
+      const before = gap()
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+      const after = gap()
+      if (pinch && before > 0) zoomTo(goal.zoom * (before / after))
+      pinch = after
+      kick()
       return
     }
-    let dpr = quality === 'low' ? 1 : Math.min(window.devicePixelRatio || 1, 1.5)
-    renderer.setPixelRatio(dpr)
-    renderer.setClearColor(0x000000, 0)
-    el.appendChild(renderer.domElement)
-    renderer.domElement.style.cssText = 'width:100%;height:100%;display:block;touch-action:none'
+    goal.az -= (e.clientX - p.x) * 0.45
+    goal.el = Math.min(75, Math.max(-5, goal.el + (e.clientY - p.y) * 0.3))
+    view.az = goal.az
+    view.el = goal.el
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    lastInput = performance.now()
+    kick()
+  }
+  const onUp = (e: PointerEvent) => {
+    pointers.delete(e.pointerId)
+    pinch = 0
+  }
+  const onWheel = (e: WheelEvent) => {
+    e.preventDefault()
+    zoomTo(goal.zoom * (1 + e.deltaY * 0.001))
+    kick()
+  }
+  canvas.addEventListener('pointerdown', onDown)
+  canvas.addEventListener('pointermove', onMove)
+  canvas.addEventListener('pointerup', onUp)
+  canvas.addEventListener('pointercancel', onUp)
+  canvas.addEventListener('wheel', onWheel, { passive: false })
 
-    const scene = new Scene()
-    const camera = new PerspectiveCamera(30, 1, 0.1, 50)
-    // studio lighting: a warm key from above front, cool sky and dark floor bounce for the fill, and a rim in the theme's colour.
-    // Two directional lights only: each one adds work to every pixel of the figure
-    renderer.toneMapping = ACESFilmicToneMapping
-    renderer.toneMappingExposure = 1.15
-    scene.add(new HemisphereLight('#dfe8f6', '#1a1c20', 1.15))
-    scene.add(new AmbientLight('#ffffff', 0.12))
-    const key = new DirectionalLight('#fff4e8', 2.1)
-    key.position.set(2.2, 4.2, 3)
-    scene.add(key)
-    const accent = cssColor('--color-volt') || '#c8f03c'
-    const rim = new DirectionalLight(accent, 1.2)
-    rim.position.set(-2.5, 2.6, -3)
-    scene.add(rim)
+  // ----- frames -----
+  let visible = true
+  let raf = 0
+  let t = 0
+  let prev = performance.now()
+  let lastDraw = 0
+  const minGap = quality === 'low' ? 1000 / 30 : 0
+  // a phone that can't keep up draws fewer pixels instead of dropping frames:
+  // watch the average time between frames and step the resolution down (never below 0.75x) until it fits
+  let avg = 16.7
+  let since = 0
 
-    const spec = specFor(anim)
-    const mats = materials(accent)
-    const figure = buildFigure(mats, spec.hi)
-    const kit = buildKit(spec, mats)
-    const floor = floorMesh(accent)
-    const blobTex = blobTexture()
-    const blob = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false }))
-    blob.rotation.x = -Math.PI / 2
-    blob.position.y = 0.002
-    const world = new Group()
-    world.add(floor, blob, kit.root, figure.root)
-    scene.add(world)
-
-    // frame the whole movement: the figure at both ends of the rep, plus the floor under it
-    const all = [0, 1.3, 2.6].flatMap((t) => {
-      const j = place(spec, poseAt(spec, t).pose)
-      const extra: V3[] = []
-      // a barbell sticks out well past the hands, so keep its plates in the picture
-      if (spec.grip === 'barbell' || spec.grip === 'back-bar' || spec.grip === 'hip-bar' || spec.grip === 'ez' || spec.grip === 'trap') {
-        const c = !spec.grip.endsWith('-bar') ? scale(add(j.side.L.hand, j.side.R.hand), 0.5) : spec.grip === 'back-bar' ? j.neck : j.pelvis
-        const w = spec.grip === 'ez' ? 0.55 : 0.85
-        extra.push(add(c, [w, 0.2, 0]), add(c, [-w, 0.2, 0]))
-      }
-      if (spec.pulley) extra.push(spec.pulley)
-      return [...points(j), ...extra]
-    })
-    const lo = [0, 1, 2].map((i) => Math.min(...all.map((p) => p[i])))
-    const hi = [0, 1, 2].map((i) => Math.max(...all.map((p) => p[i])))
-    const target = new Vector3((lo[0] + hi[0]) / 2, Math.max(0.45, (Math.min(lo[1], 0) + hi[1]) / 2), (lo[2] + hi[2]) / 2)
-    const radius = Math.max(0.75, Math.hypot(hi[0] - lo[0], hi[1] - Math.min(lo[1], 0), hi[2] - lo[2]) / 2 + 0.15)
-    floor.position.set(target.x, 0, target.z)
-
-    // orbit: angles we ease toward, so preset changes glide instead of jumping
-    const view = { az: ANGLES[cam].az, el: ANGLES[cam].el, zoom: 1 }
-    const goal = { ...view }
-    let lastInput = -1e9
-    api.current = {
-      kick: () => kick(),
-      setCam: (c) => {
-        goal.az = ANGLES[c].az
-        goal.el = ANGLES[c].el
-        goal.zoom = 1
-        // take the short way round
-        while (goal.az - view.az > 180) goal.az -= 360
-        while (goal.az - view.az < -180) goal.az += 360
-      },
+  function frame(time: number) {
+    raf = 0
+    if (!now || !visible || document.visibilityState !== 'visible') return
+    const gap = time - prev
+    const dt = Math.min(0.1, gap / 1000)
+    prev = time
+    if (gap > 0 && gap < 500) {
+      avg += (gap - avg) * 0.05
+      if (++since > 45 && avg > 21 && dpr > 0.75 && !minGap) {
+        dpr = Math.max(0.75, dpr - 0.25)
+        renderer.setPixelRatio(dpr)
+        resize()
+        since = 0
+        avg = 16.7
+      } else if (since > 45 && avg > 30 && dpr <= 0.75) smooth = false
     }
-
-    const pointers = new Map<number, { x: number; y: number }>()
-    let pinch = 0
-    const canvas = renderer.domElement
-    const onDown = (e: PointerEvent) => {
-      canvas.setPointerCapture(e.pointerId)
-      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
-    }
-    const onMove = (e: PointerEvent) => {
-      const p = pointers.get(e.pointerId)
-      if (!p) return
-      if (pointers.size === 2) {
-        const [a, b] = [...pointers.values()]
-        const d0 = Math.hypot(a.x - b.x, a.y - b.y)
-        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
-        const [c, d] = [...pointers.values()]
-        const d1 = Math.hypot(c.x - d.x, c.y - d.y)
-        if (pinch && d0 > 0) goal.zoom = Math.min(1.8, Math.max(0.55, goal.zoom * (d0 / d1)))
-        kick()
-        pinch = d1
-        return
-      }
-      goal.az -= (e.clientX - p.x) * 0.45
-      goal.el = Math.min(75, Math.max(-5, goal.el + (e.clientY - p.y) * 0.3))
-      view.az = goal.az
-      view.el = goal.el
-      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
-      lastInput = performance.now()
-      kick()
-    }
-    const onUp = (e: PointerEvent) => {
-      pointers.delete(e.pointerId)
-      pinch = 0
-    }
-    const onWheel = (e: WheelEvent) => {
-      e.preventDefault()
-      goal.zoom = Math.min(1.8, Math.max(0.55, goal.zoom * (1 + e.deltaY * 0.001)))
-      kick()
-    }
-    canvas.addEventListener('pointerdown', onDown)
-    canvas.addEventListener('pointermove', onMove)
-    canvas.addEventListener('pointerup', onUp)
-    canvas.addEventListener('pointercancel', onUp)
-    canvas.addEventListener('wheel', onWheel, { passive: false })
-
-    const resize = () => {
-      const w = el.clientWidth || 1, h = el.clientHeight || 1
-      renderer.setSize(w, h, false)
-      camera.aspect = w / h
+    const s = live.current
+    if (s.playing) t += dt * s.speed
+    if (time - lastDraw >= minGap) {
+      lastDraw = time
+      const k = 1 - Math.exp(-dt * 7)
+      view.az += (goal.az - view.az) * k
+      view.el += (goal.el - view.el) * k
+      view.zoom += (goal.zoom - view.zoom) * k
+      const az = view.az * RAD, elv = view.el * RAD
+      const dist = distance(az, elv) * view.zoom
+      camera.position.set(target.x + dist * Math.sin(az) * Math.cos(elv), target.y + dist * Math.sin(elv), target.z + dist * Math.cos(az) * Math.cos(elv))
+      camera.near = Math.max(0.5, dist - 4)
+      camera.far = dist + 4
       camera.updateProjectionMatrix()
+      camera.lookAt(target)
+
+      const { clip } = now.scene
+      const { at, rep } = placeAt(clip, t)
+      now.scene.set(at)
+      renderer.render(scene, camera)
+      s.onFrame?.({ phase: rep.phase, left: rep.left, progress: rep.progress, kind: clip.kind })
+      if (fresh) {
+        fresh = false
+        s.onReady?.()
+      }
     }
-    const ro = new ResizeObserver(() => {
-      resize()
-      kick()
-    })
-    ro.observe(el)
+    // keep drawing while playing, moving the camera, or easing toward a preset
+    const moving = Math.abs(goal.az - view.az) + Math.abs(goal.el - view.el) + 10 * Math.abs(goal.zoom - view.zoom) > 0.01
+    // carry on from this frame's time (kick() restarts the clock, which would hide how long frames really take
+    // and make the reps run slow on a busy phone)
+    if (s.playing || moving || time - lastInput < 300) raf = requestAnimationFrame(frame)
+  }
+  function kick() {
+    if (!raf && !gone) {
+      prev = performance.now()
+      raf = requestAnimationFrame(frame)
+    }
+  }
+
+  const ro = new ResizeObserver(() => {
     resize()
+    kick()
+  })
+  ro.observe(el)
+  resize()
+  const io = new IntersectionObserver(([e]) => {
+    visible = e.isIntersecting
+    if (visible) kick()
+  })
+  io.observe(el)
+  const onVis = () => document.visibilityState === 'visible' && kick()
+  document.addEventListener('visibilitychange', onVis)
 
-    let visible = true
-    const io = new IntersectionObserver(([e]) => {
-      visible = e.isIntersecting
-      if (visible) kick()
-    })
-    io.observe(el)
-    const onVis = () => document.visibilityState === 'visible' && kick()
-    document.addEventListener('visibilitychange', onVis)
-
-    let raf = 0
-    let t = 0
-    let prev = performance.now()
-    let lastDraw = 0
-    let first = true
-    const minGap = quality === 'low' ? 1000 / 30 : 0
-    // a phone that can't keep up draws fewer pixels instead of dropping frames:
-    // watch the average time between frames and step the resolution down (never below 0.75x) until it fits
-    let avg = 16.7
-    let since = 0
-
-    function frame(now: number) {
-      raf = 0
-      if (!visible || document.visibilityState !== 'visible') return
-      const gap = now - prev
-      const dt = Math.min(0.1, gap / 1000)
-      prev = now
-      if (gap > 0 && gap < 200) {
-        avg += (gap - avg) * 0.05
-        if (++since > 45 && avg > 21 && dpr > 0.75 && !minGap) {
-          dpr = Math.max(0.75, dpr - 0.25)
-          renderer.setPixelRatio(dpr)
-          resize()
-          since = 0
-          avg = 16.7
-        }
-      }
-      const s = state.current
-      if (s.playing) t += dt
-      if (now - lastDraw >= minGap) {
-        lastDraw = now
-        const k = 1 - Math.exp(-dt * 7)
-        view.az += (goal.az - view.az) * k
-        view.el += (goal.el - view.el) * k
-        view.zoom += (goal.zoom - view.zoom) * k
-        const az = (view.az * Math.PI) / 180, elv = (view.el * Math.PI) / 180
-        const dist = (radius / Math.sin((camera.fov * Math.PI) / 360)) * view.zoom * (camera.aspect < 1 ? 1.15 / Math.max(camera.aspect, 0.6) : 1)
-        camera.position.set(target.x + dist * Math.sin(az) * Math.cos(elv), target.y + dist * Math.sin(elv), target.z + dist * Math.cos(az) * Math.cos(elv))
-        camera.lookAt(target)
-
-        const { pose, rep } = poseAt(spec, t, s.speed)
-        const j = place(spec, pose)
-        figure.update(j, spec.kind === 'rep' ? (rep.phase === 'squeeze' ? 1 : rep.pos * 0.7) : 0.5 + 0.3 * Math.sin(t * 3), (Math.sin(now / 640) + 1) / 2)
-        kit.update(j)
-        blob.position.x = j.pelvis[0]
-        blob.position.z = (j.side.L.ankle[2] + j.side.R.ankle[2] + j.pelvis[2] * 2) / 4
-        const spread = Math.max(0.7, Math.abs(j.head[2] - j.side.L.ankle[2]) + 0.5)
-        blob.scale.set(0.9, spread, 1)
-        renderer.render(scene, camera)
-        s.onFrame?.({ phase: rep.phase, left: rep.left, progress: rep.progress, kind: spec.kind })
-        if (first) {
-          first = false
-          s.onReady?.()
-        }
-      }
-      // keep drawing while playing, moving the camera, or easing toward a preset
-      const moving = Math.abs(goal.az - view.az) + Math.abs(goal.el - view.el) + Math.abs(goal.zoom - view.zoom) > 0.01
-      // carry on from this frame's time (kick() restarts the clock, which would hide how long frames really take
-      // and make the reps run slow on a busy phone)
-      if (s.playing || moving || now - lastInput < 300) raf = requestAnimationFrame(frame)
-    }
-    function kick() {
-      if (!raf) {
-        prev = performance.now()
-        raf = requestAnimationFrame(frame)
-      }
+  const light = (muscle: string | null) => {
+    if (!now) return
+    now.scene.light(musclesOf(now.anim), muscle, sideOf(now.anim))
+    // a muscle picked on the far side of the body: walk round to it
+    if (muscle) {
+      setCam(live.current.cam)
+      const { x, z } = now.scene.facing(muscle)
+      const to = Math.atan2(x, z) / RAD
+      const off = ((((goal.az - to) % 360) + 540) % 360) - 180
+      if (Math.hypot(x, z) > 0.45 && Math.abs(off) > 70) goal.az -= off - 15 * Math.sign(off)
     }
     kick()
+  }
 
-    return () => {
+  return {
+    kick,
+    setCam: (c) => {
+      setCam(c)
+      kick()
+    },
+    light,
+    show: (anim, muscle) => {
+      wanted = anim
+      // an empty stage while the next one loads, so the old movement never stands under the new name
+      if (now && now.anim !== anim) {
+        scene.remove(now.scene.root)
+        now.scene.dispose()
+        now = null
+        renderer.clear()
+      }
+      build(anim).then(
+        (next) => {
+          // another exercise was opened while this one was loading
+          if (gone || wanted !== anim) return next.dispose()
+          if (now) {
+            scene.remove(now.scene.root)
+            now.scene.dispose()
+          }
+          now = { anim, scene: next }
+          const { view: from, bounds } = next.clip
+          home.az = Math.atan2(from[0], from[2]) / RAD
+          home.el = Math.asin(from[1] / Math.hypot(...from)) / RAD
+          ;[box.lo, box.hi] = bounds
+          target.set((box.lo[0] + box.hi[0]) / 2, (box.lo[1] + box.hi[1]) / 2, (box.lo[2] + box.hi[2]) / 2)
+          setCam(live.current.cam)
+          Object.assign(view, goal)
+          t = 0
+          fresh = true
+          scene.add(next.root)
+          light(muscle)
+        },
+        () => !gone && wanted === anim && live.current.onFail?.('files'),
+      )
+    },
+    dispose: () => {
+      gone = true
       cancelAnimationFrame(raf)
       ro.disconnect()
       io.disconnect()
       document.removeEventListener('visibilitychange', onVis)
-      canvas.removeEventListener('pointerdown', onDown)
-      canvas.removeEventListener('pointermove', onMove)
-      canvas.removeEventListener('pointerup', onUp)
-      canvas.removeEventListener('pointercancel', onUp)
-      canvas.removeEventListener('wheel', onWheel)
-      figure.dispose()
-      kit.dispose()
-      floor.geometry.dispose()
-      ;(floor.material as MeshBasicMaterial).map?.dispose()
-      blob.geometry.dispose()
-      blobTex.dispose()
-      Object.values(mats).forEach((m) => m.dispose())
+      now?.scene.dispose()
       renderer.dispose()
-      renderer.domElement.remove()
-      api.current = null
+      canvas.remove()
+    },
+  }
+}
+
+export default function FormStage({ anim, cam, muscle, playing, speed, quality, onFrame, onReady, onFail }: Props) {
+  const host = useRef<HTMLDivElement>(null)
+  const live = useRef<Live>({ playing, speed, cam, onFrame, onReady, onFail })
+  live.current = { playing, speed, cam, onFrame, onReady, onFail }
+  const lit = useRef(muscle)
+  lit.current = muscle
+  const stage = useRef<Stage | null>(null)
+
+  // one stage for as long as the sheet is open: a new exercise only swaps what stands on it
+  useEffect(() => {
+    try {
+      stage.current = makeStage(host.current!, quality, live)
+    } catch {
+      live.current.onFail?.('webgl')
+      return
     }
-    // the stage is rebuilt only for a new exercise or quality; camera, speed and play state change live
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [anim, quality])
+    return () => {
+      stage.current?.dispose()
+      stage.current = null
+    }
+  }, [quality])
+  useEffect(() => stage.current?.show(anim, lit.current), [anim, quality])
+  useEffect(() => stage.current?.setCam(cam), [cam])
+  useEffect(() => {
+    stage.current?.light(muscle)
+    // all of them again: back to the chosen view
+    if (!muscle) stage.current?.setCam(live.current.cam)
+  }, [muscle])
+  useEffect(() => stage.current?.kick(), [playing, speed])
 
   return <div ref={host} className="absolute inset-0" />
 }

@@ -9,6 +9,13 @@ const announce = (w: ServiceWorker) => {
   listeners.forEach((f) => f())
 }
 
+/** asks the service worker to download the 3D demos for offline use (about 6 MB, once), after the app has settled.
+ *  Not with the phone's data saver on: then each demo is saved when it's first opened. */
+function saveDemos() {
+  if ((navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return
+  setTimeout(() => void navigator.serviceWorker.ready.then((reg) => reg.active?.postMessage('save-demos')), 4000)
+}
+
 /** registers the service worker and watches for a new version; production builds only */
 export function registerServiceWorker() {
   if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return
@@ -24,6 +31,7 @@ export function registerServiceWorker() {
       })
       // look for a new version whenever the app comes back to the front
       document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && void reg.update().catch(() => {}))
+      saveDemos()
       let reloaded = false
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (reloaded) return

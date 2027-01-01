@@ -1,5 +1,5 @@
-// Every movement that can stand in for one of the plan's exercises. The key is also the 3D demo's key (src/three/anims.ts,
-// src/three/alt-anims.ts) and the history key, so a swap keeps its own weights and records. Saved logs point at the
+// Every movement that can stand in for one of the plan's exercises. The key is also the 3D demo's key (tools/coach/exercises.json)
+// and the history key, so a swap keeps its own weights and records. Saved logs point at the
 // keys: never rename one. Which exercise each one can replace, and what that does for you, is in src/data/alternatives.ts.
 import type { Unit } from '../lib/types'
 

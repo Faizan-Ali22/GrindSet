@@ -14,7 +14,7 @@ function publicFiles(dir = 'public'): string[] {
   })
 }
 
-/** writes dist/sw.js from sw/sw.js with the list of built files to keep for offline use */
+/** writes dist/sw.js from sw/sw.js with the list of built files to keep for offline use, and the 3D coach's files, which are saved later */
 function serviceWorker(): Plugin {
   return {
     name: 'grindset-service-worker',
@@ -22,9 +22,13 @@ function serviceWorker(): Plugin {
     generateBundle(_options, bundle) {
       // .woff copies of the fonts are a fallback for very old browsers; every browser that runs GrindSet uses .woff2
       const built = Object.keys(bundle).filter((f) => !f.endsWith('.map') && !f.endsWith('.woff') && f !== 'index.html')
-      const files = ['index.html', ...publicFiles(), ...built].sort()
-      const version = createHash('sha256').update(files.join('\n')).digest('hex').slice(0, 12)
-      const source = readFileSync('sw/sw.js', 'utf8').replace("'__VERSION__'", JSON.stringify(version)).replace('__PRECACHE__', JSON.stringify(files))
+      const all = publicFiles()
+      const files = ['index.html', ...all.filter((f) => !f.startsWith('coach/')), ...built].sort()
+      // what every demo needs comes first: the body, its skin, then the movements, then the equipment
+      const order = (f: string) => (/^coach\/(body|skin)/.test(f) ? 0 : f.startsWith('coach/gear-') ? 2 : 1)
+      const coach = all.filter((f) => f.startsWith('coach/')).sort((a, b) => order(a) - order(b) || (a < b ? -1 : 1))
+      const version = createHash('sha256').update([...files, ...coach].join('\n')).digest('hex').slice(0, 12)
+      const source = readFileSync('sw/sw.js', 'utf8').replace("'__VERSION__'", JSON.stringify(version)).replace('__PRECACHE__', JSON.stringify(files)).replace('__COACH__', JSON.stringify(coach))
       this.emitFile({ type: 'asset', fileName: 'sw.js', source })
     },
   }
