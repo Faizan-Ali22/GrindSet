@@ -63,7 +63,7 @@ List of entries: `grep "^## \[" wiki/log.md`
 - Styles: Clay (puffy, no outlines, squishes when pressed), Paper (ink outlines, misprinted accent shadow, ruled backdrop), Terminal (mono type, dashed frames, `>` prompt and blinking cursor on headings), Pixel (notched 8-bit outlines made of hard shadows, bevels, presses down a pixel).
 - Settings shows themes and styles as a two-column grid. A ticked set sends a ring out of its button, progress blocks grow in, and the quest-cleared line sweeps once.
 ## [2026-12-22] update | A realistic 3D coach
-- The figure is now a shaped body (`src/three/body.ts`): muscle-shaped arms and legs, chest, shoulders, traps and glutes, hands, a head with jaw, nose and hair, wearing a T-shirt, shorts and trainers. The muscles a lift trains still glow in the theme's colour.
+- The figure is now a shaped body (`body.ts`): muscle-shaped arms and legs, chest, shoulders, traps and glutes, hands, a head with jaw, nose and hair, wearing a T-shirt, shorts and trainers. The muscles a lift trains still glow in the theme's colour.
 - Movement: minimum-jerk easing for every phase, arms trailing the trunk slightly in lifts where the trunk moves, slow breathing between reps.
 - Look: filmic tone mapping, warm key light, rim light in the theme's colour, a floor grid in the theme's colour.
 - Speed: matte parts use Lambert shading, only two directional lights, and the resolution steps down when a phone can't keep up. `scripts/perf.mjs` now measures the coach doing reps on a press, with proof it was drawn and moving.
@@ -85,3 +85,8 @@ List of entries: `grep "^## \[" wiki/log.md`
 ## [2026-12-23] update | Week screen names what you do
 - A swap kept for every week now shows in the Week lists, with what it replaces.
 - The day strip names the workout that was done, or picked for today, instead of always the planned one. See `progress-and-xp`.
+
+## [2027-01-01] update | An anatomical coach with the working muscles lit
+- All 104 movements now play on a grey anatomical body with the working muscles in red, stronger where they work harder. Their names stand under the demo; tapping one shows it alone and walks the camera round if it is on the far side. Back and hamstring moves open from behind, so the lit muscle is in view.
+- 92 movements, the body and the equipment come from an open source set (MIT); 12 were made from its parts. `tools/coach/` packs them into `public/coach/`, and the skin is bent on the graphics card. See `form-demo-3d` and ADR 0009.
+- The demos are saved for offline use in the background, in a cache that updates keep. Licences: `public/licenses.txt`, linked from Settings.

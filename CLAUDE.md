@@ -18,6 +18,7 @@ Offline workout app for Faizan's 5-day split: a 3D form coach for every exercise
 - A push to `main` deploys the live site, so work on a branch and open a pull request.
 - Keep the plan in `src/data/plan.ts` as Faizan wrote it. Never rename an exercise `id`, or a key in `src/data/moves.ts`: saved logs point at them.
 - The impact lines in `src/data/alternatives.ts` say only what the studies in `wiki/pages/alternatives.md` support: no percentages, no promised results, no medical claims.
+- The 3D coach's files in `public/coach/` are made by `tools/coach/convert.py`: never edit them by hand. Keep `public/licenses.txt` and its link in Settings, which their MIT licences ask for.
 - The look and words are GrindSet's own (see `docs/adr/0004-original-look-dark-only.md`): no names, characters or styling from other works.
 
 ## Workflow Routing
@@ -28,7 +29,7 @@ Offline workout app for Faizan's 5-day split: a 3D form coach for every exercise
 - **Review, QA & Shipping (`gstack`):** Use for pre-merge code review, QA checks, and shipping branches.
 - **Guardrail:** Never alter application logic without stating the plan first when a change touches core systems.
 
-Core systems here: `src/lib/types.ts`, `src/lib/store.tsx`, `src/lib/io.ts`, `src/lib/storage.ts`, `src/lib/progress.ts`, `src/data/plan.ts` and `src/three/skeleton.ts`.
+Core systems here: `src/lib/types.ts`, `src/lib/store.tsx`, `src/lib/io.ts`, `src/lib/storage.ts`, `src/lib/progress.ts`, `src/data/plan.ts`, `src/data/muscles.ts` and `src/three/motion.ts`.
 
 Entry points, so each job has one owner:
 

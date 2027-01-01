@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { DAYS, FINISHER, WARMUP } from '../data/plan'
 import { dayFor, EXERCISES, minSets, targetRange, weekdaysOf } from './schedule'
 import { weekStart } from './dates'
-import { ANIMS } from '../three/anims'
+import { hasClip } from '../three/coach'
 
 describe('the plan', () => {
   it('runs Push Monday to Lower Friday and rests at the weekend', () => {
@@ -35,7 +35,7 @@ describe('the plan', () => {
   })
 
   it('has a 3D demo for every exercise', () => {
-    for (const e of Object.values(EXERCISES)) expect(ANIMS[e.anim], e.name).toBeDefined()
+    for (const e of Object.values(EXERCISES)) expect(hasClip(e.anim), e.name).toBe(true)
   })
 
   it('keeps the plan as written', () => {

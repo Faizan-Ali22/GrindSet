@@ -12,7 +12,7 @@ import { setText, unitLabel } from '../lib/format'
 import { Btn, IconBtn, Stepper, cx } from './ui'
 import { ErrorBoundary } from './ErrorBoundary'
 import type { CamName, FrameInfo } from '../three/FormStage'
-import { specFor } from '../three/anims'
+import { musclesOf } from '../data/muscles'
 import { active, slotDone } from '../lib/swaps'
 import { MOVES } from '../data/moves'
 import { SwapPanel } from './SwapPanel'
@@ -37,7 +37,8 @@ function canWebGL(): boolean {
   try {
     const c = document.createElement('canvas')
     const gl = c.getContext('webgl2') || c.getContext('webgl')
-    webgl = !!gl
+    // the demo files are zipped: a browser from before 2023 that can't unzip them can't show the demos either
+    webgl = !!gl && 'DecompressionStream' in window
     gl?.getExtension('WEBGL_lose_context')?.loseContext()
   } catch {
     webgl = false
@@ -45,22 +46,52 @@ function canWebGL(): boolean {
   return webgl
 }
 
+/** the muscles an exercise works, hardest first. With a 3D demo, a tap shows one of them alone */
+function Works({ ex, picked, onPick }: { ex: Exercise; picked?: string | null; onPick?: (m: string | null) => void }) {
+  return (
+    <ul aria-label="Muscles worked" className="mt-2 flex flex-wrap gap-1.5">
+      {musclesOf(ex.anim).map(([name, share]) => {
+        const label = (
+          <>
+            <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full bg-(--worked)" style={{ opacity: 0.25 + 0.75 * share }} />
+            {name}
+          </>
+        )
+        const look = 'flex h-10 items-center gap-1.5 rounded-chip border px-2.5 text-[13px] font-semibold'
+        return (
+          <li key={name}>
+            {onPick ? (
+              <button type="button" aria-pressed={picked === name} onClick={() => onPick(picked === name ? null : name)} className={cx(look, picked === name ? 'border-(--worked) text-ink' : 'border-line text-muted')}>
+                {label}
+              </button>
+            ) : (
+              <span className={cx(look, 'border-line text-muted')}>{label}</span>
+            )}
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
 function Stage({ ex }: { ex: Exercise }) {
   const { data } = useData()
-  const spec = specFor(ex.anim)
-  const [cam, setCam] = useState<CamName>(spec.cam === 'side' ? 'side' : spec.cam === 'front' ? 'front' : 'hero')
+  const [cam, setCam] = useState<CamName>('hero')
+  const [muscle, setMuscle] = useState<string | null>(null)
   const [playing, setPlaying] = useState(true)
   const [slow, setSlow] = useState(false)
   const [ready, setReady] = useState(false)
-  const [failed, setFailed] = useState(() => !canWebGL())
+  const [failed, setFailed] = useState<null | 'webgl' | 'files'>(() => (canWebGL() ? null : 'webgl'))
   const phaseRef = useRef<HTMLSpanElement>(null)
   const barRef = useRef<HTMLDivElement>(null)
   const mode = data.settings.stage
 
   useEffect(() => {
-    setCam(spec.cam === 'side' ? 'side' : spec.cam === 'front' ? 'front' : 'hero')
+    setCam('hero')
+    setMuscle(null)
     setReady(false)
-  }, [ex.anim, spec.cam])
+    setFailed((f) => (f === 'files' ? null : f))
+  }, [ex.anim])
 
   const onFrame = (f: FrameInfo) => {
     if (phaseRef.current) phaseRef.current.textContent = f.kind === 'rep' ? `${PHASE[f.phase]} ${f.left.toFixed(1)}s` : f.kind === 'hold' ? 'HOLD · BREATHE' : 'STEADY PACE'
@@ -70,7 +101,10 @@ function Stage({ ex }: { ex: Exercise }) {
   if (mode === 'off' || failed)
     return (
       <div className="hud px-4 py-3">
-        <p className="text-[14px] text-muted">{failed ? "This browser can't show the 3D demo. The form cues are below." : '3D demo is off. Turn it on in Settings.'}</p>
+        <p className="text-[14px] text-muted">
+          {failed === 'files' ? "This demo isn't saved on your phone yet. Open it once with a connection. The form cues are below." : failed ? "This browser can't show the 3D demo. The form cues are below." : '3D demo is off. Turn it on in Settings.'}
+        </p>
+        <Works ex={ex} />
       </div>
     )
 
@@ -78,18 +112,18 @@ function Stage({ ex }: { ex: Exercise }) {
     <div className="relative">
       <div data-stage className="relative aspect-[16/11] max-h-[36vh] w-full overflow-hidden rounded-panel border border-line bg-[radial-gradient(120%_90%_at_50%_10%,var(--color-panel-2),var(--color-bg))]">
         <Suspense fallback={null}>
-          <FormStage anim={ex.anim} cam={cam} playing={playing} speed={slow ? 0.5 : 1} quality={mode === 'low' ? 'low' : 'auto'} onFrame={onFrame} onReady={() => setReady(true)} onFail={() => setFailed(true)} />
+          <FormStage anim={ex.anim} cam={cam} muscle={muscle} playing={playing} speed={slow ? 0.5 : 1} quality={mode === 'low' ? 'low' : 'auto'} onFrame={onFrame} onReady={() => setReady(true)} onFail={setFailed} />
         </Suspense>
         {!ready && <div className="absolute inset-0 grid place-items-center font-mono text-[12px] tracking-[0.12em] text-faint">LOADING 3D…</div>}
         <div className="pointer-events-none absolute top-2.5 left-2.5 flex items-center gap-1.5 rounded-chip border border-volt/40 bg-bg/80 px-2 py-1 font-mono text-[12px] font-semibold text-volt">
           <span className="h-1.5 w-1.5 rounded-full bg-volt" />
           <span ref={phaseRef}>—</span>
         </div>
-        <div className="pointer-events-none absolute top-2.5 right-2.5 max-w-[55%] truncate rounded-chip border border-line-2 bg-bg/80 px-2 py-1 text-[12px] text-ink">{ex.muscle}</div>
         <div className="absolute inset-x-0 bottom-0 h-1 bg-line-2/70">
           <div ref={barRef} className="h-full origin-left bg-volt" style={{ transform: 'scaleX(0)' }} />
         </div>
       </div>
+      <Works ex={ex} picked={muscle} onPick={setMuscle} />
       <div className="mt-2 flex items-center gap-2">
         <div className="no-scrollbar flex flex-1 gap-1 overflow-x-auto" role="radiogroup" aria-label="Camera">
           {CAMS.map((c) => (

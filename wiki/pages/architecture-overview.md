@@ -10,7 +10,7 @@ related:
   - form-demo-3d
   - offline-and-deploy
   - ui-rules
-updated: 2026-12-21
+updated: 2027-01-01
 ---
 
 # Architecture overview
@@ -26,7 +26,7 @@ GrindSet is a single-page app: Vite, React 19, TypeScript, Tailwind CSS 4 and Fr
 - **Progress** (`src/lib/progress.ts`): XP, levels, records, streak, overload suggestions, all worked out from the log. See [progress and XP](progress-and-xp.md).
 - **Timer** (`src/lib/timer.tsx`): the rest timer, counting to an end time so it survives the screen locking.
 - **Screens** (`src/views/`): Today, Week, Progress, Settings; the exercise sheet is `src/components/ExerciseSheet.tsx`.
-- **3D** (`src/three/`): pose math, figure, equipment and the stage. See [3D form demo](form-demo-3d.md).
+- **3D** (`src/three/`): loading, movement, muscle paint, the figure and the stage. Its data is in `public/coach/`, made by `tools/coach/`; which muscles light up is `src/data/muscles.ts`. See [3D form demo](form-demo-3d.md).
 
 ## Flow of a set
 

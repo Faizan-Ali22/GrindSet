@@ -96,6 +96,7 @@ try {
   }
 
   // the alternatives: open the list, then try every stand-in once and take its 3D demo
+  // the 3D is drawn by the processor on a build machine, which keeps the page busy: give it time
   const load = (what) => page.waitForFunction(() => !document.body.innerText.includes('LOADING 3D'), null, { timeout: 15000 }).catch(() => errors.push(`${what}: 3D never loaded`))
   const scrollTo = (y) => page.locator('[role=dialog] .overflow-y-auto').evaluate((el, y) => el.scrollTo(0, y), y)
   const panel = page.getByRole('region', { name: 'Alternatives' })
@@ -144,7 +145,7 @@ try {
         seen.add(name)
         if (!(await panel.locator('h3').count())) await toggle.click()
         await panel.getByRole('button', { name: `Use ${name} today` }).click()
-        await page.waitForFunction((n) => document.querySelector('[role=dialog] h2')?.textContent === n, name, { timeout: 5000 })
+        await page.waitForFunction((n) => document.querySelector('[role=dialog] h2')?.textContent === n, name, { timeout: 15000 })
         await load(name)
         await page.waitForTimeout(500)
         await page.locator('[data-stage]').screenshot({ path: `${OUT}/swap-${pad(di + 1)}-${pad(i)}-${n + 1}-${name.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.png` })
@@ -181,6 +182,10 @@ try {
   // offline: with the service worker in place and the network cut, a swap and its 3D demo still work
   await page.evaluate(() => navigator.serviceWorker?.ready).catch(() => {})
   await page.waitForTimeout(1500)
+  // the demos download in the background a few seconds after the app opens: wait until all of them are saved
+  const demos = (await page.evaluate(() => fetch('sw.js').then((r) => r.text()))).match(/"coach\//g)?.length ?? 0
+  await page.waitForFunction((n) => caches.open('grindset-coach').then((c) => c.keys()).then((k) => k.length >= n), demos, { timeout: 60000, polling: 500 }).catch(() => errors.push('offline: the 3D demos were never saved'))
+  console.log(`${demos} demo files saved for offline use`)
   await ctx.setOffline(true)
   await page.reload()
   await page.waitForSelector('text=Daily quest', { timeout: 8000 }).catch(() => errors.push("offline: the app didn't open"))
@@ -189,6 +194,7 @@ try {
   await toggle.click()
   await panel.getByRole('button', { name: /^Use / }).first().click()
   await load('offline swap')
+  if (await page.getByText("isn't saved on your phone").count()) errors.push('offline: the swap has no 3D demo')
   await page.waitForTimeout(700)
   await shot('18-offline-swap')
   await page.getByRole('button', { name: 'Close', exact: true }).click()

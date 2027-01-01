@@ -193,7 +193,12 @@ export function Settings() {
         </div>
       </Panel>
 
-      <p className="pb-4 text-center font-mono text-[12px] text-faint">GrindSet · works offline · your data never leaves this device</p>
+      <div className="pb-4 text-center">
+        <p className="font-mono text-[12px] text-faint">GrindSet · works offline · your data never leaves this device</p>
+        <a href={`${import.meta.env.BASE_URL}licenses.txt`} target="_blank" rel="noreferrer" className="inline-grid h-11 place-items-center px-4 text-[13px] text-muted underline">
+          Open source licences
+        </a>
+      </div>
     </div>
   )
 }

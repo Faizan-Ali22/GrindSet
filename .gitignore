@@ -8,3 +8,4 @@ dist
 grindset-data*.json
 *.tsbuildinfo
 screens/
+__pycache__/

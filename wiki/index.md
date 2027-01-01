@@ -16,7 +16,7 @@ Categories: Architecture, Systems, Key files, Known bugs, Decisions.
 - [Plan data](pages/plan-data.md): the split as data and how to change it safely.
 - [Alternatives](pages/alternatives.md): what replaces each exercise, how swaps are saved, and the studies behind the impact lines.
 - [Progress and XP](pages/progress-and-xp.md): XP, levels, records, streak, overload suggestions.
-- [3D form demo](pages/form-demo-3d.md): poses, figure, stage and adding a demo.
+- [3D form demo](pages/form-demo-3d.md): the anatomical body, its muscles, the movements, the stage and adding a demo.
 - [Offline and deploy](pages/offline-and-deploy.md): checks, screenshots, GitHub Pages and the service worker.
 
 ## Key files
